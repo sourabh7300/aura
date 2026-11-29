@@ -194,7 +194,44 @@ if (Q) {
     ok("cat state is 50/50 and entangled", near(cat.probabilities["000"], 50, 0.1) && near(cat.probabilities["111"], 50, 0.1) && cat.entangled === true);
   });
 
-/* ================= 8. the quantum brain ================= */
+/* ================= 8. Bloch readout, noise model, gate trace ================= */
+if (Q) suite("Bloch vectors, depolarising noise and the gate trace", () => {
+  const one = Q.run("bit flip", 512);
+  ok("|1> sits at z = -1", near(one.bloch[0].z, -1, 0.001), String(one.bloch[0].z));
+  ok("x and y are zero on a basis state", near(one.bloch[0].x, 0, 0.001) && near(one.bloch[0].y, 0, 0.001));
+
+  const plus = Q.run("superposition 1 qubit", 512);
+  ok("H lands on the +x point", near(plus.bloch[0].x, 1, 0.001), String(plus.bloch[0].x));
+  ok("the +x point has zero z", near(plus.bloch[0].z, 0, 0.001), String(plus.bloch[0].z));
+
+  const bell = Q.run("bell state", 512);
+  ok("a Bell pair has two Bloch vectors", bell.bloch.length === 2, String(bell.bloch.length));
+  ok("each half of a Bell pair is maximally mixed (|r| = 0)",
+    bell.bloch.every(b => near(Math.sqrt(b.x*b.x + b.y*b.y + b.z*b.z), 0, 0.002)),
+    bell.bloch.map(b => b.x + "," + b.y + "," + b.z).join(" | "));
+
+  ok("a clean request carries no noise model", bell.noise === null, JSON.stringify(bell.noise));
+  ok("the trace has one row per gate", bell.trace.length === 2, String(bell.trace.length));
+  ok("the first row is the Hadamard on q0", /^H q0$/.test(bell.trace[0].g), bell.trace[0].g);
+  ok("after H two states carry weight", bell.trace[0].states === 2, String(bell.trace[0].states));
+  ok("after CX the amplitude is 1/sqrt2", near(bell.trace[1].amp, 0.707, 0.001), String(bell.trace[1].amp));
+
+  const noisy = Q.run("bell state with noise", 2048);
+  ok("a noisy request carries the depolarising model", !!noisy.noise && noisy.noise.p === 0.02, JSON.stringify(noisy.noise));
+  ok("two gates at 2% keep 96.04% of the weight", near(noisy.noise.mix, 0.0396, 0.0005), String(noisy.noise.mix));
+  ok("noise leaks weight onto 01 and 10",
+    Object.keys(noisy.probabilities).indexOf("01") >= 0 && Object.keys(noisy.probabilities).indexOf("10") >= 0,
+    Object.keys(noisy.probabilities).join(","));
+  ok("|00> falls from 50% to 49.01%", near(noisy.probabilities["00"], 49.01, 0.05), String(noisy.probabilities["00"]));
+  ok("a Bell pair's reduced purity stays 0.5 under depolarising noise", near(noisy.purity, 0.5, 0.002), String(noisy.purity));
+
+  const flip = Q.run("bit flip with noise", 1024);
+  ok("one gate at 2% leaves |1> at 99%", near(flip.probabilities["1"], 99, 0.05), String(flip.probabilities["1"]));
+  ok("a pure state turns mixed (purity 0.9802)", near(flip.purity, 0.9802, 0.001), String(flip.purity));
+  ok("the trace keeps the single gate", flip.trace.length === 1, String(flip.trace.length));
+});
+
+/* ================= 9. the quantum brain ================= */
 let BRAIN = null;
 try { BRAIN = loadBrain(blockById(read("aura.html"), "aura-quantum-brain")); } catch (e) { console.log("\nbrain load failed: " + e.message); }
 
@@ -207,7 +244,7 @@ suite("quantum brain ships and answers from fixed text", () => {
   ok("the brain loaded", !!BRAIN);
   if (!BRAIN) return;
 
-  ok("sixteen topics are curated", BRAIN.topics.length === 16, String(BRAIN.topics.length));
+  ok("twenty-six topics are curated", BRAIN.topics.length === 26, String(BRAIN.topics.length));
   const mech = BRAIN.answer("quantum mechanics kya hai");
   ok("'quantum mechanics kya hai' → the mechanics entry", !!mech && mech.id === "mechanics", mech && mech.id);
   ok("the answer carries references", !!mech && /Nielsen|Feynman|Preskill/.test(mech.refs), mech && mech.refs);
@@ -231,7 +268,12 @@ suite("quantum brain ships and answers from fixed text", () => {
     ["grover kya hai", "grover"], ["bloch sphere kya hai", "bloch"],
     ["teleportation kya hai", "teleport"], ["error correction kya hai", "qec"],
     ["quantum machine learning kya hai", "qml"], ["bell chsh kya hai", "bell"],
-    ["interference kya hai", "interference"], ["quantum advantage kya hai", "advantage"]
+    ["interference kya hai", "interference"], ["quantum advantage kya hai", "advantage"],
+    ["vqe kya hai", "vqe"], ["qaoa kya hai", "qaoa"], ["bb84 kya hai", "qkd"],
+    ["nisq kya hai", "nisq"], ["no-cloning theorem kya hai", "nocloning"],
+    ["quantum chemistry kya hai", "simulation"], ["quantum sensing kya hai", "sensing"],
+    ["post quantum cryptography kya hai", "postquantum"], ["annealing kya hai", "annealing"],
+    ["topological qubit kya hai", "topology"]
   ];
   const missed = probes.filter(p => (BRAIN.answer(p[0]) || {}).id !== p[1]);
   ok("every topic answers its own question", missed.length === 0, missed.map(p => p[0] + "→" + ((BRAIN.answer(p[0]) || {}).id || "null")).join(" | "));
