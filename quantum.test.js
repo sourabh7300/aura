@@ -281,6 +281,28 @@ suite("quantum brain ships and answers from fixed text", () => {
     probes.every(p => { const a = BRAIN.answer(p[0]); return a && a.body.length > 200; }));
   ok("every body cites a source",
     probes.every(p => { const a = BRAIN.answer(p[0]); return a && /19\d\d|20\d\d|Nielsen|Preskill|Feynman|Qiskit|NIST/.test(a.refs); }));
+  /* the citations were checked against the real tables of contents and papers:
+     the retired Qiskit Textbook may not be named, and each corrected section
+     number is pinned so it cannot drift back */
+  const cited = probes.map(p => BRAIN.answer(p[0])).filter(Boolean);
+  ok("no citation names the retired Qiskit Textbook",
+    cited.every(a => !/Qiskit textbook/i.test(a.refs)),
+    cited.filter(a => /Qiskit textbook/i.test(a.refs)).map(a => a.id).join(","));
+  ok("entanglement cites the Bell-state section §1.3.6, not the teleportation one",
+    /§1\.3\.6/.test((BRAIN.answer("explain entanglement") || {}).refs || ""));
+  ok("teleportation cites Nielsen & Chuang §1.3.7",
+    /§1\.3\.7/.test((BRAIN.answer("teleportation kya hai") || {}).refs || ""));
+  ok("the qubit entry cites Preskill chapter 2",
+    /ch\. 2/.test((BRAIN.answer("qubit vs bit difference") || {}).refs || ""));
+  ok("decoherence cites Nielsen & Chuang §8.3 and Preskill chapter 3",
+    /§8\.3/.test((BRAIN.answer("decoherence kya hai") || {}).refs || "") &&
+    /ch\. 3/.test((BRAIN.answer("decoherence kya hai") || {}).refs || ""));
+  ok("Shor cites §5.3 and the RSA-2048 resource estimate",
+    /§5\.3/.test((BRAIN.answer("shor algorithm kya hai") || {}).refs || "") &&
+    /Gidney/.test((BRAIN.answer("shor algorithm kya hai") || {}).refs || ""));
+  ok("the QKD entry no longer cites NIST IR 8105 (that report is about PQC)",
+    !/8105/.test((BRAIN.answer("bb84 kya hai") || {}).refs || ""));
+
   ok("'grover kya hai' is explained but 'grover banao' builds",
     (BRAIN.answer("grover kya hai") || {}).id === "grover" && BRAIN.answer("grover banao") === null);
 });
