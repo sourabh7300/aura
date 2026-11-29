@@ -10153,7 +10153,12 @@ function makeQR(text) {
 
   function card(d){
     var probs = (d.probabilities && typeof d.probabilities === "object") ? d.probabilities : {};
-    var keys = Object.keys(probs);
+    /* a plain object lists "10"/"11" before "00"/"01", so the bars sort themselves:
+       heaviest first, then plain ket order */
+    var keys = Object.keys(probs).sort(function(a, b){
+      var va = Number(probs[a]) || 0, vb = Number(probs[b]) || 0;
+      return (vb - va) || (a < b ? -1 : a > b ? 1 : 0);
+    });
     var bars = "", i, k, v;
     for(i = 0; i < keys.length && i < 12; i++){
       k = keys[i];
