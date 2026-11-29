@@ -41,7 +41,7 @@ function loadBrain(code) {
 }
 
 /* ---- load the shipped module in a minimal DOM ---- */
-function loadEngine(code) {
+function loadEngineWindow(code) {
   const head = { appendChild() {} };
   const doc = {
     head,
@@ -61,10 +61,11 @@ function loadEngine(code) {
   const run = new Function(
     "window", "document", "localStorage", "navigator", "performance", "fetch",
     "AbortController", "setTimeout", "clearTimeout",
-    code + "\nreturn window.__auraQuantumLocal;"
+    code + "\nreturn window;"
   );
   return run(win, doc, localStorage, { onLine: true }, performance, undefined, undefined, setTimeout, clearTimeout);
 }
+function loadEngine(code) { return loadEngineWindow(code).__auraQuantumLocal; }
 
 /* ================= 1. the block shipped in the page ================= */
 suite("quantum core ships in hook.html and aura.html", () => {
@@ -81,9 +82,9 @@ suite("quantum core ships in hook.html and aura.html", () => {
   ok("the standalone build carries the same engine (node sync-standalone.js)", !!standalone && standalone === shipped);
 });
 
-let Q = null;
+let Q = null, WIN = null;
 const code = (() => { try { return blockOf(read("aura.html"), "aura.html"); } catch (e) { return ""; } })();
-try { Q = loadEngine(code); } catch (e) { console.log("\nload failed: " + e.message); }
+try { WIN = loadEngineWindow(code); Q = WIN.__auraQuantumLocal; } catch (e) { console.log("\nload failed: " + e.message); }
 
 suite("engine loads", () => {
   ok("__auraQuantumLocal exists", !!Q);
@@ -305,6 +306,48 @@ suite("quantum brain ships and answers from fixed text", () => {
 
   ok("'grover kya hai' is explained but 'grover banao' builds",
     (BRAIN.answer("grover kya hai") || {}).id === "grover" && BRAIN.answer("grover banao") === null);
+});
+
+/* ================= 10. the busy queue ================= */
+suite("the busy queue runs each question exactly once", () => {
+  const seam = WIN && WIN.__auraQuantumQueue;
+  ok("the queue seam ships with the page", !!(seam && typeof seam.create === "function"));
+  ok("the wrapper no longer retries on a timer", !/tries\s*<=\s*10/.test(code) && !/__queued/.test(code));
+  if (!seam) return;
+
+  const calls = [];
+  const finishRun = [];
+  const q = seam.create(function (text) {
+    calls.push(text);
+    const waiting = [];
+    finishRun.push(function () { waiting.splice(0).forEach(fn => fn()); });
+    return { then: function (done) { waiting.push(done); } };   /* a thenable the test releases by hand */
+  });
+
+  q.send("bell state");
+  ok("the first question starts at once", calls.length === 1 && calls[0] === "bell state", calls.join(" | "));
+  ok("the queue reports itself busy", q.busy() === true);
+
+  q.send("ghz 3 qubits");
+  ok("a question asked mid-run waits instead of running", calls.length === 1 && q.pending().length === 1, calls.join(" | "));
+  q.send("ghz 3 qubits");
+  ok("the same question is queued only once", q.pending().length === 1, q.pending().join(" | "));
+
+  q.send("qft circuit");
+  q.send("grover search");
+  ok("the queue is capped at " + seam.max + " entries", q.pending().length === seam.max, q.pending().join(" | "));
+  ok("the newest question takes the last slot", q.pending().indexOf("grover search") >= 0, q.pending().join(" | "));
+
+  finishRun[0]();
+  ok("exactly one queued question starts when the card ends", calls.length === 2 && calls[1] === "qft circuit", calls.join(" | "));
+  ok("the rest keep waiting", q.pending().length === 1, q.pending().join(" | "));
+
+  finishRun[1]();
+  ok("the last one runs and the queue empties", calls.length === 3 && calls[2] === "grover search" && q.pending().length === 0, calls.join(" | "));
+
+  finishRun[2]();
+  ok("nothing ran twice: three questions, three runs", calls.length === 3, calls.join(" | "));
+  ok("busy clears when the last card finishes", q.busy() === false);
 });
 
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " quantum checks passed"));
