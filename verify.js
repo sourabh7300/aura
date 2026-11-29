@@ -49,6 +49,7 @@ const SUITES = [
   { name: "voice-regress", cwd: ROOT, file: "voice-regress.test.js" },
   { name: "user-profile", cwd: ROOT, file: "user-profile.test.js" },
   { name: "roster-guard", cwd: ROOT, file: "roster-guard.test.js" },
+  { name: "quantum", cwd: ROOT, file: "quantum.test.js" },
   { name: "namecheck", cwd: ROOT, file: ".tmp/namecheck.js" },
   { name: "backend · answer-guard", cwd: BACKEND, file: "answer-guard.test.js" },
   { name: "backend · freshness", cwd: BACKEND, file: "freshness.test.js" },
