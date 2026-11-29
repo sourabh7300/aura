@@ -79,9 +79,24 @@ function checkSuites() {
   return out;
 }
 
-/* ---------- 3. report ---------- */
+/* ---------- 3. the standalone copy must match aura.html ---------- */
+function checkStandalone() {
+  const t0 = Date.now();
+  const script = path.join(ROOT, "sync-standalone.js");
+  if (!fs.existsSync(script)) return [];
+  const r = spawnSync(process.execPath, [script, "--check"], { cwd: ROOT, encoding: "utf8" });
+  return [{
+    name: "build · standalone copy",
+    ok: r.status === 0,
+    ms: Date.now() - t0,
+    detail: r.status === 0 ? "matches aura.html" : "stale — run node sync-standalone.js",
+    output: ((r.stdout || "") + (r.stderr || "")).trim()
+  }];
+}
+
+/* ---------- 4. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

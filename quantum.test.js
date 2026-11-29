@@ -64,6 +64,10 @@ suite("quantum core ships in hook.html and aura.html", () => {
   ok("aura.html carries the engine", !!shipped);
   ok("aura.html is the injected copy (hook.html was re-injected)", !!hook && !!shipped && hook === shipped,
     "run `node .tmp/inject.js`");
+  const standalone = (() => {
+    try { return blockOf(read("standalone/index.html"), "standalone/index.html"); } catch (e) { return null; }
+  })();
+  ok("the standalone build carries the same engine (node sync-standalone.js)", !!standalone && standalone === shipped);
 });
 
 let Q = null;
