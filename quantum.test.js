@@ -28,6 +28,17 @@ function blockOf(src, file) {
   return m[1].replace(/\r\n/g, "\n");
 }
 function read(file) { return fs.readFileSync(path.join(ROOT, file), "utf8"); }
+function blockById(src, id) {
+  const m = src.match(new RegExp('<script id="' + id + '">([\\s\\S]*?)<\\/script>'));
+  if (!m) throw new Error("no " + id + " block");
+  return m[1].replace(/\r\n/g, "\n");
+}
+function loadBrain(code) {
+  const win = { setTimeout, clearTimeout };
+  const doc = { getElementById() { return null; } };
+  const run = new Function("window", "document", "localStorage", code + "\nreturn window.__auraQuantumBrain;");
+  return run(win, doc, { getItem() { return null; }, setItem() {} });
+}
 
 /* ---- load the shipped module in a minimal DOM ---- */
 function loadEngine(code) {
@@ -151,10 +162,86 @@ if (Q) {
     ok("'teleport a qubit' → 3-qubit setup", Q.compile("teleport a qubit").num_qubits === 3);
     ok("'rotate the qubit' → an rx rotation", Q.compile("rotate the qubit").gates[0].gate === "rx");
     ok("'deutsch' → balanced algorithm", /Deutsch/.test(Q.compile("deutsch algorithm").title));
+    ok("a named template is marked exact (the AI lane is skipped)", Q.run("bell state", 64).exact === true);
+    ok("the generic fallback is not exact (the lane may refine it)", Q.run("something odd about qubits", 64).exact === false);
     ok("'six qubits' stays at the engine ceiling", Q.compile("six qubits").num_qubits === 6,
       String(Q.compile("six qubits").num_qubits));
   });
 }
+
+  /* ================= 7. the modern algorithm set ================= */
+  suite("Deutsch–Jozsa, Bernstein–Vazirani, QFT, cat state", () => {
+    const keys = r => Object.keys(r.probabilities);
+
+    const dj = Q.run("deutsch-jozsa", 1024);
+    ok("DJ is a 4-qubit circuit (3 input + 1 ancilla)", dj.num_qubits === 4, String(dj.num_qubits));
+    ok("DJ leaves the input register at 100 (q0 = 1) on every shot",
+      keys(dj).every(k => /^[01]001$/.test(k)), keys(dj).join(","));
+    ok("DJ ancilla stays balanced", keys(dj).length === 2, keys(dj).join(","));
+
+    const bv = Q.run("bernstein-vazirani", 1024);
+    ok("BV recovers the secret 101 exactly", keys(bv).every(k => /^[01]101$/.test(k)), keys(bv).join(","));
+    ok("BV uses 10 gates (X + 4H + 2 CX + 3H)", bv.gates.length === 10, String(bv.gates.length));
+
+    const qft = Q.run("qft circuit", 1024);
+    ok("QFT of |000> is uniform over 8 states", keys(qft).length === 8, keys(qft).join(","));
+    ok("each QFT state is 12.5%", keys(qft).every(k => near(qft.probabilities[k], 12.5, 0.1)), keys(qft).map(k => qft.probabilities[k]).join(","));
+    /* QFT|000> = (|0>+|1>)/√2 on every wire — uniform, but still a PRODUCT state */
+    ok("QFT of |000> stays a product state", qft.entangled === false, String(qft.purity));
+
+    const cat = Q.run("cat state", 1024);
+    ok("cat state is |000> and |111> only", keys(cat).join(",") === "000,111" || keys(cat).join(",") === "111,000", keys(cat).join(","));
+    ok("cat state is 50/50 and entangled", near(cat.probabilities["000"], 50, 0.1) && near(cat.probabilities["111"], 50, 0.1) && cat.entangled === true);
+  });
+
+/* ================= 8. the quantum brain ================= */
+let BRAIN = null;
+try { BRAIN = loadBrain(blockById(read("aura.html"), "aura-quantum-brain")); } catch (e) { console.log("\nbrain load failed: " + e.message); }
+
+suite("quantum brain ships and answers from fixed text", () => {
+  let hookBrain = null, standBrain = null;
+  try { hookBrain = blockById(read("hook.html"), "aura-quantum-brain"); } catch (e) {}
+  try { standBrain = blockById(read("standalone/index.html"), "aura-quantum-brain"); } catch (e) {}
+  ok("hook.html carries the brain", !!hookBrain);
+  ok("standalone carries the same brain", !!standBrain && standBrain === hookBrain);
+  ok("the brain loaded", !!BRAIN);
+  if (!BRAIN) return;
+
+  ok("sixteen topics are curated", BRAIN.topics.length === 16, String(BRAIN.topics.length));
+  const mech = BRAIN.answer("quantum mechanics kya hai");
+  ok("'quantum mechanics kya hai' → the mechanics entry", !!mech && mech.id === "mechanics", mech && mech.id);
+  ok("the answer carries references", !!mech && /Nielsen|Feynman|Preskill/.test(mech.refs), mech && mech.refs);
+  ok("the answer suggests a circuit to try", !!mech && /banao|circuit|state/i.test(mech.demo), mech && mech.demo);
+  ok("'superposition kya hai' → superposition", (BRAIN.answer("superposition kya hai") || {}).id === "superposition");
+  ok("'explain entanglement' → entanglement", (BRAIN.answer("explain entanglement") || {}).id === "entanglement");
+  ok("'shor algorithm kya hai' → shor", (BRAIN.answer("shor algorithm kya hai") || {}).id === "shor");
+  ok("'quantum ml kya hai' → qml", (BRAIN.answer("quantum machine learning kya hai") || {}).id === "qml");
+
+  ok("a build request is left to the circuit engine", BRAIN.answer("bell state banao") === null);
+  ok("a bare circuit name is left to the engine", BRAIN.answer("ghz 4 qubits") === null);
+  ok("a bare quantum word is left to the engine", BRAIN.answer("quantum entanglement") === null);
+  ok("a movie title is not quantum", BRAIN.answer("quantum of solace movie") === null);
+  ok("an unrelated question is not claimed", BRAIN.answer("who won the match") === null);
+
+  const probes = [
+    ["quantum mechanics kya hai", "mechanics"], ["superposition kya hai", "superposition"],
+    ["explain entanglement", "entanglement"], ["qubit vs bit difference", "qubit"],
+    ["measurement collapse kya hai", "measurement"], ["decoherence kya hai", "decoherence"],
+    ["quantum gates kya hai", "gates"], ["shor algorithm kya hai", "shor"],
+    ["grover kya hai", "grover"], ["bloch sphere kya hai", "bloch"],
+    ["teleportation kya hai", "teleport"], ["error correction kya hai", "qec"],
+    ["quantum machine learning kya hai", "qml"], ["bell chsh kya hai", "bell"],
+    ["interference kya hai", "interference"], ["quantum advantage kya hai", "advantage"]
+  ];
+  const missed = probes.filter(p => (BRAIN.answer(p[0]) || {}).id !== p[1]);
+  ok("every topic answers its own question", missed.length === 0, missed.map(p => p[0] + "→" + ((BRAIN.answer(p[0]) || {}).id || "null")).join(" | "));
+  ok("every body is at least 200 characters (not a stub)",
+    probes.every(p => { const a = BRAIN.answer(p[0]); return a && a.body.length > 200; }));
+  ok("every body cites a source",
+    probes.every(p => { const a = BRAIN.answer(p[0]); return a && /19\d\d|20\d\d|Nielsen|Preskill|Feynman|Qiskit|NIST/.test(a.refs); }));
+  ok("'grover kya hai' is explained but 'grover banao' builds",
+    (BRAIN.answer("grover kya hai") || {}).id === "grover" && BRAIN.answer("grover banao") === null);
+});
 
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " quantum checks passed"));
 if (fail) process.exitCode = 1;
