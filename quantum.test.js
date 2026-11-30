@@ -273,7 +273,7 @@ suite("quantum brain ships and answers from fixed text", () => {
   ok("the brain loaded", !!BRAIN);
   if (!BRAIN) return;
 
-  ok("twenty-six topics are curated", BRAIN.topics.length === 26, String(BRAIN.topics.length));
+  ok("thirty-one topics are curated", BRAIN.topics.length === 31, String(BRAIN.topics.length));
   const mech = BRAIN.answer("quantum mechanics kya hai");
   ok("'quantum mechanics kya hai' → the mechanics entry", !!mech && mech.id === "mechanics", mech && mech.id);
   ok("the answer carries references", !!mech && /Nielsen|Feynman|Preskill/.test(mech.refs), mech && mech.refs);
@@ -302,7 +302,15 @@ suite("quantum brain ships and answers from fixed text", () => {
     ["nisq kya hai", "nisq"], ["no-cloning theorem kya hai", "nocloning"],
     ["quantum chemistry kya hai", "simulation"], ["quantum sensing kya hai", "sensing"],
     ["post quantum cryptography kya hai", "postquantum"], ["annealing kya hai", "annealing"],
-    ["topological qubit kya hai", "topology"]
+    ["topological qubit kya hai", "topology"],
+    /* the quantum-AI layer: models, training, and how the app itself works */
+    ["how does ai work with quantum", "aiwork"],
+    ["quantum ai ke saath kaise kaam karta hai", "aiwork"],
+    ["how to train a quantum model", "training"],
+    ["parameter shift rule kya hai", "training"],
+    ["barren plateau kya hai", "barren"],
+    ["quantum kernel kya hai", "kernel"],
+    ["angle encoding kya hai", "encoding"]
   ];
   const missed = probes.filter(p => (BRAIN.answer(p[0]) || {}).id !== p[1]);
   ok("every topic answers its own question", missed.length === 0, missed.map(p => p[0] + "→" + ((BRAIN.answer(p[0]) || {}).id || "null")).join(" | "));
@@ -331,6 +339,27 @@ suite("quantum brain ships and answers from fixed text", () => {
     /Gidney/.test((BRAIN.answer("shor algorithm kya hai") || {}).refs || ""));
   ok("the QKD entry no longer cites NIST IR 8105 (that report is about PQC)",
     !/8105/.test((BRAIN.answer("bb84 kya hai") || {}).refs || ""));
+
+  /* the AI-facing entries carry real depth, not a slogan */
+  const deep = ["qml", "aiwork", "training", "barren", "kernel", "encoding"];
+  const deepMissed = deep.filter(id => {
+    const a = probes.map(p => BRAIN.answer(p[0])).filter(x => x && x.id === id)[0];
+    return !a || a.body.length < 600;
+  });
+  ok("every quantum-AI topic is written out in depth", deepMissed.length === 0,
+    deepMissed.map(id => id + ":" + JSON.stringify(probes.map(p => BRAIN.answer(p[0])).filter(x => x && x.id === id)[0])).join(" | "));
+  ok("qml names the three sources a reader can check",
+    /Cerezo/.test((BRAIN.answer("quantum machine learning kya hai") || {}).refs || "") &&
+    /Benedetti/.test((BRAIN.answer("quantum machine learning kya hai") || {}).refs || "") &&
+    /Schuld/.test((BRAIN.answer("quantum machine learning kya hai") || {}).refs || ""));
+  ok("barren plateaus cite McClean 2018 Nature Communications 9, 4812",
+    /Nat\. Commun\. 9, 4812/.test((BRAIN.answer("barren plateau kya hai") || {}).refs || ""));
+  ok("kernels cite Havlicek 2019 Nature 567, 209-212",
+    /Nature 567, 209/.test((BRAIN.answer("quantum kernel kya hai") || {}).refs || ""));
+  ok("the aiwork entry says who computes the numbers",
+    /statevector|state vector/.test((BRAIN.answer("how does ai work with quantum") || {}).body || ""));
+  ok("a plain non-quantum question is never answered by the quantum brain",
+    BRAIN.answer("how to train a cat") === null && BRAIN.answer("what is a kernel in linux") === null);
 
   ok("'grover kya hai' is explained but 'grover banao' builds",
     (BRAIN.answer("grover kya hai") || {}).id === "grover" && BRAIN.answer("grover banao") === null);
