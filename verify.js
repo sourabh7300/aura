@@ -58,7 +58,8 @@ const SUITES = [
   { name: "backend · tavily-keys", cwd: BACKEND, file: "tavily-keys.test.js" },
   { name: "backend · autonomy-cycle", cwd: BACKEND, file: "autonomy-cycle.test.js" },
   { name: "backend · evidence-gate", cwd: BACKEND, file: "evidence-gate.test.js" },
-  { name: "backend · quantum-lane", cwd: BACKEND, file: "quantum.test.js" }
+  { name: "backend · quantum-lane", cwd: BACKEND, file: "quantum.test.js" },
+  { name: "backend · control-room", cwd: BACKEND, file: "admin.test.js" }
 ];
 
 function checkSuites() {
