@@ -137,7 +137,19 @@ if (Q) {
     ok("amplitudes did the work (not entangled afterwards)", r.entangled === false);
     ok("twelve gates (oracle + diffusion)", r.gates.length === 12, String(r.gates.length));
     ok("depth 8", r.circuit_depth === 8, String(r.circuit_depth));
+
+    /* the template used to ignore the qubit count, so "grover 3 qubits" drew a
+       2-qubit circuit. Three qubits need two iterations and a 3-qubit oracle. */
+    const g3 = Q.run("grover 3 qubits", 2048);
+    ok("3-qubit Grover draws three qubits", g3.num_qubits === 3, String(g3.num_qubits));
+    const top3 = Object.keys(g3.probabilities).sort((a, b) => g3.probabilities[b] - g3.probabilities[a])[0];
+    ok("the marked state is the heaviest one, 111", top3 === "111", top3);
+    ok("|111> is amplified past 90%", near(g3.probabilities["111"], 94.5, 4.5), String(g3.probabilities["111"]));
+    ok("two iterations carry a CCX oracle", g3.gates.filter(g => g.gate === "ccx").length === 4, String(g3.gates.filter(g => g.gate === "ccx").length));
   });
+
+  ok("the spoken analysis ranks states by weight, not by name",
+    /function localAnalysis[\s\S]{0,400}?\.sort\(function\(a, b\)\{/.test(code), String(code.length));
 
   /* ================= 5. determinism + sampling ================= */
   suite("determinism and sampling", () => {
