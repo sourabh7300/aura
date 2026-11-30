@@ -200,16 +200,22 @@ if (Q) suite("Bloch vectors, depolarising noise and the gate trace", () => {
   const one = Q.run("bit flip", 512);
   ok("|1> sits at z = -1", near(one.bloch[0].z, -1, 0.001), String(one.bloch[0].z));
   ok("x and y are zero on a basis state", near(one.bloch[0].x, 0, 0.001) && near(one.bloch[0].y, 0, 0.001));
+  ok("|1> has |r| = 1", near(one.bloch[0].r, 1, 0.001), String(one.bloch[0].r));
+  ok("|1> sits at \u03b8 = 180\u00b0", near(one.bloch[0].theta, 180, 0.1), String(one.bloch[0].theta));
 
   const plus = Q.run("superposition 1 qubit", 512);
   ok("H lands on the +x point", near(plus.bloch[0].x, 1, 0.001), String(plus.bloch[0].x));
   ok("the +x point has zero z", near(plus.bloch[0].z, 0, 0.001), String(plus.bloch[0].z));
+  ok("|+> sits at \u03b8 = 90\u00b0, \u03c6 = 0\u00b0", near(plus.bloch[0].theta, 90, 0.1) && near(plus.bloch[0].phi, 0, 0.1),
+    plus.bloch[0].theta + "\u00b0/" + plus.bloch[0].phi + "\u00b0");
+  ok("a single qubit carries |r| = 1", near(plus.bloch[0].r, 1, 0.001), String(plus.bloch[0].r));
 
   const bell = Q.run("bell state", 512);
   ok("a Bell pair has two Bloch vectors", bell.bloch.length === 2, String(bell.bloch.length));
   ok("each half of a Bell pair is maximally mixed (|r| = 0)",
     bell.bloch.every(b => near(Math.sqrt(b.x*b.x + b.y*b.y + b.z*b.z), 0, 0.002)),
     bell.bloch.map(b => b.x + "," + b.y + "," + b.z).join(" | "));
+  ok("a mixed half has no sphere angles", bell.bloch.every(b => b.r === 0 && b.theta === null), JSON.stringify(bell.bloch));
 
   ok("a clean request carries no noise model", bell.noise === null, JSON.stringify(bell.noise));
   ok("the trace has one row per gate", bell.trace.length === 2, String(bell.trace.length));
@@ -220,15 +226,25 @@ if (Q) suite("Bloch vectors, depolarising noise and the gate trace", () => {
   const noisy = Q.run("bell state with noise", 2048);
   ok("a noisy request carries the depolarising model", !!noisy.noise && noisy.noise.p === 0.02, JSON.stringify(noisy.noise));
   ok("two gates at 2% keep 96.04% of the weight", near(noisy.noise.mix, 0.0396, 0.0005), String(noisy.noise.mix));
-  ok("noise leaks weight onto 01 and 10",
-    Object.keys(noisy.probabilities).indexOf("01") >= 0 && Object.keys(noisy.probabilities).indexOf("10") >= 0,
-    Object.keys(noisy.probabilities).join(","));
-  ok("|00> falls from 50% to 49.01%", near(noisy.probabilities["00"], 49.01, 0.05), String(noisy.probabilities["00"]));
-  ok("a Bell pair's reduced purity stays 0.5 under depolarising noise", near(noisy.purity, 0.5, 0.002), String(noisy.purity));
+  ok("the ideal histogram stays untouched (50/50)",
+    near(noisy.probabilities["00"], 50, 0.05) && near(noisy.probabilities["11"], 50, 0.05),
+    JSON.stringify(noisy.probabilities));
+  ok("the noisy histogram sits beside it with all four states",
+    !!noisy.noise.probabilities && Object.keys(noisy.noise.probabilities).length === 4,
+    Object.keys(noisy.noise.probabilities || {}).join(","));
+  ok("noise leaks weight onto 01 and 10 in the noisy histogram",
+    Object.keys(noisy.noise.probabilities).indexOf("01") >= 0 && Object.keys(noisy.noise.probabilities).indexOf("10") >= 0,
+    Object.keys(noisy.noise.probabilities).join(","));
+  ok("|00> only loses half a point: 49.01% noisy against 50% ideal",
+    near(noisy.noise.probabilities["00"], 49.01, 0.05) && near(noisy.probabilities["00"], 50, 0.05),
+    noisy.noise.probabilities["00"] + " vs " + noisy.probabilities["00"]);
+  ok("a Bell pair's reduced purity stays 0.5 under depolarising noise", near(noisy.noise.purity, 0.5, 0.002), String(noisy.noise.purity));
+  ok("the ideal purity is reported separately", near(noisy.purity, 0.5, 0.002), String(noisy.purity));
 
   const flip = Q.run("bit flip with noise", 1024);
-  ok("one gate at 2% leaves |1> at 99%", near(flip.probabilities["1"], 99, 0.05), String(flip.probabilities["1"]));
-  ok("a pure state turns mixed (purity 0.9802)", near(flip.purity, 0.9802, 0.001), String(flip.purity));
+  ok("one gate at 2% leaves |1> at 99% in the noisy histogram", near(flip.noise.probabilities["1"], 99, 0.05), String(flip.noise.probabilities["1"]));
+  ok("the ideal histogram still says 100%", near(flip.probabilities["1"], 100, 0.05), String(flip.probabilities["1"]));
+  ok("a pure state turns mixed (purity 0.9802)", near(flip.noise.purity, 0.9802, 0.001), String(flip.noise.purity));
   ok("the trace keeps the single gate", flip.trace.length === 1, String(flip.trace.length));
 });
 
