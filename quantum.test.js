@@ -378,5 +378,70 @@ suite("the busy queue runs each question exactly once", () => {
   ok("busy clears when the last card finishes", q.busy() === false);
 });
 
+/* ================= 11. the card and its analysis agree ================= */
+suite("the card and its analysis always describe the same numbers", () => {
+  const P = WIN && WIN.__auraQuantumPick;
+  ok("the card/words seam ships with the page", !!(P && typeof P.pick === "function" && typeof P.render === "function"));
+  if (!P) return;
+
+  /* every percent printed in a bar, and every percent said in the sentence */
+  const cardPercents = html => Array.from(String(html).matchAll(/class="aqc-pct">([\d.]+)%</g)).map(m => Number(m[1]));
+  const spokenPercents = text => Array.from(String(text || "").matchAll(/([\d.]+)%/g)).map(m => Number(m[1]));
+  const agree = (html, text) => {
+    const bars = cardPercents(html);
+    if (!bars.length) return false;
+    return spokenPercents(text).every(v => bars.some(c => Math.abs(c - v) <= 0.5));
+  };
+
+  /* THE REPORTED CASE: the API answers with a different distribution */
+  const localBell = Q.run("bell state", 1024);
+  const driftedAPI = {
+    title: "Bell (drifted)", num_qubits: 2, circuit_depth: 3, shots: 1024, engine: "server statevector",
+    gates: [{ gate: "h", targets: [0] }, { gate: "h", targets: [1] }],
+    probabilities: { "00": 25, "01": 25, "10": 25, "11": 25 },
+    analysis: "All four outcomes get 25% each, so the two qubits are independent."
+  };
+  const pickedDrift = P.pick(localBell, driftedAPI, "aura");
+  ok("a mismatched API distribution never replaces an exact card", pickedDrift === localBell);
+  ok("the API's 25% never reaches the words", spokenPercents(pickedDrift.analysis).indexOf(25) < 0, pickedDrift.analysis);
+  const wrapDrift = { innerHTML: "" };
+  P.render(wrapDrift, pickedDrift);
+  ok("the card keeps its exact 50/50 bars", cardPercents(wrapDrift.innerHTML).join(",") === "50,50", cardPercents(wrapDrift.innerHTML).join(","));
+  ok("the rendered card and its analysis agree", agree(wrapDrift.innerHTML, pickedDrift.analysis),
+    cardPercents(wrapDrift.innerHTML).join(",") + " vs " + spokenPercents(pickedDrift.analysis).join(","));
+
+  /* the same numbers: the API may speak, and the words match the bars */
+  const matchedAPI = {
+    title: "Bell State Entanglement", num_qubits: 2, circuit_depth: 3, shots: 1024, engine: "server statevector",
+    gates: [{ gate: "h", targets: [0] }, { gate: "cx", controls: [0], targets: [1] }],
+    probabilities: { "00": 50, "11": 50 },
+    analysis: "Measuring both qubits yields |00> and |11> at 50% each, never the mixed states."
+  };
+  const pickedGood = P.pick(Q.run("bell state", 1024), matchedAPI, "aura");
+  ok("matching API words are used", /never the mixed states/.test(pickedGood.analysis), pickedGood.analysis);
+  const wrapGood = { innerHTML: "" };
+  P.render(wrapGood, pickedGood);
+  ok("matching words and bars still agree", agree(wrapGood.innerHTML, pickedGood.analysis));
+
+  /* a generic prompt shows the API's circuit, and the page writes words for its numbers */
+  const generic = Q.run("superposition 2 qubits", 1024);
+  ok("the generic fallback is not an exact template", generic.exact === false);
+  const genericAPI = {
+    title: "Two-Qubit Superposition", num_qubits: 2, circuit_depth: 2, shots: 1024, engine: "server statevector",
+    gates: [{ gate: "h", targets: [0] }, { gate: "h", targets: [1] }],
+    probabilities: { "00": 25, "01": 25, "10": 25, "11": 25 }
+  };
+  const pickedGeneric = P.pick(generic, genericAPI, "aura");
+  ok("a generic prompt shows the API's circuit", pickedGeneric === genericAPI);
+  const wrapGeneric = { innerHTML: "" };
+  P.render(wrapGeneric, pickedGeneric);
+  ok("words are written from the numbers that are drawn",
+    spokenPercents(pickedGeneric.analysis).length > 0 && agree(wrapGeneric.innerHTML, pickedGeneric.analysis), pickedGeneric.analysis);
+
+  /* and the zeus voice is held to the same rule */
+  const zeus = P.analysis("zeus", { title: "Bell", num_qubits: 2, circuit_depth: 3, shots: 1024, probabilities: { "00": 50, "11": 50 }, entangled: true });
+  ok("the zeus sentence quotes only the card's numbers", /50%/.test(zeus) && !/25%/.test(zeus), zeus);
+});
+
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " quantum checks passed"));
 if (fail) process.exitCode = 1;

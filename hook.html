@@ -10630,6 +10630,24 @@ function makeQR(text) {
            '</div>';
   }
 
+  /* Which card, and whose words? A named algorithm compiled here is exact and the
+     lane's free-form compile can drift (a 3-qubit Grover came back flat 50/50), so the
+     card keeps its own numbers and the lane may only speak when its numbers are the ones
+     on the card. Everything else shows the lane's circuit. Kept as one function so the
+     card and the sentence can only ever come from the same distribution. */
+  function pickQuantumCard(result, lane, persona){
+    var shown = lane;
+    if(result && result.exact){
+      if(lane && lane.analysis && sameDistribution(result.probabilities, lane.probabilities)){
+        result.analysis = lane.analysis;
+      }
+      shown = result;
+    } else if(lane && !lane.analysis){
+      lane.analysis = localAnalysis(persona, lane);
+    }
+    return shown;
+  }
+
   function renderResult(wrap, d){
     if(!wrap) return;
     var analysis = String(d && d.analysis == null ? "" : d.analysis).trim();
@@ -10756,15 +10774,7 @@ function makeQR(text) {
              can drift (a 3-qubit Grover came back flat 50/50), so for those prompts the
              card keeps its own circuit and numbers and the lane only speaks when its
              numbers are the ones on the card. Everything else shows the lane's circuit. */
-          var shown = lane;
-          if(result && result.exact){
-            if(lane.analysis && sameDistribution(result.probabilities, lane.probabilities)){
-              result.analysis = lane.analysis;
-            }
-            shown = result;
-          } else if(!lane.analysis){
-            lane.analysis = localAnalysis(persona, lane);
-          }
+          var shown = pickQuantumCard(result, lane, persona);
           renderResult(wrap, shown);
           finalText = shown.analysis || "";
         }catch(err){
@@ -10870,6 +10880,9 @@ function makeQR(text) {
     setTimeout(install, 400);
     setTimeout(install, 1500);
   }
+
+  /* the card/words decision, exposed so a regression can prove they never disagree */
+  window.__auraQuantumPick = { pick: pickQuantumCard, render: renderResult, analysis: localAnalysis };
 
   /* test seam + the diagnostics check read this */
   window.__auraQuantumLocal = {
