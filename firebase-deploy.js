@@ -41,6 +41,9 @@ function buildOut() {
      path quoted in older links and in the backend CORS list */
   fs.writeFileSync(path.join(OUT, "index.html"), src);
   fs.writeFileSync(path.join(OUT, "aura.html"), src);
+  /* the integrations page is its own document next to the app */
+  const integ = path.join(ROOT, "integrations.html");
+  if (fs.existsSync(integ)) fs.copyFileSync(integ, path.join(OUT, "integrations.html"));
   const copied = [];
   for (const f of ASSETS) {
     const p = path.join(ROOT, f);
