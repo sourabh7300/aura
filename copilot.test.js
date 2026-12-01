@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/* ============================================================
+   Co-Pilot regression tests — the shipped page, checked.
+
+   The panel lives in hook.html and is injected verbatim into aura.html, so this
+   suite reads the REAL aura.html and locks the behaviour that was reported broken:
+
+   · the question is not printed back as "Q: …" (that echo read as a fake answer)
+   · the step line ("Looking at your screen…") lives on its own, never in the answer
+   · Ask cannot fire twice while one question is in flight
+   · a failed read says so once, in plain words
+   · the mic names blocked / quiet / offline instead of dying silently
+   · the floating panel is requested inside the share tap, so it lands over the
+     tab being worked in
+   · the recorder sends silence to the speakers (the old graph echoed the mic back
+     into its own recording)
+
+     node copilot.test.js
+   ============================================================ */
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = __dirname;
+let pass = 0, fail = 0;
+
+function ok(name, cond, extra) {
+  if (cond) { pass++; console.log("  ✓ " + name); }
+  else { fail++; console.log("  ✗ " + name + (extra ? "  → " + extra : "")); }
+}
+function suite(name, body) { console.log("\n" + name); try { body(); } catch (e) { fail++; console.log("  ✗ suite crashed → " + (e && e.message)); } }
+const src = (() => {
+  try { return fs.readFileSync(path.join(ROOT, "aura.html"), "utf8"); } catch (e) { return ""; }
+})();
+
+suite("the co-pilot answers without echoing the question", () => {
+  ok("aura.html is readable", src.length > 10000, String(src.length));
+  ok("no answer is prefixed with a Q: line", !/'Q: ' \+ q/.test(src) && src.indexOf("'Q: ' + q") < 0);
+  ok("a step line element exists on its own", /id="auraCopProg"/.test(src));
+  ok("progress never writes into the answer box", !/answerEl\.textContent = \(co\.qline/.test(src));
+  ok("the answer box hides while empty", /answerEl\.style\.display = s \? 'block' : 'none'/.test(src));
+  ok("the old suggestion log stays hidden", /function copLogRender\(\)\{[\s\S]{0,200}box\.style\.display = 'none'/.test(src));
+});
+
+suite("one question at a time, with an honest failure", () => {
+  ok("Ask locks while a question runs", /var asking = false/.test(src) && /if\(asking\) return/.test(src));
+  ok("the ask pipeline refuses to run twice", /co\.askBusy = true/.test(src) && /if\(co\.askBusy\) return null/.test(src));
+  ok("every step has a deadline", /function copWithin\(p, ms, fallback\)/.test(src));
+  ok("a screen that cannot be read still gets an answer, and says so",
+    /copAskPlain\(/.test(src) && /Answering without the screen/.test(src) &&
+    !/Could not read the screen — ask once more\./.test(src));
+  ok("a chip asks its question without typing itself into the box",
+    /p\.querySelector\('#auraCopQ'\)\.value = '';\s*\n\s*ask\(ch\.getAttribute\('data-q'\)\)/.test(src));
+});
+
+suite("both mics record and transcribe on AURA's own lane", () => {
+  ok("the shared recorder exists", /function copRecord\(opts\)/.test(src));
+  ok("it uploads to /v1/stt", /BASE \+ '\/v1\/stt'/.test(src));
+  ok("a cold start gets one retry", /return once\(\)\.catch\(function\(\)\{ return once\(\); \}\)/.test(src));
+  const micBlock = (src.match(/---- the mic ----[\s\S]{0,2600}?var photoBtn/) || [""])[0];
+  ok("the co-pilot mic uses the recorder, not the browser speech service",
+    /var job = copRecord\(\{/.test(micBlock) && !/SpeechRecognition/.test(micBlock), String(micBlock.length));
+  ok("the composer mic rides the same recorder", /if\(window\.__auraHear && window\.__auraHear\.record\) return startHD\(\)/.test(src));
+  ok("the recorder seam is exported for tests", /window\.__auraHear = \{ record: copRecord, stt: copSTT, clean: copCleanSpeech \}/.test(src));
+  ok("silence is not sent as a question", /thank you for watching/.test(src));
+  ok("a glued-on greeting is stripped", /replace\(\/\^\(you/.test(src));
+  ok("a second tap cancels instead of stacking", /if\(micJob\)\{ try\{ micJob\.cancel\(\); \}/.test(src));
+  ok("the recorder sends silence to the speakers", /ob\[z\] = 0/.test(src));
+  ok("speech is detected on loudness or peak", /rms > 0\.006 \|\| peak > 0\.05/.test(src));
+  ok("the mic can be inspected when it looks dead", /window\.__auraHearDbg = \{/.test(src));
+  ok("failures are one short line, never a raw code", !/Mic error: /.test(src) && /Microphone is blocked/.test(src));
+});
+
+suite("the panel floats over the tab you are working in", () => {
+  ok("a dock control exists", /function copDock\(\)/.test(src));
+  ok("the float window is requested inside the share tap", /floatReq = window\.documentPictureInPicture\.requestWindow/.test(src));
+  ok("a cancelled share closes the float window it opened", /floatReq\.then\(function\(w\)\{ try\{ w\.close\(\)/.test(src));
+  ok("the float can be pre-opened by the caller", /async function copFloat\(silent, preWin\)/.test(src));
+  ok("floating is a preference, default on", /function copFloatAuto\(\)/.test(src) && /!== '0'/.test(src));
+  ok("the PiP button docks when already floating", /if\(!copDock\(\)\) copFloat\(\)/.test(src));
+});
+
+console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " co-pilot checks passed"));
+if (fail) process.exitCode = 1;
