@@ -55,8 +55,11 @@ console.log("\n-- follow-ups are resolved in the REAL browser shape (functional)
    reached the model with no topic. These run the shipped functions for real. */
 process.env.AURA_NO_LISTEN = "1";
 process.env.SQUAD_AUTOPILOT = "0";
-let S = null;
-try { S = require("./aura-backend/server.js"); } catch (e) { S = null; }
+let S = null, BOOT_ERR = "";
+/* If the backend cannot boot, name WHY. A bare "require failed" is what kept this
+   suite red for six pushes while the actual cause — a module the repo did not ship —
+   was invisible in the CI log. */
+try { S = require("./aura-backend/server.js"); } catch (e) { S = null; BOOT_ERR = String((e && (e.message || e.code)) || e); }
 const CONTEXT = "\n\nONGOING CONVERSATION (this is the SAME chat you are in right now — read it first, it sets the current topic):\n";
 const flatten = (q, convo) => [
   { role: "system", content: "You are AURA, a futuristic holographic AI assistant built by Sourabh Singh." },
@@ -67,7 +70,7 @@ const convo = [
   { role: "assistant", content: "BMIC 2026 kicks off on 30 October 2026 in Mumbai." }
 ];
 if (!S || typeof S.resolveFragment !== "function") {
-  ok("server exports the follow-up resolver", false, "require failed");
+  ok("server exports the follow-up resolver", false, BOOT_ERR || "require failed");
 } else {
   const g = flatten("teams in it", convo);
   ok("threadTurns reads the transcript out of ONE flattened user message", (S.threadTurns(g) || []).filter(t => t.role === "user").length === 2, JSON.stringify((S.threadTurns(g) || []).map(t => t.role + ":" + t.text.slice(0, 18))));
