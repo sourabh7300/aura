@@ -17,6 +17,17 @@
       if(window.__auraBootErrors.length > 20) window.__auraBootErrors.shift();
     }catch(err){}
   });
+
+  /* One icon set for every control. Emoji in a label render at a different size,
+     baseline and colour on every OS, so a button read as chat decoration. These are
+     15px strokes that inherit currentColor, like the rest of the interface. */
+  window.AURA_IC = window.AURA_IC || function(name){
+    var P = {"user":"<circle cx=\"12\" cy=\"8\" r=\"3.6\"/><path d=\"M4.5 20a7.5 7.5 0 0 1 15 0\"/>","gear":"<circle cx=\"12\" cy=\"12\" r=\"3.1\"/><path d=\"M12 2.8v2.4M12 18.8v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7\"/>","camera":"<path d=\"M3 8h3l2-2h8l2 2h3v11H3z\"/><circle cx=\"12\" cy=\"13\" r=\"3.2\"/>","toolbox":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\"/>","book":"<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z\"/><path d=\"M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5\"/>","layers":"<path d=\"M12 3 3 8l9 5 9-5z\"/><path d=\"M3 13l9 5 9-5\"/>","terminal":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 9l3 3-3 3M13 15h4\"/>","mic":"<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>","wave":"<path d=\"M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","bolt":"<path d=\"M13.6 2 5 13.6h5.6L9.4 22 19 9.6h-5.9z\"/>","eye":"<path d=\"M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.2-4.2\"/>","paperclip":"<path d=\"M20 11.5 12.6 19a4.6 4.6 0 0 1-6.5-6.5l7.8-7.8a3.1 3.1 0 0 1 4.4 4.4L10.7 16a1.6 1.6 0 0 1-2.2-2.2l6.6-6.6\"/>","link":"<path d=\"M9.5 14.5 14.5 9.5\"/><path d=\"M8 11 6 13a3.5 3.5 0 0 0 5 5l2-2\"/><path d=\"M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2\"/>","code":"<path d=\"M9 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2\"/>","play":"<path d=\"M7 5l12 7-12 7z\"/>"};
+    var p = P[name]; if(!p) return '';
+    return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' +
+      'style="flex:none">' + p + '</svg>';
+  };
   window.addEventListener("unhandledrejection", function(e){
     try{
       window.__auraBootErrors.push({ at: Date.now(), msg: "promise: " + String((e && e.reason && (e.reason.message || e.reason)) || "rejected"), src: "", line: 0 });
@@ -1654,7 +1665,7 @@ function makeQR(text) {
   var ov = document.createElement("div");
   ov.className = "ov"; ov.id = "auraMeshOv";
   ov.innerHTML =
-    '<div class="mod pn"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">\uD83D\uDCE1 MESH</h3>' +
+    '<div class="mod pn"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">MESH</h3>' +
     '<button id="amuX" type="button" aria-label="Close" style="margin-left:auto;background:none;border:0;color:#8ea1b2;font-size:16px;cursor:pointer">\u2715</button></div>' +
     '<p style="color:var(--dim);font:12.5px var(--f2);margin:6px 0 10px">Pair this device with another. Host on one, join with the six-digit code on the other.</p>' +
     '<p id="amuStatus" style="font:12.5px var(--f2);color:var(--dim);margin:0 0 10px">not connected</p>' +
@@ -1686,14 +1697,14 @@ function makeQR(text) {
     '</div>' +
 '<div id="amuPushRow" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
-        '<button class="b" id="amuPush">\uD83D\uDD14 Background alerts</button>' +
+        '<button class="b" id="amuPush">Background alerts</button>' +
         '<button class="b" id="amuPushTest" style="display:none">\u2709 Test</button>' +
       '</div>' +
       '<div id="amuPushState" style="font:11.5px/1.45 var(--f2);color:var(--dim);margin-top:6px">Off \u2014 orders arrive only while AURA is open</div>' +
     '</div>' +
     '<div id="amuContactsRow" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
-        '<button class="b" id="amuContacts">\uD83D\uDCD3 Contacts (0)</button>' +
+        '<button class="b" id="amuContacts">Contacts (0)</button>' +
         '<span style="font:11px var(--f2);color:var(--dim)">host can say: \u201ccall Rahul\u201d</span>' +
       '</div>' +
       '<div id="amuContactsBox" style="display:none;margin-top:8px">' +
@@ -2126,7 +2137,7 @@ function makeQR(text) {
   function auraCall(number, name){
     var num = String(number || "").replace(/[^+\d]/g, "");
     if(!num) return false;
-    try{ tell("\uD83D\uDCDE Calling " + (name || num) + " \u2026"); }catch(e){}
+    try{ tell("Calling " + (name || num) + " \u2026"); }catch(e){}
     try{ location.href = "tel:" + num; }catch(e){}
     setTimeout(function(){
       /* the dialer took over — nothing else to do. If AURA was in the background when the
@@ -2148,7 +2159,7 @@ function makeQR(text) {
         c.innerHTML = '<div style="width:100%;max-width:420px;background:#0a1520;border:1px solid rgba(120,215,255,.28);border-radius:20px;padding:18px;text-align:center;color:#e9f5ff">' +
           '<div id="acsName" style="font:700 17px Inter,system-ui,sans-serif;margin-bottom:4px"></div>' +
           '<div id="acsNum" style="color:#8ea1b2;font-size:13px;margin-bottom:14px"></div>' +
-          '<a id="acsCall" href="#" style="display:block;padding:14px;border-radius:14px;background:linear-gradient(135deg,#48c8ff,#2f7bff);color:#04121f;font:700 15px Inter,system-ui,sans-serif;text-decoration:none">\uD83D\uDCDE Call now</a>' +
+          '<a id="acsCall" href="#" style="display:block;padding:14px;border-radius:14px;background:linear-gradient(135deg,#48c8ff,#2f7bff);color:#04121f;font:700 15px Inter,system-ui,sans-serif;text-decoration:none">Call now</a>' +
           '<button id="acsClose" style="margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfe9ff;font:600 12.5px Inter,system-ui,sans-serif">Close</button></div>';
         document.body.appendChild(c);
         c.querySelector("#acsClose").onclick = function(){ c.style.display = "none"; };
@@ -2165,7 +2176,7 @@ function makeQR(text) {
     var list = contactsGet();
     var box = $("#amuCList");
     var btn = $("#amuContacts");
-    if(btn) btn.textContent = "\uD83D\uDCD3 Contacts (" + list.length + ")";
+    if(btn) btn.textContent = "Contacts (" + list.length + ")";
     if(!box) return;
     if(!list.length){ box.innerHTML = '<div style="color:var(--dim)">No contacts on this device yet.</div>'; return; }
     box.innerHTML = list.slice(0, 60).map(function(c, i){
@@ -2297,7 +2308,7 @@ function makeQR(text) {
       if(tgt.scheme){
         /* the app's own scheme: Android opens it directly, no chooser forced by us */
         try{ location.href = tgt.scheme; }catch(e){}
-        tell("\uD83D\uDCF1 " + String(arg).slice(0, 40));
+        tell("" + String(arg).slice(0, 40));
         done("opened app " + arg);
         /* if no app answered the scheme we are still here — load the web version beside
            AURA instead of on top of it */
@@ -2315,7 +2326,7 @@ function makeQR(text) {
     }
     if(cmd === "speak"){
       var ok = meshSpeak(arg);
-      tell("\uD83D\uDD0A " + arg.slice(0, 60));
+      tell("" + arg.slice(0, 60));
       done(ok ? "spoken" : "speech not available");
       return;
     }
@@ -2403,8 +2414,8 @@ function makeQR(text) {
           (j.cmds || []).forEach(function(c){
             mesh.seen.push(String(c.id));
             if(c.cmd === "say"){
-              tell("\uD83D\uDCE1 " + (c.arg || ""));
-              try{ if(typeof window.addMsg === "function") window.addMsg("a", "\uD83D\uDCE1 " + (c.arg || "")); }catch(e){}
+              tell("" + (c.arg || ""));
+              try{ if(typeof window.addMsg === "function") window.addMsg("a", "" + (c.arg || "")); }catch(e){}
               return;
             }
             /* every other command ACTS on this device — joining the mesh was the consent,
@@ -2501,7 +2512,7 @@ function makeQR(text) {
     try{
       var r = new SR();
       r.lang = "en-IN"; r.interimResults = false; r.maxAlternatives = 1;
-      tell("\uD83C\uDFA4 Listening for the order\u2026");
+      tell("Listening for the order\u2026");
       r.onresult = function(ev){
         var said = ev.results[0][0].transcript;
         $("#amuCmd").value = said;
@@ -2576,7 +2587,7 @@ function makeQR(text) {
   }
   function pushLabel(txt, ok, extra){
     var el = $("#amuPushState"); if(el) el.textContent = txt;
-    var b = $("#amuPush"); if(b) b.textContent = ok ? "\uD83D\uDD14 Background alerts: on" : "\uD83D\uDD14 Background alerts";
+    var b = $("#amuPush"); if(b) b.textContent = ok ? "Background alerts: on" : "Background alerts";
     var t = $("#amuPushTest"); if(t) t.style.display = ok ? "" : "none";
     window.__auraPush = { on: !!ok, fingerprint: pushState.fp, label: txt, extra: extra || null };
   }
@@ -2708,7 +2719,7 @@ function makeQR(text) {
   var tools = $("#tools");
   if(tools){
     var closeMenus = function(){ [].forEach.call(document.querySelectorAll(".menu"), function(m){ m.classList.remove("on"); }); };
-    var bm = document.createElement("button"); bm.type = "button"; bm.id = "auraMeshBtn"; bm.innerHTML = "\uD83D\uDCE1 Mesh";
+    var bm = document.createElement("button"); bm.type = "button"; bm.id = "auraMeshBtn"; bm.innerHTML = AURA_IC('link') + ' Mesh';
     /* A <label for=...> opens the file picker natively. Calling input.click() from a
        tap handler is blocked or ignored in several mobile browsers (and in some
        in-app webviews), which is exactly the "attach kuch nahi karta" report. */
@@ -3040,14 +3051,14 @@ function makeQR(text) {
         }));
         /* the button said Stop but only ever started speech — a second tap read the
            same paragraph again. It is a real toggle now. */
-        bar.appendChild(mkBtn("\uD83D\uDD0A Speak", function(btn){
+        bar.appendChild(mkBtn("Speak", function(btn){
           var sp = window.speechSynthesis;
           if(!sp){ if(typeof tell === "function") tell("Voice does not work in this browser"); return; }
-          if(sp.speaking || sp.pending){ sp.cancel(); btn.textContent = "\uD83D\uDD0A Speak"; return; }
+          if(sp.speaking || sp.pending){ sp.cancel(); btn.textContent = "Speak"; return; }
           speakText(span.textContent);
           btn.textContent = "\u23F8 Stop";
           var iv = setInterval(function(){
-            if(!sp.speaking && !sp.pending){ btn.textContent = "\uD83D\uDD0A Speak"; clearInterval(iv); }
+            if(!sp.speaking && !sp.pending){ btn.textContent = "Speak"; clearInterval(iv); }
           }, 400);
         }));
         bubble.appendChild(bar);
@@ -4295,7 +4306,10 @@ function makeQR(text) {
       var asking = false;
       var ask = async function(override){
         if(asking) return;
-        var q = String(override != null ? override : (p.querySelector('#auraCopQ').value || '')).trim();
+        /* `ask` is also the button's onclick, so the first argument can be the click
+           event itself. String(event) is "[object PointerEvent]", which the brain then
+           answered as if that were the question. Only a real string may override the box. */
+        var q = String(typeof override === 'string' ? override : (p.querySelector('#auraCopQ').value || '')).trim();
         if(!q) return;
         asking = true;
         var btn = p.querySelector('#auraCopAsk');
@@ -4352,14 +4366,14 @@ function makeQR(text) {
         if(micJob){ try{ micJob.cancel(); }catch(e){} micIdle(); copProgress(''); return; }
         micBtn.textContent = '\u25A0';
         copAnswer('');
-        copProgress('\uD83C\uDFA4 Listening \u2014 speak now\u2026');
+        copProgress('Listening \u2014 speak now\u2026');
         var job = copRecord({
           maxMs: 15000,
           silenceMs: 1200,
           onLevel: function(l){
             var bars = '\u2581\u2582\u2583\u2584\u2585\u2586\u2587';
             var n = Math.max(1, Math.min(7, Math.round(l * 7)));
-            copProgress('\uD83C\uDFA4 ' + bars.slice(0, n) + ' listening\u2026');
+            copProgress('' + bars.slice(0, n) + ' listening\u2026');
           }
         });
         micJob = job;
@@ -4387,7 +4401,7 @@ function makeQR(text) {
       };
       var photoBtn = p.querySelector('#auraCopPhoto');
       if(photoBtn) photoBtn.onclick = function(){ copPickPhoto(); };
-      p.querySelector('#auraCopAsk').onclick = ask;
+      p.querySelector('#auraCopAsk').onclick = function(){ ask(); };
       p.querySelector('#auraCopQ').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); ask(); } });
       /* the PiP button needs BOTH the API and a top-level page: inside an app frame
          (the Anna window is an iframe) requestWindow cannot work, so hiding it is
@@ -4783,7 +4797,11 @@ function makeQR(text) {
       co.askBusy = true;
       try{
         if(!co.on){
-          await copStart();
+          /* The screen picker can never answer: a browser without a user gesture, a
+             permission prompt left open, an embedded webview. Awaiting it used to hang
+             here forever, so the text answer below never ran and Ask looked dead. Bound
+             the wait — no stream in 9s means "answer without the screen". */
+          await copWithin(copStart().then(function(){ return true; }), 9000, false);
           if(!co.on) return null;
         }
         /* the first frame arrives a moment after the share starts — wait for a real one
@@ -5206,25 +5224,25 @@ function makeQR(text) {
     (function toolsMenu(){
       var GROUPS = [
         { title: "Ask", rows: [
-          { x: 'deep',  icon: '\uD83E\uDDE0', name: 'Deep think', sub: 'slower, careful answers for hard questions', toggle: true },
-          { x: 'agent', icon: '\uD83D\uDEE0', name: 'Agent', sub: 'plans and finishes a multi-step task', toggle: true },
-          { x: 'live',  icon: '\uD83C\uDF99', name: 'Live voice', sub: 'keep the mic open between answers', toggle: true },
-          { x: 'robot', icon: '\uD83E\uDD16', name: 'Robot voice', sub: 'deeper, slower spoken replies', toggle: true }
+          { x: 'deep',  icon: 'layers', name: 'Deep think', sub: 'slower, careful answers for hard questions', toggle: true },
+          { x: 'agent', icon: 'terminal', name: 'Agent', sub: 'plans and finishes a multi-step task', toggle: true },
+          { x: 'live',  icon: 'mic', name: 'Live voice', sub: 'keep the mic open between answers', toggle: true },
+          { x: 'robot', icon: 'wave', name: 'Robot voice', sub: 'deeper, slower spoken replies', toggle: true }
         ] },
         { title: "See & sign", rows: [
-          { x: 'cam', icon: '\uD83D\uDCF7', name: 'Camera', sub: 'sign language, live captions and vision in one place' },
-          { id: 'auraCopBtn', icon: '', name: 'Co-Pilot', sub: 'watches the frame and helps on screen' },
-          { x: 'docs', icon: '\uD83D\uDCD8', name: 'Guide', sub: 'a tour of every control, and how it works' }
+          { x: 'cam', icon: 'camera', name: 'Camera', sub: 'sign language, live captions and vision in one place' },
+          { id: 'auraCopBtn', icon: 'eye', name: 'Co-Pilot', sub: 'watches the frame and helps on screen' },
+          { x: 'docs', icon: 'book', name: 'Guide', sub: 'a tour of every control, and how it works' }
         ] },
         { title: "Files & devices", rows: [
-          { attach: true, icon: '\uD83D\uDCCE', name: 'Attach', sub: 'PDF, Word, text, code or a photo' },
-          { mesh: true, icon: '\uD83D\uDCE1', name: 'Mesh', sub: 'pair another device to this chat' }
+          { attach: true, icon: 'paperclip', name: 'Attach', sub: 'PDF, Word, text, code or a photo' },
+          { mesh: true, icon: 'link', name: 'Mesh', sub: 'pair another device to this chat' }
         ] },
         { title: "App", rows: [
-          { x: 'set',    icon: '\u2699', name: 'Settings', sub: 'voice, theme, account' },
-          { x: 'remind', icon: '\u23F1', name: 'Reminder', sub: 'a timer alert, in this tab' },
-          { x: 'wake',   icon: '\u2728', name: 'Wake word', sub: 'say \u201cAura\u201d to start listening', toggle: true },
-          { forge: true, icon: '\uD83C\uDF00', name: 'Code Forge', sub: 'write and run code in the app' }
+          { x: 'set',    icon: 'gear', name: 'Settings', sub: 'voice, theme, account' },
+          { x: 'remind', icon: 'clock', name: 'Reminder', sub: 'a timer alert, in this tab' },
+          { x: 'wake',   icon: 'wave', name: 'Wake word', sub: 'say \u201cAura\u201d to start listening', toggle: true },
+          { forge: true, icon: 'code', name: 'Code Forge', sub: 'write and run code in the app' }
         ] }
       ];
       function closeMenus(){ [].forEach.call(document.querySelectorAll('.menu'), function(m){ m.classList.remove('on'); }); }
@@ -5412,7 +5430,7 @@ function makeQR(text) {
            leaves the signature behind — so the missing .at-ic is what triggers a repaint */
         if(node.dataset.atSig !== sig || !node.querySelector('.at-ic')){
           node.dataset.atSig = sig;
-          node.innerHTML = '<span class="at-ic">' + row.icon + '</span>' +
+          node.innerHTML = '<span class="at-ic">' + (row.icon && row.icon.charAt(0) === '<' ? row.icon : (window.AURA_IC ? window.AURA_IC(row.icon) : '')) + '</span>' +
             '<span class="at-tx"><b>' + row.name + '</b><small>' + row.sub + '</small></span>' +
             (row.toggle ? '<span class="at-sw" aria-hidden="true"><i></i></span>' : '<span class="at-chev">\u203A</span>');
         }
@@ -6023,7 +6041,7 @@ function makeQR(text) {
         var p = prof || profileGet();
         var btn = document.getElementById("acct");
         if(btn){
-          var inner = "\uD83D\uDC64 <span id=\"acn\">" + esc(show) + "</span>";
+          var inner = AURA_IC('user') + ' <span id="acn">' + esc(show) + "</span>";
           if(p && (p.photo || p.name)){
             inner = '<span style="display:inline-flex;align-items:center;gap:7px">' + avatarHTML(p, 18) +
               '<span id="acn">' + esc(p.name || show) + '</span></span>';
@@ -6309,7 +6327,7 @@ function makeQR(text) {
       b.id = 'auraSearchBtn';
       b.type = 'button';
       b.title = 'Search';
-      b.innerHTML = '\uD83D\uDD0D';
+      b.innerHTML = AURA_IC('search');
       b.style.cssText = 'display:none;align-items:center;justify-content:center;width:34px;height:34px;margin-right:6px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cfe9ff;font-size:15px;cursor:pointer;flex:0 0 auto';
       row.insertBefore(b, anchor || plus);
       b.onclick = function(e){
@@ -6340,7 +6358,7 @@ function makeQR(text) {
       lab.id = 'auraAttachBtn';
       lab.setAttribute('for', 'auraFilePicker');
       lab.title = 'Attach a file';
-      lab.innerHTML = '\uD83D\uDCCE';
+      lab.innerHTML = AURA_IC('paperclip');
       lab.style.cssText = 'display:none;align-items:center;justify-content:center;width:34px;height:34px;' +
         'margin-right:6px;border-radius:10px;border:1px solid rgba(255,255,255,.12);' +
         'background:rgba(255,255,255,.04);color:#cfe9ff;font-size:15px;cursor:pointer;flex:0 0 auto';
@@ -6584,8 +6602,8 @@ function makeQR(text) {
     m = t.match(/^(?:search|google|khojo|dhundo)\s+(.+)$/i);
     if(m){
       var q2 = t.replace(/^(?:search|google|khojo|dhundo)\s+/i, "").trim();
-      if(meshHostSend("open", "https://www.google.com/search?q=" + encodeURIComponent(q2), "\uD83D\uDD0E " + q2.slice(0, 30))) return true;
-      return auraDo("https://www.google.com/search?q=" + encodeURIComponent(q2), "\uD83D\uDD0E " + q2.slice(0, 40));
+      if(meshHostSend("open", "https://www.google.com/search?q=" + encodeURIComponent(q2), "" + q2.slice(0, 30))) return true;
+      return auraDo("https://www.google.com/search?q=" + encodeURIComponent(q2), "" + q2.slice(0, 40));
     }
     m = t.match(/^(?:call|dial|phone|milao|lagao)\s+(.+)$/i);
     if(m){
@@ -6599,7 +6617,7 @@ function makeQR(text) {
           guess = allc.filter(function(c){ return said.indexOf(String(c.n || "").toLowerCase()) >= 0; })[0] || null;
         }
         if(!guess){
-          if(!allc.length) tell("Add a number in Contacts first \u2014 mesh panel \u2192 \uD83D\uDCD3 Contacts");
+          if(!allc.length) tell("Add a number in Contacts first \u2014 mesh panel \u2192 Contacts");
           else tell("Who should I call? " + allc.slice(0, 3).map(function(c){ return c.n; }).join(", "));
           return true;
         }
@@ -6607,7 +6625,7 @@ function makeQR(text) {
       }
       var digits = who.replace(/[^\d+]/g, "").replace(/\D/g, "");
       if(digits.length >= 6){
-        if(meshHostSend("call", who, "\uD83D\uDCDE " + who.slice(0, 20))) return true;
+        if(meshHostSend("call", who, "Calling " + who.slice(0, 20))) return true;
         auraCall(who, who);
         return true;
       }
@@ -6616,7 +6634,7 @@ function makeQR(text) {
       if(mesh.code && mesh.role === "host"){
         api("/v1/mesh/command", { code: mesh.code, cmd: "callname", arg: who, from: nodeId })
           .then(function(j){
-            tell(j.queued ? ("\uD83D\uDCDE " + who + " calling \u00b7 " + j.queued + " device") : "No device is in this mesh");
+            tell(j.queued ? ("Calling " + who + " calling \u00b7 " + j.queued + " device") : "No device is in this mesh");
           }).catch(function(e){ tell("Could not place the call \u00b7 " + e.message); });
         return true;
       }
@@ -6625,7 +6643,7 @@ function makeQR(text) {
         auraCall(hit.t, hit.n);
         return true;
       }
-      try{ var near = contactsNear(who, 3); tell("Contact not found: " + who + (near.length ? " · nearest: " + near.join(", ") : "") + " \u00b7 add it in the mesh panel \u2192 \uD83D\uDCD3 Contacts"); }catch(e){}
+      try{ var near = contactsNear(who, 3); tell("Contact not found: " + who + (near.length ? " · nearest: " + near.join(", ") : "") + " \u00b7 add it in the mesh panel \u2192 Contacts"); }catch(e){}
       return true;
     }
     /* "stop" / "band karo" closes whatever AURA opened, without leaving the app */
@@ -6812,13 +6830,13 @@ function makeQR(text) {
           return tell('Voice is not available on this page \u2014 reload it and try again');
         }
         mark(true);
-        show('\uD83C\uDFA4 Listening\u2026 speak now', true);
+        show('Listening\u2026 speak now', true);
         listening = true;
         var job = window.__auraHear.record({ maxMs: 20000, silenceMs: 1200 });
         capture = { close: function(){ try{ job.cancel(); }catch(e){} } };
         job.promise.then(function(blob){
           listening = false; capture = null; mark(false);
-          show('\uD83C\uDFA4 Transcribing\u2026', true);
+          show('Transcribing\u2026', true);
           return window.__auraHear.stt(blob);
         }).then(function(text){
           listening = false; capture = null; mark(false);
@@ -6849,11 +6867,11 @@ function makeQR(text) {
           return;
         }
         mark(true);
-        show('\uD83C\uDFA4 Starting the microphone\u2026', true);
+        show('Starting the microphone\u2026', true);
         /* if the permission prompt is still waiting, say so instead of hanging forever */
         var waited = setTimeout(function(){
           if(listening) return;
-          show('\uD83C\uDFA4 Waiting for microphone permission\u2026', true);
+          show('Waiting for microphone permission\u2026', true);
           tell('Press Allow in the browser so AURA can hear you');
           /* a prompt that is never answered must not leave the button stuck on */
           setTimeout(function(){ if(!listening){ hide(); mark(false); } }, 15000);
@@ -6896,7 +6914,7 @@ function makeQR(text) {
               tell('I did not hear anything — tap the mic and speak');
               return;
             }
-            show('\uD83C\uDFA4 Transcribing\u2026', true);
+            show('Transcribing\u2026', true);
             transcribe(wav).then(function(text){
               var t = tidySpeech(text);
               sent = false;
@@ -6945,7 +6963,7 @@ function makeQR(text) {
           capture = { close: closeCapture };
           listening = true;
           mark(true);
-          show('\uD83C\uDFA4 Listening\u2026 speak now', true);
+          show('Listening\u2026 speak now', true);
           maxTimer = setTimeout(finish, 20000);
         }).catch(function(e){
           clearTimeout(waited);
@@ -6994,7 +7012,7 @@ function makeQR(text) {
         var hadImage = !!document.querySelector('#auraFiles img');
         setTimeout(function(){
           if(document.querySelectorAll('#msgs .m').length > base) return;  /* already answered */
-          show(hadImage ? '\uD83D\uDCF7 Reading the photo\u2026' : '\u26A1 Thinking\u2026', false);
+          show(hadImage ? 'Reading the photo\u2026' : 'Thinking\u2026', false);
           var iv = setInterval(function(){
             /* the reply adds one bubble; anything beyond the user's own line ends it */
             if(document.querySelectorAll('#msgs .m').length > base + 1){ clearInterval(iv); hide(); }
