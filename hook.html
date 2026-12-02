@@ -182,6 +182,13 @@
       var o = opts || {};
       if(!sp) { lastError = "no speech synthesis"; return false; }
       if(auraMuted() && o.force !== true) return false;
+      /* NOTHING SPEAKS WITHOUT A DELIBERATE PRESS.
+         Three modules used to reach this engine (the reply watcher, the co-pilot and the
+         quantum lane), and any one of them talking over a silent user reads as "AURA is
+         speaking on its own, in a voice I did not ask for". Only a Speak / Test voice /
+         wake-word press stamps an intent here, and the intent expires, so a stray call
+         later in the minute stays silent. */
+      if(o.force !== true && Date.now() - (window.__auraSpeakAt || 0) > 12000) return false;
       var said = clean(text);
       if(!said) return false;
       var now = Date.now();
@@ -3177,6 +3184,7 @@ function makeQR(text) {
           var sp = window.speechSynthesis;
           if(!sp){ if(typeof tell === "function") tell("Voice does not work in this browser"); return; }
           if(sp.speaking || sp.pending){ sp.cancel(); btn.textContent = "Speak"; return; }
+          window.__auraSpeakAt = Date.now();
           speakText(span.textContent);
           btn.textContent = "Stop";
           var iv = setInterval(function(){
@@ -3803,6 +3811,7 @@ function makeQR(text) {
     }
 
     function copSay(line){
+      window.__auraSpeakAt = Date.now();      /* the co-pilot only speaks on its own tap */
       try{
         if(auraMuted() || !window.speechSynthesis) return;
         var u = new SpeechSynthesisUtterance(String(line || '').slice(0, 120));
@@ -4145,6 +4154,7 @@ function makeQR(text) {
     function copVoiceOn(){ try{ return localStorage.getItem('aura_cop_voice') === '1'; }catch(e){ return false; } }
     function copSetVoice(on){ try{ localStorage.setItem('aura_cop_voice', on ? '1' : '0'); }catch(e){} }
     function copSpeak(text){
+      window.__auraSpeakAt = Date.now();      /* explicit co-pilot speech */
       try{
         if(auraMuted() || !window.speechSynthesis) return false;
         var s = String(text || '').replace(/^Q:[\s\S]*?\n\n/, '').replace(/[*_`#>]/g, '').trim();
@@ -12232,10 +12242,17 @@ function makeQR(text) {
         '<div class="card2"><h4>Most answers</h4><div class="log" id="auraAdTop" style="height:210px"></div></div></div>';
       while(tpl.firstChild) page.appendChild(tpl.firstChild);
       var room = page.querySelector("#auraAdRoom");
-      if(room) room.href = BASE + "/admin";
+      if(room) room.href = roomHref();
       page.querySelector("#auraAdRefresh").onclick = function(){ adminLoad(true); };
     }
     return page;
+  }
+
+  /* Settings → Admin → Control room opens /admin with the owner's id token in the hash;
+     the room verifies it server-side, so no admin password has to exist anywhere. */
+  function roomHref(){
+    var t = token();
+    return BASE + "/admin" + (t ? "#t=" + encodeURIComponent(t) : "");
   }
 
   function adminTab(show){
@@ -12382,6 +12399,7 @@ function makeQR(text) {
     /* the shell ships an Admin tab for everyone — hide it until the token is accepted */
     if(!token()) adminTab(false);
     watchSettings();
+    mountSpeakIntent();
     mountVoiceStop();
     intWire();
     var addInt = function(){
@@ -12406,6 +12424,17 @@ function makeQR(text) {
   /* AURA no longer speaks on its own, so speech only exists after a deliberate press.
      A Stop control still has to be reachable the moment it starts — fixed above the
      composer, visible only while a voice is actually running. */
+  /* the Settings "Test voice" button and any explicit Speak control stamp the intent
+     the voice engine checks; nothing else can start speech */
+  function mountSpeakIntent(){
+    if(document.__auraSpeakIntent) return;
+    document.__auraSpeakIntent = true;
+    document.addEventListener("click", function(e){
+      var t = e.target;
+      if(t && t.closest && t.closest("#tt")) window.__auraSpeakAt = Date.now();
+    }, true);
+  }
+
   function mountVoiceStop(){
     if($("#auraVoiceStop")) return;
     var b = document.createElement("button");
