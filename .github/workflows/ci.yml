@@ -42,6 +42,21 @@ jobs:
         run: node offline.test.js
       - name: "Core regression — inline syntax"
         run: node syntax-check.js
+      # OFFLINE-SAFE BACKEND SUITES. These six read files and run a local express
+      # server only: no model keys, no outbound calls, so a provider outage or a missing
+      # secret can never turn this build red. Suites that need the network
+      # (integrations, quantum lanes) stay in verify.js, which runs on the machine that
+      # actually holds the keys.
+      - name: "Backend regression — security, key report, versions, origins"
+        run: |
+          node aura-backend/security.test.js
+          node aura-backend/keyreport.test.js
+          node aura-backend/versions.test.js
+          node aura-backend/origins.test.js
+      - name: "Backend regression — answer freshness rules"
+        run: node aura-backend/freshness.test.js
+      - name: "Backend regression — control room"
+        run: node aura-backend/admin.test.js
       - name: Standalone copy must match the app
         # shipping aura.html without regenerating standalone/index.html is how the
         # folder build silently fell behind; the copy is generated, never hand-edited.

@@ -45,7 +45,12 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
    `control-room`, `security`, `keyreport`, `versions`, `origins`) and `build · standalone copy`.
-6. `node publish-all.js --force-anna` — step 0 reruns `verify.js`, then refreshes the
+6. **CI is offline-safe on purpose.** `.github/workflows/ci.yml` runs only suites that
+   read files or start a local express server: no model keys, no outbound calls, so a
+   provider outage cannot turn a push red. The network-dependent suites (`integrations`,
+   the quantum lanes) stay in `verify.js`, which runs on the machine that holds the keys.
+   Before adding a suite to CI, run it with every key variable unset.
+7. `node publish-all.js --force-anna` — step 0 reruns `verify.js`, then refreshes the
    standalone copy, rebuilds the Anna bundle and pushes to every destination.
 
 `publish-all.js` does **not** run steps 1–4. Skip them and you publish a stale
