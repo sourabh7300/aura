@@ -19,26 +19,128 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
 ## How this app is built
 
 - `hook.html` is the source. `aura.html` is generated: **never edit `aura.html` directly**.
-- Build loop: `node .tmp/inject.js` → `node verify.js` → `node publish-all.js`
-  (add `--force-anna` to cut a new Anna version, `--no-anna` for a backend/frontend-only push).
-- `verify.js` is the deploy gate: `node --check` on every `aura-backend/*.js` plus all
-  fourteen suites (root: aura, offline, squad, voice-mode, voice-regress, user-profile,
-  roster-guard; `.tmp/namecheck.js`; backend: answer-guard, freshness, search-focus,
-  tavily-keys, autonomy-cycle, evidence-gate). `publish-all.js` runs it as step 0 and
-  aborts before touching any destination when a check is red. `--no-verify` exists for
-  emergencies only — never use it to get past a failing suite; fix the suite.
-- `publish-all.js` has four destinations and all of them must move together: GitHub Pages
-  (`/aura/aura.html` + `/aura.html`), the Render backend mirror, **Firebase Hosting**
-  (`aura-live-81185.web.app`, built by `firebase-deploy.js` from the same `aura.html`) and
-  Anna. `--no-firebase` skips Firebase; never leave it stale — it is an advertised URL in
-  the portfolio README and in the backend CORS allowlist.
-- `firebase-deploy.js` writes `firebase-public/` (gitignored) and byte-verifies both live
-  paths; `firebase.json` / `.firebaserc` pin project `aura-live-81185`.
-- `node build-bundle.cjs` produces the Anna bundle in `bundle/`; `anna-app validate`
-  must pass (schema 4 forbids a top-level `version` in `manifest.json`).
-- The Anna bundle must stay iframe-safe: no service worker when framed, and the
-  in-memory storage shim in `build-bundle.cjs` covers sandboxed storage.
-- Anna version cutting reads the **server's** latest cut, not the manifest.
+  `inject.js` cuts everything from `<script id="aura-engine-hook">` to `</body>` and appends a
+  fresh copy of `hook.html`, so any hand edit below that marker is silently lost on the
+  next build.
+- The `<script id="aura-pages">` block inside `hook.html` is generated too: it comes from
+  `.tmp/pages.html`. Edit that file, never the block, or `splice-pages.js` overwrites you.
+
+### The exact order (run from the repo root, `AURA/`)
+
+1. `node .tmp/splice-pages.js` — replaces the `aura-pages` block in `hook.html` with
+   `.tmp/pages.html`. Prints `pages block replaced A -> B`.
+2. `node .tmp/inject.js` — regenerates `aura.html` from `hook.html`, writes the
+   `<meta name="aura-build">` hash, keeps exactly one engine copy.
+3. `node syntax-check.js` — parses every inline `<script>` block. Must print
+   `checked N inline script block(s) — all parse OK`.
+4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
+   must stay byte-identical; `verify.js` fails if they are not.
+5. `node verify.js` — the deploy gate. Must print `all 46 checks passed`: `node --check`
+   on every `aura-backend/*.js`, 19 suites (`aura`, `offline`, `squad`, `voice-mode`,
+   `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`,
+   `.tmp/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
+   `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
+   `control-room`) and `build · standalone copy`.
+6. `node publish-all.js --force-anna` — step 0 reruns `verify.js`, then refreshes the
+   standalone copy, rebuilds the Anna bundle and pushes to every destination.
+
+`publish-all.js` does **not** run steps 1–4. Skip them and you publish a stale
+`aura.html` — and `verify.js` stays green, because its standalone check compares
+`standalone/index.html` to the equally stale `aura.html`. Steps 1–4 are not optional.
+
+### Destinations (all must move together)
+
+- GitHub Pages — `/aura/aura.html` and `/aura.html` (`https://sourabh7300.github.io/aura/`).
+- Render backend mirror — served from the PORTFOLIO repo (`sourabh7300.github.io`), not
+  from here. `backend already in sync — 28 files identical` is a normal line, not a skip.
+- Firebase Hosting — `aura-live-81185.web.app`, built by `firebase-deploy.js` from the
+  same `aura.html`, and byte-verified at both live paths.
+- Anna — `build-bundle.cjs` bundle via `anna-app`; `--force-anna` cuts a new version.
+  A cut lands as `pending_review`: `release` only works after Anna admin approval, so
+  "submitted" is not "shipped". Say which one it is.
+
+Green lines to look for in the publish log: `live pages match — both URLs byte-identical`,
+`firebase deployed — root + /aura.html match this build`.
+
+The full publish takes about five minutes; log it rather than watching it:
+
+    node publish-all.js --force-anna > .tmp/publish.log 2>&1
+
+`--no-verify` is for emergencies only, and the reason must be written down. Never use it
+to get past a failing suite, and never publish at all while a suite is red.
+
+### Commit author
+
+`Sourabh Singh <aashoksingh577@gmail.com>` — every commit, so it lands on the owner's
+contribution graph:
+
+    git -c user.name="Sourabh Singh" -c user.email="aashoksingh577@gmail.com" \
+        commit --author="Sourabh Singh <aashoksingh577@gmail.com>" -m "..."
+
+## Voice: answers stay silent, explicit features speak through withIntent
+
+The rule, in the owner's words: *"Sirf answer ke waqt chup rahe aur baaki explicit
+features (wake word, camera, copilot, reminders) waise hi bolein — bina button wali koi
+bhi awaaz nahi aani chahiye."* This is enforced, not advisory.
+
+Every speech path in the app funnels into one engine: the `VOICE` IIFE near the top of
+`hook.html` (exposed as `window.AURA_VOICE`). That includes the base app's
+`say()`/`speak()` (the ZEUS male voice), module-local speaks, and anything calling
+`speechSynthesis.speak` — the engine patches that function.
+
+The gate lives in `say()` and is the only place speech is allowed or refused:
+
+    if(o.force !== true && o.intent !== true && !intentDepth &&
+       Date.now() - (window.__auraSpeakAt || 0) > 2000) return false;
+
+So a line may be spoken only when one of these is true:
+
+1. it is inside `withIntent(fn)` — an explicit feature declared itself (`intentDepth`);
+2. a real press happened in the last 2000ms — `Speak` or `Test voice` (`#tt`) sets
+   `window.__auraSpeakAt`;
+3. the caller passed `{ force: true }` — engine-internal use only.
+
+Public entry point for modules: `window.auraSpeakWithIntent(fn)`.
+
+    window.auraSpeakWithIntent(function(){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    });
+
+`withIntent` is synchronous on purpose. Wrap the speak call itself, not the async work
+that produces the text: once a promise resolves the counter has already dropped back to
+zero and the line is refused.
+
+Wrapped today, and these must keep speaking: wake-word replies, timers and alarms, camera
+talk-back, co-pilot `copSay`/`copSpeak`, reminders, the mesh "speak" order, the ghost
+confirmation card, the diagnostics card, and the Speak button's own `speakText`.
+
+Must stay silent — never wrap these: the chat reply watcher, the quantum lane's
+`finalText`, the docs `reply(entry)`, and any other "the answer is ready" path. If an
+answer becomes audible, the bug is a missing gate, not a missing wrap; do not fix it by
+stamping `__auraSpeakAt`.
+
+Never:
+
+- add an explicit speech feature without `withIntent` — it will be dropped with no error,
+  which reads to the user as "the feature is broken";
+- stamp `window.__auraSpeakAt` inside a module to slip past the gate;
+- widen the 2000ms window — it is a press-freshness check, not a speech budget;
+- call `nativeSpeak` or speak outside the engine to bypass it.
+
+Measure, don't guess:
+
+    AURA_VOICE.state()   // { supported, voices, spoken, dropped, lastError, muted, ... }
+
+`spoken` only increments when an utterance is really queued. The headless probe:
+
+    node .tmp/cdp-shot.js "http://127.0.0.1:8792/AURA/aura.html" 1280 900 \
+      .tmp/voice-intent.png 4500 .tmp/voice-intent.expr.js
+
+Expected: a plain chat `say()` returns `false` with `spokenDelta 0`; the same call
+inside `auraSpeakWithIntent` returns `true` with `spokenDelta 1`; a raw module
+`speechSynthesis.speak` is blocked (`0`); the wrapped one passes (`1`); a fresh press
+passes (`1`); a press three seconds old is refused (`false`, `0`).
 
 ## Admin console: removed, do not bring it back
 
