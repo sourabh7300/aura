@@ -51,7 +51,7 @@ const SUITES = [
   { name: "roster-guard", cwd: ROOT, file: "roster-guard.test.js" },
   { name: "quantum", cwd: ROOT, file: "quantum.test.js" },
   { name: "copilot", cwd: ROOT, file: "copilot.test.js" },
-  { name: "namecheck", cwd: ROOT, file: ".tmp/namecheck.js" },
+  { name: "namecheck", cwd: ROOT, file: "tools/namecheck.js" },
   { name: "backend · answer-guard", cwd: BACKEND, file: "answer-guard.test.js" },
   { name: "backend · freshness", cwd: BACKEND, file: "freshness.test.js" },
   { name: "backend · search-focus", cwd: BACKEND, file: "search-focus.test.js" },

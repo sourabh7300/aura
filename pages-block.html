@@ -1,0 +1,697 @@
+<script id="aura-pages">
+/* ================= AURA PAGES — Settings, Integrations, Admin ==================
+   Three things the interface promised but never had inside it:
+
+     1. SETTINGS — the reference page ends with its own two cards, and the engine
+        appended its extra rows straight onto the page background, so the sheet read
+        as cards at the top and loose lines below. Every loose row is now collected
+        into one card, however late the engine writes it.
+     2. INTEGRATIONS — the Connections page existed only as a separate HTML file, so
+        a user inside AURA had no way to reach it. Same API, same device key, now a
+        panel in the app.
+     3. ADMIN — the old tab was a dead shell and was removed. This one is real: it
+        reads the owner-only endpoints with the signed-in Firebase token, and opens
+        itself when the owner signs in.
+   ============================================================================= */
+(function(){
+  "use strict";
+  var BASE = (localStorage.getItem("aura_backend_url") || "https://aura-backend-jomj.onrender.com").replace(/\/+$/, "");
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); };
+  var toast = function(m){ try{ if(typeof window.toast === "function") window.toast(m); }catch(e){} };
+
+  /* ---------------- 1. SETTINGS: one grid, no stray rows ----------------
+     Two things came from the engine writing its rows after the reference had already
+     laid out its cards:
+       · the Sound row was appended to the panel instead of the page, so it showed as a
+         bare strip under the cards with no card around it;
+       · the other rows became full-width cards below a two-column grid, so the page
+         read as two different designs stitched together.
+     Every row now lands in the card of its own section — Sound joins "Voice and sound",
+     the orb colour joins "Appearance" — and the remaining sections join the same grid
+     as the reference's own cards. */
+  function settingsGrid(page){ return page.querySelector(".g2c") || page; }
+  function cardsIn(page){
+    var grid = page.querySelector(".g2c");
+    return grid ? [].slice.call(grid.children).filter(function(n){ return n.classList.contains("card2"); }) : [];
+  }
+  function mergeInto(page, re, node){
+    var cards = cardsIn(page);
+    for(var i = 0; i < cards.length; i++){
+      var h = cards[i].querySelector(":scope > h4");
+      if(h && re.test(h.textContent || "")){
+        cards[i].appendChild(node);
+        node.style.marginTop = "10px";
+        node.style.paddingTop = "10px";
+        node.style.borderTop = "1px solid rgba(255,255,255,.08)";
+        return true;
+      }
+    }
+    return false;
+  }
+  function sectionOf(n){
+    var t = String(n.id || "") + " " + String(n.textContent || "").slice(0, 90);
+    if(/services/i.test(t)) return "Services";
+    if(/full tour|show tour/i.test(t)) return "Guide";
+    if(/install aura|browser menu|add to home/i.test(t)) return "Install";
+    return "";
+  }
+  function sectionCard(page, title){
+    var grid = settingsGrid(page);
+    var id = "auraSetSec-" + title.toLowerCase().replace(/[^a-z]+/g, "-");
+    var card = grid.querySelector("#" + id);
+    if(!card){
+      card = document.createElement("div");
+      card.className = "card2";
+      card.id = id;
+      card.innerHTML = "<h4>" + title + "</h4>";
+      grid.appendChild(card);
+    }
+    return card;
+  }
+  /* rows the engine appends to the panel rather than the page (the Sound row) */
+  function adoptPanelRows(page){
+    var panel = page.parentElement;
+    if(!panel) return;
+    [].forEach.call(panel.children, function(n){
+      if(n === page || /^(SCRIPT|STYLE)$/.test(n.tagName)) return;
+      if(n.classList && n.classList.contains("page")) return;
+      page.appendChild(n);
+    });
+  }
+  function packSettings(){
+    var page = $("#p-set .page");
+    if(!page) return;
+    adoptPanelRows(page);
+    var loose = [].filter.call(page.children, function(n){
+      if(/^(SCRIPT|STYLE)$/.test(n.tagName)) return false;
+      if(n.classList.contains("ph2") || n.classList.contains("card2") || n.classList.contains("g2c")) return false;
+      return true;
+    });
+    loose.forEach(function(n){
+      var title = sectionOf(n);
+      var t = String(n.id || "") + " " + String(n.textContent || "").slice(0, 90);
+      if(/sound \u00b7|spoken answers|mesh voice/i.test(t)){
+        if(mergeInto(page, /voice|sound/i, n)) return;
+      }
+      if(/orb colour|orb color/i.test(t)){
+        if(mergeInto(page, /appearance/i, n)) return;
+      }
+      if(!title){
+        var sec = n.querySelector ? n.querySelector("b, h4, strong") : null;
+        title = sec ? String(sec.textContent || "").trim().slice(0, 24) : "More controls";
+      }
+      var card = sectionCard(page, title);
+      card.appendChild(n);
+      n.style.marginTop = "10px";
+      n.style.paddingTop = "10px";
+      n.style.borderTop = "1px solid rgba(255,255,255,.08)";
+    });
+    /* a card left with only its heading is noise; an empty grid child breaks the page */
+    [].forEach.call(page.querySelectorAll("[id^=auraSetSec-]"), function(c){
+      if(c.children.length < 2) c.remove();
+    });
+  }
+  var packT = null;
+  function queuePack(){ clearTimeout(packT); packT = setTimeout(packSettings, 150); }
+  function watchSettings(){
+    var page = $("#p-set .page");
+    if(!page){ setTimeout(watchSettings, 600); return; }
+    queuePack();
+    try{ new MutationObserver(queuePack).observe(page, { childList: true }); }catch(e){}
+    var panel = page.parentElement;
+    if(panel){
+      try{ new MutationObserver(queuePack).observe(panel, { childList: true }); }catch(e){}
+    }
+    var tab = $('#tabs button[data-p="set"]');
+    if(tab) tab.addEventListener("click", function(){ setTimeout(packSettings, 120); setTimeout(packSettings, 700); });
+  }
+
+  /* ---------------- 2. INTEGRATIONS ---------------- */
+  function ownerKey(){
+    try{
+      var v = localStorage.getItem("aura_owner_v1");
+      if(!v || !/^[A-Za-z0-9_-]{8,64}$/.test(v)){
+        v = "u" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        v = v.slice(0, 40);
+        localStorage.setItem("aura_owner_v1", v);
+      }
+      return v;
+    }catch(e){ return ""; }
+  }
+  function api(path, body){
+    var h = { "Content-Type": "application/json" }, k = ownerKey(), t = token();
+    if(k) h["X-Aura-Owner"] = k;
+    /* a signed-in owner's connections follow the account, not this browser */
+    if(t) h["Authorization"] = "Bearer " + t;
+    var opt = { method: body ? "POST" : "GET", headers: h, cache: "no-store" };
+    if(body) opt.body = JSON.stringify(body);
+    if(window.AbortSignal && AbortSignal.timeout) opt.signal = AbortSignal.timeout(20000);
+    return fetch(BASE + path, opt).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(!r.ok) throw new Error(j.message || j.error || ("HTTP " + r.status));
+        return j;
+      });
+    });
+  }
+
+  var intOv = null, intList = null, intState = { rows: [], scope: "" };
+
+  function intBuild(){
+    if(intOv) return;
+    intOv = document.createElement("div");
+    intOv.className = "ov";
+    intOv.id = "auraIntOv";
+    intOv.innerHTML =
+      '<div class="mod pn" style="width:min(620px,94vw);max-height:86vh;overflow:auto">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px">' +
+          '<h3 style="font:500 24px var(--fs)">Integrations</h3>' +
+          '<button class="b" type="button" id="auraIntClose">Close</button>' +
+        '</div>' +
+        '<p style="color:var(--dim);font-size:13px;margin-bottom:14px">Every app here is checked with a real call before it is called connected. Keys are encrypted on the server and never sent back to this browser.</p>' +
+        '<div id="auraIntList" class="lst"></div>' +
+        '<p id="auraIntMsg" style="color:var(--dim);font-size:12.5px;margin-top:12px"></p>' +
+      '</div>';
+    document.body.appendChild(intOv);
+    intList = intOv.querySelector("#auraIntList");
+    intOv.querySelector("#auraIntClose").onclick = function(){ intOv.classList.remove("on"); };
+    intOv.addEventListener("click", function(e){ if(e.target === intOv) intOv.classList.remove("on"); });
+  }
+
+  function intRow(p){
+    var st = p.state === "connected" ? '<span class="pill" style="padding:4px 10px"><i class="dot g"></i>Connected</span>'
+           : (p.state === "oauth" ? '<span class="pill" style="padding:4px 10px" title="Needs an OAuth app"><i class="dot"></i>OAuth</span>' : '');
+    var act = p.state === "connected"
+            ? '<button class="b" data-int="check" data-id="' + esc(p.id) + '">Verify</button>' +
+              '<button class="b" data-int="off" data-id="' + esc(p.id) + '">Disconnect</button>'
+            : (p.state === "oauth" ? '<button class="b" data-int="oauth" data-id="' + esc(p.id) + '">Details</button>'
+                                   : '<button class="b pr" data-int="on" data-id="' + esc(p.id) + '">Connect</button>');
+    var since = p.state === "connected" && p.since
+      ? '<div style="color:var(--dim);font-size:11.5px;margin-top:3px">verified ' + esc(String(p.since).slice(0, 10)) + '</div>' : '';
+    if(p.pendingMove){
+      st = '<span class="pill" style="padding:4px 10px" title="Made on this browser before you signed in"><i class="dot"></i>This device</span>';
+      act = '<button class="b pr" data-int="claim" data-id="' + esc(p.id) + '">Move to account</button>';
+      since = '<div style="color:var(--dim);font-size:11.5px;margin-top:3px">connected on this browser' +
+        (p.since ? ' and verified ' + esc(String(p.since).slice(0, 10)) : '') + ' \u2014 not in your account yet</div>';
+    }
+    var note = p.state === "oauth"
+      ? '<div data-note="' + esc(p.id) + '" style="display:none;margin-top:8px;padding:9px 11px;border-radius:9px;' +
+        'border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--dim);font-size:12px;line-height:1.5">' +
+        esc(p.name) + ' only accepts an OAuth app, so a pasted key cannot connect it. Scopes needed: ' +
+        '<b style="color:var(--txt)">' + esc(p.scopes || "read") + '</b>. AURA will not show it as connected until that OAuth app exists.' +
+        (p.help ? '<br>' + esc(p.help) : '') + '</div>'
+      : '';
+    return '<div class="it" data-row="' + esc(p.id) + '" style="align-items:flex-start;cursor:default">' +
+      '<div style="min-width:0"><b style="font-weight:500">' + esc(p.name) + '</b>' +
+        '<div style="color:var(--dim);font-size:12.5px;margin-top:2px">' + esc(p.account || p.blurb || "") + '</div>' +
+        since + note +
+        '<div data-form="' + esc(p.id) + '" style="display:none;margin-top:10px"></div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end">' + st + act + '</div>' +
+    '</div>';
+  }
+
+  function intRender(){
+    if(!intList) return;
+    var rows = intState.rows || [];
+    if(!rows.length){ intList.innerHTML = '<div style="color:var(--dim);font-size:13px;padding:10px 0">Could not load the list — check the connection and try again.</div>'; return; }
+    var conn = rows.filter(function(p){ return p.state === "connected"; });
+    var rest = rows.filter(function(p){ return p.state !== "connected"; });
+    var pend = rows.filter(function(p){ return p.pendingMove; });
+    var banner = pend.length
+      ? '<div id="auraIntClaimBar" style="margin:0 0 12px;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)">' +
+          '<div style="font-size:12.5px;line-height:1.5">' + pend.length + ' connection' + (pend.length === 1 ? '' : 's') +
+            ' on this browser ' + (pend.length === 1
+              ? 'was made before you signed in. It stays on this device until you move it \u2014 nothing is copied automatically.'
+              : 'were made before you signed in. They stay on this device until you move them \u2014 nothing is copied automatically.') + '</div>' +
+          '<div style="margin-top:8px"><button class="b pr" type="button" data-int="claimAll">Move all to this account</button></div>' +
+        '</div>'
+      : "";
+    intList.innerHTML = banner + (conn.length ? '<div style="color:var(--dim);font-size:11.5px;letter-spacing:.08em;margin:2px 0 8px">CONNECTED</div>' + conn.map(intRow).join("") : "") +
+      '<div style="color:var(--dim);font-size:11.5px;letter-spacing:.08em;margin:8px 0">AVAILABLE</div>' + rest.map(intRow).join("");
+  }
+
+  function intLoad(){
+    intBuild();
+    intOv.classList.add("on");
+    intList.innerHTML = '<div style="color:var(--dim);font-size:13px;padding:10px 0">Loading…</div>';
+    api("/api/integrations").then(function(j){
+      intState.rows = j.providers || [];
+      intState.scope = j.scope || "";
+      intState.pending = j.pendingMove || 0;
+      intRender();
+      var m = $("#auraIntMsg");
+      if(m) m.textContent = j.scope === "account"
+        ? (intState.pending
+            ? "Signed in \u2014 " + intState.pending + " connection(s) from this browser are not in your account yet."
+            : "Signed in \u2014 these connections follow your account on every device.")
+        : "Not signed in, so these connections stay on this browser only.";
+    }).catch(function(e){
+      intState.rows = [];
+      intRender();
+      var m = $("#auraIntMsg");
+      if(m) m.innerHTML = 'Backend: ' + esc(e.message || "unreachable") +
+        ' <button class="b" type="button" data-int="retry" style="margin-left:8px">Try again</button>';
+    });
+  }
+
+  function intForm(p){
+    var host = intList.querySelector('[data-form="' + p.id + '"]');
+    var row = intList.querySelector('[data-row="' + p.id + '"]');
+    if(!host || !row) return;
+    var open = host.style.display !== "none";
+    if(open){ host.style.display = "none"; return; }
+    var fields = p.fields || [];
+    host.innerHTML = fields.map(function(f){
+      return '<label style="display:block;font-size:12px;color:var(--dim);margin:8px 0 4px">' + esc(f.label) + '</label>' +
+        '<input class="fi" data-key="' + esc(f.key) + '" type="' + (f.type === "password" ? "password" : "text") + '" placeholder="' + esc(f.placeholder || "") + '" autocomplete="off" spellcheck="false">';
+    }).join("") + (p.help ? '<div style="color:var(--dim);font-size:11.5px;margin-top:8px;line-height:1.45">' + esc(p.help) + '</div>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:10px"><button class="b pr" data-int="save" data-id="' + esc(p.id) + '">Verify and connect</button></div>' +
+      '<div data-err="' + esc(p.id) + '" style="color:#f0b37e;font-size:12px;margin-top:8px"></div>';
+    host.style.display = "block";
+    var first = host.querySelector("input"); if(first) first.focus();
+  }
+
+  function intSave(id){
+    var p = (intState.rows || []).filter(function(x){ return x.id === id; })[0];
+    var host = intList.querySelector('[data-form="' + id + '"]');
+    if(!p || !host) return;
+    var fields = {}, missing = false;
+    [].forEach.call(host.querySelectorAll("input"), function(i){
+      var v = i.value.trim();
+      if(!v) missing = true;
+      fields[i.dataset.key] = v;
+    });
+    var err = intList.querySelector('[data-err="' + id + '"]');
+    if(missing){ if(err) err.textContent = "Fill in every field."; return; }
+    if(err) err.textContent = "Checking with " + p.name + "…";
+    api("/api/integrations/connect", { id: id, fields: fields }).then(function(j){
+      var i = intState.rows.findIndex(function(x){ return x.id === id; });
+      if(i >= 0) intState.rows[i] = j.provider;
+      intRender();
+      toast(j.provider.name + " connected");
+    }).catch(function(e){
+      if(err) err.textContent = e.message;
+    });
+  }
+
+  function intCheck(id, btn){
+    var was = btn ? btn.textContent : "";
+    if(btn){ btn.disabled = true; btn.textContent = "Checking\u2026"; }
+    api("/api/integrations/check", { id: id }).then(function(j){
+      var i = (intState.rows || []).findIndex(function(x){ return x.id === id; });
+      if(i >= 0) intState.rows[i] = j.provider;
+      intRender();
+      toast((j.provider.account || j.provider.name) + " still verifies");
+    }).catch(function(e){
+      if(btn){ btn.disabled = false; btn.textContent = was; }
+      toast(e.message);
+    });
+  }
+
+  function intDisconnect(id){
+    api("/api/integrations/disconnect", { id: id }).then(function(j){
+      var i = intState.rows.findIndex(function(x){ return x.id === id; });
+      if(i >= 0) intState.rows[i] = j.provider;
+      intRender();
+      toast("Disconnected");
+    }).catch(function(e){ toast(e.message); });
+  }
+
+  function intClaim(id){
+    toast(id ? "Moving to your account\u2026" : "Moving every connection to your account\u2026");
+    api("/api/integrations/claim", id ? { id: id } : {}).then(function(j){
+      var n = (j.moved || []).length, kept = (j.kept || []).length;
+      toast(n + " moved" + (kept ? " \u00b7 " + kept + " already in the account (kept the account copy)" : ""));
+      intLoad();
+    }).catch(function(e){ toast(e.message || "Could not move them"); });
+  }
+
+  function intWire(){
+    document.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-int]") : null;
+      if(!b) return;
+      var id = b.getAttribute("data-id"), act = b.getAttribute("data-int");
+      if(act === "on"){
+        var p = (intState.rows || []).filter(function(x){ return x.id === id; })[0];
+        if(p) intForm(p);
+      } else if(act === "save") intSave(id);
+      else if(act === "off") intDisconnect(id);
+      else if(act === "retry") intLoad();
+      else if(act === "check") intCheck(id, b);
+      else if(act === "claim") intClaim(id);
+      else if(act === "claimAll") intClaim("");
+      else if(act === "oauth"){
+        /* an honest dead end is still a dead end: say what is missing, in the row,
+           instead of a toast that disappears */
+        var note = intList.querySelector('[data-note="' + id + '"]');
+        if(note) note.style.display = note.style.display === "none" ? "block" : "none";
+      }
+    });
+  }
+
+  /* ---------------- 3. ADMIN (owner only) ---------------- */
+  var adminReady = false, adminData = { users: [], usage: null, health: null };
+  /* the console opens the first time the owner's token is accepted in this tab; a
+     reload inside the same tab keeps whatever page they were on */
+  var adminOpened = (function(){ try{ return sessionStorage.getItem("aura_admin_opened") === "1"; }catch(e){ return false; } })();
+
+  function token(){ try{ return localStorage.getItem("aura_id_token") || ""; }catch(e){ return ""; } }
+  function email(){ try{ return localStorage.getItem("aura_email") || ""; }catch(e){ return ""; } }
+
+  function adminPanel(){
+    /* the reference already has an #p-admin: the app shell fills it with a demo squad,
+       demo people and demo counters, which is what the owner saw instead of real
+       numbers. Its rows are hidden (not deleted — the shell still holds handlers on
+       them) and the live console is built inside the same panel. */
+    var pan = $("#p-admin");
+    if(!pan){
+      var host = $("#stage");
+      if(!host) return null;
+      pan = document.createElement("section");
+      pan.className = "panel";
+      pan.id = "p-admin";
+      host.appendChild(pan);
+    }
+    var page = pan.querySelector(".page");
+    if(!page){ page = document.createElement("div"); page.className = "page"; pan.appendChild(page); }
+    if(!page.querySelector("#auraAdBig")){
+      [].forEach.call(page.children, function(n){
+        n.style.display = "none";
+        n.setAttribute("data-aura-demo", "1");
+      });
+      var tpl = document.createElement("div");
+      tpl.innerHTML =
+        '<div class="ph2"><div><h1>Admin</h1><p id="auraAdWho">Owner console</p></div>' +
+          '<div class="acts"><button class="b" id="auraAdRefresh">Refresh</button>' +
+          '<a class="b pr" id="auraAdRoom" target="_blank" rel="noopener">Control room</a></div></div>' +
+        '<div class="big4" id="auraAdBig"></div>' +
+        '<div class="card2"><h4>People</h4><div id="auraAdUsers"></div></div>' +
+        '<div class="g2c"><div class="card2"><h4>Engine</h4><div class="log" id="auraAdEngine" style="height:210px"></div></div>' +
+        '<div class="card2"><h4>Most answers</h4><div class="log" id="auraAdTop" style="height:210px"></div></div></div>';
+      while(tpl.firstChild) page.appendChild(tpl.firstChild);
+      var room = page.querySelector("#auraAdRoom");
+      if(room) room.href = roomHref();
+      page.querySelector("#auraAdRefresh").onclick = function(){ adminLoad(true); };
+    }
+    return page;
+  }
+
+  /* Settings → Admin → Control room opens /admin with the owner's id token in the hash;
+     the room verifies it server-side, so no admin password has to exist anywhere. */
+  function roomHref(){
+    var t = token();
+    return BASE + "/admin" + (t ? "#t=" + encodeURIComponent(t) : "");
+  }
+
+  function adminTab(show){
+    var tabs = $("#tabs");
+    if(!tabs) return;
+    var b = tabs.querySelector('button[data-p="admin"]');
+    if(show && !b){
+      b = document.createElement("button");
+      b.dataset.p = "admin";
+      b.textContent = "Admin";
+      var setb = tabs.querySelector('button[data-p="set"]');
+      tabs.insertBefore(b, setb || null);
+      b.onclick = function(){ if(typeof window.goTab === "function") window.goTab("admin"); };
+    }
+    if(!show && b) b.remove();
+  }
+
+  function fmtUptime(s){
+    s = Number(s) || 0;
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h ? h + "h " + m + "m" : m + "m";
+  }
+
+  function adminPaint(){
+    var u = adminData.users || [];
+    var staff = u.filter(function(x){ return x.role === "maker" || x.role === "ceo" || x.role === "admin"; }).length;
+    var day = Date.now() - 24 * 3600 * 1000;
+    var seen = u.filter(function(x){ return (x.updated || 0) > day; }).length;
+    var msgs = u.reduce(function(a, x){ return a + (x.msgs || 0); }, 0);
+    var big = $("#auraAdBig");
+    if(big){
+      big.innerHTML = [
+        ["Accounts", u.length],
+        ["Signed in · 24h", seen],
+        ["Staff", staff],
+        ["Answers", msgs]
+      ].map(function(c){ return '<div class="bk"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>'; }).join("");
+    }
+    var who = $("#auraAdWho");
+    if(who) who.textContent = (email() || "Owner") + " · live from the backend";
+    var list = $("#auraAdUsers");
+    if(list){
+      var sorted = u.slice().sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
+      list.innerHTML = sorted.length ? sorted.map(function(x){
+        var when = x.updated ? new Date(x.updated).toLocaleString() : "—";
+        return '<div class="row" style="border-bottom:1px solid var(--line);padding:12px 0">' +
+          '<div style="min-width:0"><b style="font-weight:500">' + esc(x.name || x.email || x.uid.slice(0, 8)) + '</b>' +
+          '<p style="color:var(--dim);font-size:12.5px;margin-top:2px">' + esc(x.email || "") + '</p></div>' +
+          '<div style="text-align:right;flex:none"><span class="pill" style="padding:4px 10px">' + esc(x.role || "user") + '</span>' +
+          '<p style="color:var(--dim);font-size:11.5px;margin-top:4px">' + esc(when) + ' · ' + (x.msgs || 0) + ' answers</p></div>' +
+        '</div>';
+      }).join("") : '<div style="color:var(--dim);font-size:13px;padding:8px 0">No accounts yet.</div>';
+    }
+    var eng = $("#auraAdEngine");
+    var h = adminData.health;
+    if(eng && h){
+      eng.innerHTML = [
+        ["build", esc(h.build || "")],
+        ["uptime", fmtUptime(h.uptime)],
+        ["keys live", (h.keysLive != null ? h.keysLive : "—") + " / " + (h.keysTotal != null ? h.keysTotal : "—")],
+        ["vision", h.vision ? "on" : "off"],
+        ["search", esc(h.search || "—")],
+        ["crashes", h.crashes || 0]
+      ].map(function(r){ return '<div>' + r[0] + ' · <b style="color:var(--ac)">' + r[1] + '</b></div>'; }).join("");
+    }
+    var top = $("#auraAdTop");
+    if(top){
+      var best = (u || []).slice().sort(function(a, b){ return (b.msgs || 0) - (a.msgs || 0); }).slice(0, 8);
+      top.innerHTML = best.length ? best.map(function(x){
+        return '<div>' + esc(x.name || x.email || x.uid.slice(0, 6)) + ' · <b style="color:var(--ac)">' + (x.msgs || 0) + '</b></div>';
+      }).join("") : '<div style="color:var(--dim)">No usage yet.</div>';
+    }
+  }
+
+  /* a console that only updates on a click is not live, so it re-reads itself while it
+     is the open tab */
+  setInterval(function(){
+    if(!token()) return;
+    var pan = $("#p-admin"), tab = document.querySelector('#tabs button[data-p="admin"]');
+    if(!pan || !tab) return;
+    if(!pan.classList.contains("on") || document.hidden) return;
+    if(Date.now() - (adminLoad.last || 0) < 20000) return;
+    adminLoad(false);
+  }, 21000);
+
+  function adminLoad(manual){
+    adminLoad.last = Date.now();
+    var t = token();
+    if(!t) return Promise.resolve(false);
+    var auth = { Authorization: "Bearer " + t };
+    return Promise.all([
+      fetch(BASE + "/v1/admin/users", { headers: auth }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+      fetch(BASE + "/v1/usage").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+      fetch(BASE + "/health").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    ]).then(function(res){
+      if(!res[0] || !res[0].ok){
+        adminTab(false);
+        if(manual) toast("This account is not the owner.");
+        return false;
+      }
+      adminData.users = res[0].users || [];
+      adminData.usage = res[1];
+      adminData.health = res[2];
+      adminPanel();
+      adminTab(true);
+      adminPaint();
+      if(!adminOpened){
+        adminOpened = true;
+        try{ sessionStorage.setItem("aura_admin_opened", "1"); }catch(e){}
+        if(typeof window.goTab === "function") window.goTab("admin");
+      }
+      return true;
+    });
+  }
+
+  function adminBoot(){
+    if(adminReady) return;
+    var t = token();
+    if(!t){ return; }
+    adminReady = true;
+    adminLoad(false);
+  }
+
+  /* sign-in can happen long after boot (Google popup/redirect), and a sign-out must
+     take the tab away again */
+  function watchAuth(){
+    var last = token();
+    adminBoot();
+    setInterval(function(){
+      var now = token();
+      if(now === last) return;
+      last = now;
+      if(!now){ adminTab(false); adminReady = false; adminOpened = false; try{ sessionStorage.removeItem("aura_admin_opened"); }catch(e){} return; }
+      adminReady = false;
+      adminBoot();
+    }, 2500);
+    window.addEventListener("storage", function(e){
+      if(e.key === "aura_id_token"){ last = token(); adminReady = false; adminBoot(); }
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  function start(){
+    /* the shell ships an Admin tab for everyone — hide it until the token is accepted */
+    if(!token()) adminTab(false);
+    watchSettings();
+    mountSpeakIntent();
+    mountVoiceStop();
+    intWire();
+    var addInt = function(){
+      var page = $("#p-set .page");
+      if(!page) return setTimeout(addInt, 500);
+      if($("#auraIntCard")) return;
+      var card = document.createElement("div");
+      card.className = "card2";
+      card.id = "auraIntCard";
+      card.innerHTML = '<h4>Integrations</h4>' +
+        '<div class="row" style="border:0;padding:12px 0"><div><b>Connected apps</b>' +
+        '<p>GitHub, Slack, Notion, Linear, Sentry, Supabase, Vercel and PostHog verify a real key before they are called connected. Gmail, Drive, Calendar, Outlook, Discord and Teams need an OAuth app, and say so instead of pretending.</p></div>' +
+        '<button class="b pr" id="auraIntOpen">Manage</button></div>';
+      var grid = page.querySelector(".g2c");
+      if(grid) grid.appendChild(card); else page.appendChild(card);
+      card.querySelector("#auraIntOpen").onclick = function(){ intLoad(); };
+      packSettings();
+    };
+    addInt();
+    addPrivacy();
+    watchAuth();
+  }
+  /* AURA no longer speaks on its own, so speech only exists after a deliberate press.
+     A Stop control still has to be reachable the moment it starts — fixed above the
+     composer, visible only while a voice is actually running. */
+  /* the Settings "Test voice" button and any explicit Speak control stamp the intent
+     the voice engine checks; nothing else can start speech */
+  function mountSpeakIntent(){
+    if(document.__auraSpeakIntent) return;
+    document.__auraSpeakIntent = true;
+    document.addEventListener("click", function(e){
+      var t = e.target;
+      if(t && t.closest && t.closest("#tt")) window.__auraSpeakAt = Date.now();
+    }, true);
+  }
+
+  /* ---------------- 4. PRIVACY — what leaves, what is kept, and delete it ---------------- */
+  function auraKeys(){
+    var out = [];
+    try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf("aura_") === 0) out.push(k); } }catch(e){}
+    return out;
+  }
+  function addPrivacy(){
+    var page = $("#p-set .page");
+    if(!page) return setTimeout(addPrivacy, 500);
+    if($("#auraPrivCard")) return;
+    var card = document.createElement("div");
+    card.className = "card2";
+    card.id = "auraPrivCard";
+    card.innerHTML = '<h4>Privacy and data</h4>' +
+      '<div class="row" style="border:0;padding:12px 0;align-items:flex-start">' +
+        '<div style="min-width:0"><b>What leaves this device</b>' +
+        '<p id="auraPrivLine">Your question goes to AURA\u2019s backend and then to the model that answers it. A co-pilot frame is sent only while you are sharing your screen, and it is not stored. Documents you attach stay under your account until you delete them.</p>' +
+        '<div id="auraPrivHolds" style="color:var(--dim);font-size:12px;margin-top:6px">Local data: ' + auraKeys().length + ' saved item(s) in this browser.</div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">' +
+          '<button class="b" type="button" id="auraPrivExport">Export</button>' +
+          '<button class="b" type="button" id="auraPrivLocal">Delete local data</button>' +
+          '<button class="b" type="button" id="auraPrivServer">Delete server copy</button>' +
+        '</div>' +
+      '</div>';
+    var grid = page.querySelector(".g2c");
+    if(grid) grid.appendChild(card); else page.appendChild(card);
+
+    var exportBtn = card.querySelector("#auraPrivExport");
+    exportBtn.onclick = function(){
+      var dump = { exported: new Date().toISOString(), local: {} };
+      auraKeys().forEach(function(k){ try{ dump.local[k] = localStorage.getItem(k); }catch(e){} });
+      try{
+        var blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "aura-my-data.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+        toast("Exported your local data");
+      }catch(e){ toast("Export is blocked in this browser"); }
+    };
+
+    card.querySelector("#auraPrivLocal").onclick = function(){
+      if(!confirm("Delete every AURA setting, chat and note saved in this browser? This also signs you out here. It cannot be undone.")) return;
+      var n = auraKeys().length;
+      auraKeys().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+      try{ sessionStorage.clear(); }catch(e){}
+      try{ toast("Deleted " + n + " local item(s) — reloading"); }catch(e){}
+      setTimeout(function(){ location.reload(); }, 700);
+    };
+
+    card.querySelector("#auraPrivServer").onclick = function(){
+      if(!token()) return toast("Sign in first — the server copy belongs to your account.");
+      if(!confirm("Delete the server copy of your data? This removes your synced chats, memory, documents and connected apps. It cannot be undone.")) return;
+      toast("Deleting the server copy\u2026");
+      api("/v1/privacy/purge", { confirm: "DELETE" }).then(function(j){
+        var d = j.deleted || {};
+        toast("Server data deleted · account " + (d.account ? "yes" : "no") + " · documents " + (d.documents || 0) + " · apps " + (d.integrations || 0));
+        refreshPrivacy();
+      }).catch(function(e){ toast(e.message || "Delete failed"); });
+    };
+
+    refreshPrivacy();
+    packSettings();
+  }
+  function refreshPrivacy(){
+    var holds = $("#auraPrivHolds");
+    if(!holds) return;
+    var local = "Local data: " + auraKeys().length + " saved item(s) in this browser.";
+    if(!token()){ holds.textContent = local + " Sign in to see the server copy."; return; }
+    holds.textContent = local + " Reading the server copy\u2026";
+    api("/v1/privacy").then(function(j){
+      var h = j.holds || {};
+      var kb = Math.round((h.userBlobBytes || 0) / 1024 * 10) / 10;
+      holds.textContent = local + " Server holds " + kb + " KB of synced data · " + (h.ragFiles || 0) + " document(s) · " + (h.integrations || 0) + " connected app(s).";
+    }).catch(function(){
+      holds.textContent = local + " The server copy could not be read right now.";
+    });
+  }
+
+  function mountVoiceStop(){
+    if($("#auraVoiceStop")) return;
+    var b = document.createElement("button");
+    b.id = "auraVoiceStop";
+    b.type = "button";
+    b.setAttribute("aria-label", "Stop voice");
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg><span>Stop</span>';
+    b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:70;display:none;" +
+      "align-items:center;gap:7px;padding:7px 14px;border-radius:20px;cursor:pointer;" +
+      "border:1px solid rgba(120,215,255,.42);background:rgba(6,14,24,.9);color:#cdeaff;" +
+      "font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;backdrop-filter:blur(10px)";
+    b.onclick = function(){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+      b.style.display = "none";
+    };
+    document.body.appendChild(b);
+    setInterval(function(){
+      var sp = window.speechSynthesis;
+      b.style.display = (sp && (sp.speaking || sp.pending)) ? "inline-flex" : "none";
+    }, 400);
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else setTimeout(start, 400);
+
+  window.__auraPages = { integrations: intLoad, admin: function(){ return adminLoad(true); }, pack: packSettings };
+})();
+</script>

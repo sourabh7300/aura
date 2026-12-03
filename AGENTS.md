@@ -23,13 +23,17 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
   fresh copy of `hook.html`, so any hand edit below that marker is silently lost on the
   next build.
 - The `<script id="aura-pages">` block inside `hook.html` is generated too: it comes from
-  `.tmp/pages.html`. Edit that file, never the block, or `splice-pages.js` overwrites you.
+  `pages-block.html` (tracked). Edit that file, never the block, or
+  `tools/splice-pages.js` overwrites you.
+- Build tooling is tracked under `tools/` so a fresh clone can build without any scratch
+  directory: `tools/splice-pages.js`, `tools/inject.js` and `tools/namecheck.js` (a
+  `verify.js` suite). Nothing the build needs may live in `.tmp/`.
 
 ### The exact order (run from the repo root, `AURA/`)
 
-1. `node .tmp/splice-pages.js` — replaces the `aura-pages` block in `hook.html` with
-   `.tmp/pages.html`. Prints `pages block replaced A -> B`.
-2. `node .tmp/inject.js` — regenerates `aura.html` from `hook.html`, writes the
+1. `node tools/splice-pages.js` — replaces the `aura-pages` block in `hook.html` with
+   `pages-block.html`. Prints `pages block replaced A -> B`.
+2. `node tools/inject.js` — regenerates `aura.html` from `hook.html`, writes the
    `<meta name="aura-build">` hash, keeps exactly one engine copy.
 3. `node syntax-check.js` — parses every inline `<script>` block. Must print
    `checked N inline script block(s) — all parse OK`.
@@ -38,7 +42,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
 5. `node verify.js` — the deploy gate. Must print `all 50 checks passed`: `node --check`
    on every `aura-backend/*.js`, 20 suites (`aura`, `offline`, `squad`, `voice-mode`,
    `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`,
-   `.tmp/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
+   `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
    `control-room`, `security`) and `build · standalone copy`.
 6. `node publish-all.js --force-anna` — step 0 reruns `verify.js`, then refreshes the
