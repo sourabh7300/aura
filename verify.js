@@ -61,7 +61,8 @@ const SUITES = [
   { name: "backend · integrations", cwd: BACKEND, file: "integrations.test.js" },
   { name: "backend · quantum-lane", cwd: BACKEND, file: "quantum.test.js" },
   { name: "backend · control-room", cwd: BACKEND, file: "admin.test.js" },
-  { name: "backend · security", cwd: BACKEND, file: "security.test.js" }
+  { name: "backend · security", cwd: BACKEND, file: "security.test.js" },
+  { name: "backend · keyreport", cwd: BACKEND, file: "keyreport.test.js" }
 ];
 
 function checkSuites() {

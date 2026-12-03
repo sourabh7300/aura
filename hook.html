@@ -9526,9 +9526,20 @@ function makeQR(text) {
         note('Sync · camera on');
       })
       .catch((err) => {
-        S.camErr = (err && err.name) || 'blocked';
-        paintBadge('SYNC · camera blocked — allow it, or open the Camera window');
-        note('Sync needs the camera — allow it, or open the Camera window');
+        /* name the real reason: a denied permission, a busy device and a browser with
+           no camera all used to read as the same unhelpful "blocked" */
+        const name = (err && err.name) || 'blocked';
+        const why = name === 'NotAllowedError' || name === 'SecurityError' ? 'permission denied'
+          : name === 'NotFoundError' || name === 'OverconstrainedError' ? 'no camera found'
+          : name === 'NotReadableError' ? 'camera busy in another app'
+          : name === 'AbortError' ? 'camera stopped'
+          : name;
+        const embedded = (function(){ try { return window.top !== window; } catch (e) { return true; } })();
+        S.camErr = why;
+        paintBadge('SYNC \u00b7 camera: ' + why);
+        note('Sync needs the camera \u2014 ' + why +
+          (embedded ? '. This window is embedded, so allow the camera for the site that hosts it, or open AURA in its own tab.' : '. Allow it when the browser asks, then press Sync again.'));
+        try { if (window.__auraTrack) window.__auraTrack('camera_fail', { reason: why, embedded: embedded }); } catch (e) {}
       });
   }
 
@@ -9547,12 +9558,39 @@ function makeQR(text) {
       src.connect(S.analyser);
       S.micBuf = new Uint8Array(S.analyser.frequencyBinCount);
     } catch (e) {
-      /* a refused mic only means emotion runs on the face alone */
+      /* a refused mic only means emotion runs on the face alone — but say which
+         refusal it was, instead of silently reading zero forever */
+      const name = (e && e.name) || 'blocked';
+      S.micErr = name === 'NotAllowedError' || name === 'SecurityError' ? 'permission denied'
+        : name === 'NotFoundError' ? 'no microphone found'
+        : name === 'NotReadableError' ? 'microphone busy in another app'
+        : name;
       S.analyser = null;
+      note('Sync has no microphone (' + S.micErr + ') — gestures still work.');
+      try { if (window.__auraTrack) window.__auraTrack('mic_fail', { reason: S.micErr }); } catch (e2) {}
     }
   }
+  /* one honest place to read the real media state from the console or a probe */
+  window.__auraMediaState = function () {
+    let embedded = false;
+    try { embedded = window.top !== window; } catch (e) { embedded = true; }
+    return {
+      camOn: !!(S.ownStream && S.ownStream.active),
+      camErr: S.camErr || '',
+      micOn: !!S.analyser,
+      micErr: S.micErr || '',
+      audio: S.audioCtx ? S.audioCtx.state : 'none',
+      embedded: embedded,
+      secure: !!window.isSecureContext
+    };
+  };
   function sampleVoice() {
     if (!S.analyser || !S.micBuf) return;
+    /* a suspended context reads pure zeros — that was "the mic hears nothing" */
+    if (S.audioCtx && S.audioCtx.state === 'suspended' && !S.ctxResuming) {
+      S.ctxResuming = true;
+      S.audioCtx.resume().catch(() => {}).then(() => { S.ctxResuming = false; });
+    }
     S.analyser.getByteFrequencyData(S.micBuf);
     let sum = 0;
     for (let i = 0; i < S.micBuf.length; i++) sum += S.micBuf[i];
