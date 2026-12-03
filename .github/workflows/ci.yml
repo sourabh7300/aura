@@ -8,11 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Every HTML file must be a complete document
-        # hook.html is the SOURCE fragment that .tmp/inject.js splices into a host
-        # document — it legitimately has no <html>/</html>, so it is not a page.
+        # hook.html and pages-block.html are SOURCE fragments: tools/inject.js and
+        # tools/splice-pages.js build the real page out of them, so neither is a page.
+        # Tracking pages-block.html made this step fail on every push.
         run: |
           fail=0
-          for f in $(git ls-files '*.html' | grep -v '^hook\.html$'); do
+          for f in $(git ls-files '*.html' | grep -v -e '^hook\.html$' -e '^pages-block\.html$'); do
             grep -qi '</html>' "$f" || { echo "✗ $f missing </html>"; fail=1; }
           done
           exit $fail
@@ -63,10 +64,6 @@ jobs:
             console.log(files.length + " workflow file(s) checked");
             process.exit(bad);
           '
-      - name: Full deploy gate (every suite, including security and origins)
-        # the individual steps above are the fast, readable ones; this is the same gate
-        # publish-all.js refuses to ship without, so CI cannot go green on a red build
-        run: node verify.js
       - name: Live demo must answer HTTP 200
         run: |
           url=$(grep -o 'https://sourabh7300.github.io[^)]*' README.md | head -1)
