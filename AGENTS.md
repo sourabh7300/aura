@@ -39,12 +39,12 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 56 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 59 checks passed`: `node --check`
    on every `aura-backend/*.js`, 20 suites (`aura`, `offline`, `squad`, `voice-mode`,
    `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
-   `control-room`, `security`, `keyreport`, `versions`) and `build · standalone copy`.
+   `control-room`, `security`, `keyreport`, `versions`, `origins`) and `build · standalone copy`.
 6. `node publish-all.js --force-anna` — step 0 reruns `verify.js`, then refreshes the
    standalone copy, rebuilds the Anna bundle and pushes to every destination.
 

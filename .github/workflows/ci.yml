@@ -63,6 +63,10 @@ jobs:
             console.log(files.length + " workflow file(s) checked");
             process.exit(bad);
           '
+      - name: Full deploy gate (every suite, including security and origins)
+        # the individual steps above are the fast, readable ones; this is the same gate
+        # publish-all.js refuses to ship without, so CI cannot go green on a red build
+        run: node verify.js
       - name: Live demo must answer HTTP 200
         run: |
           url=$(grep -o 'https://sourabh7300.github.io[^)]*' README.md | head -1)
