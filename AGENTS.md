@@ -35,12 +35,12 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 46 checks passed`: `node --check`
-   on every `aura-backend/*.js`, 19 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 50 checks passed`: `node --check`
+   on every `aura-backend/*.js`, 20 suites (`aura`, `offline`, `squad`, `voice-mode`,
    `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`,
    `.tmp/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
-   `control-room`) and `build · standalone copy`.
+   `control-room`, `security`) and `build · standalone copy`.
 6. `node publish-all.js --force-anna` — step 0 reruns `verify.js`, then refreshes the
    standalone copy, rebuilds the Anna bundle and pushes to every destination.
 
@@ -223,6 +223,23 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   mood still changes speed and turbulence while the hue stays put.
 - `window.__auraIrisDraw(ms)` paints one frame on demand — used by the visibility
   handler and by the checks.
+
+## Security and privacy
+
+- `aura-backend/security.js` is the one place for response hardening. `headers` runs on
+  every request: `nosniff`, `strict-origin-when-cross-origin` referrer, camera/mic/
+  display-capture limited to this origin, HSTS only when the proxy says https, and
+  `Cache-Control: no-store` on `/api/*`, `/v1/userdata`, `/v1/privacy`, `/v1/integrations`
+  and `/v1/admin/*`. Do not add per-route copies of these.
+- Privacy is account-scoped, always by the verified uid: `GET /v1/privacy` returns
+  counts and sizes only (never content), `POST /v1/privacy/purge` requires
+  `{ confirm: "DELETE" }` and deletes the account document, its RAG documents and its
+  encrypted integration bucket. A uid in the request body is ignored.
+- The Settings page has one **Privacy and data** card: what leaves the device, how many
+  local items exist, Export, Delete local data and Delete server copy. Local delete clears
+  every `aura_*` key (it signs the browser out); server delete needs a signed-in session.
+- Secrets live only in the hosting environment. Nothing under `aura-backend/` may read a
+  key from a file that ships, and no key may appear in `aura.html` or `standalone/`.
 
 ## Breakpoints (measured, do not guess)
 
