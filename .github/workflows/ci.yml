@@ -57,6 +57,8 @@ jobs:
         run: node aura-backend/freshness.test.js
       - name: "Backend regression — control room"
         run: node aura-backend/admin.test.js
+      - name: "Backend regression — bot desk (offline, no keys)"
+        run: node aura-backend/botdesk.test.js
       - name: Standalone copy must match the app
         # shipping aura.html without regenerating standalone/index.html is how the
         # folder build silently fell behind; the copy is generated, never hand-edited.

@@ -39,12 +39,28 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 59 checks passed`: `node --check`
-   on every `aura-backend/*.js`, 20 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 62 checks passed`: `node --check`
+   on every `aura-backend/*.js`, 21 suites (`aura`, `offline`, `squad`, `voice-mode`,
    `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
-   `control-room`, `security`, `keyreport`, `versions`, `origins`) and `build · standalone copy`.
+   `control-room`, `bot-desk`, `security`, `keyreport`, `versions`, `origins`) and
+   `build · standalone copy`.
+
+### The control room's Bots tab
+
+`aura-backend/botdesk.js` is the read model behind `/admin` → Bots: the four-bot
+roster (ERLANG sweep, ARTHUR fixes, PHOENIX knowledge, KRATOS report), one row per
+open bug that is derived **only** from real signals (health, sweep result, publish
+queue, failure log), and "Fixed today" from published ship records plus the journal
+that the action routes write. `GET /api/admin/squad` reads it; `POST
+/api/admin/squad/run` takes `scan | fix | publish | enable | disable`, needs the
+session CSRF header and a same-origin `Origin`, and journals what actually happened.
+Never add a finding that is not backed by such a signal, and never report a fix the
+lane did not perform — `botdesk.test.js` guards both.
+
+`ADMIN_PASSWORD`/`ADMIN_PASSWORD_HASH` and the Firebase owner token are the only ways
+in; a bot button is a normal authenticated write, never a bypass.
 6. **CI is offline-safe on purpose.** `.github/workflows/ci.yml` runs only suites that
    read files or start a local express server: no model keys, no outbound calls, so a
    provider outage cannot turn a push red. The network-dependent suites (`integrations`,
