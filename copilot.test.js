@@ -81,6 +81,16 @@ suite("an answer is something you can act on", () => {
   ok("one delegated listener, not one per answer", /p\.addEventListener\('click'/.test(src));
 });
 
+suite("a follow-up carries the conversation it belongs to", () => {
+  ok("one context block is built from the log", /function copContextMessage\(/.test(src) && /CONVERSATION SO FAR/.test(src));
+  ok("the no-screen lane — the default path — sends it", /async function copAskPlain\(question\)[\s\S]{0,900}copContextMessage\(\)/.test(src));
+  ok("the screen-text lane sends it too", /async function copAskText\(screenText, question\)[\s\S]{0,1200}copContextMessage\(\)/.test(src));
+  ok("every answered turn is remembered, not only vision", /copRemember\(q, out\.answer\)/.test(src) && /copRemember\(q, plain\)/.test(src));
+  ok("remembering the same turn twice is a no-op", /last\.q === String\(question \|\| ''\) && last\.a === String\(answer \|\| ''\)/.test(src));
+  ok("the log keeps three turns at 300 chars", /co\.log\.slice\(-3\)/.test(src) && /slice\(0, 300\)/.test(src));
+  ok("chips reuse the same ask path", /data-follow/.test(src) && /ask\(fol\.getAttribute\('data-follow'\)\)/.test(src));
+});
+
 suite("the panel floats over the tab you are working in", () => {
   ok("a dock control exists", /function copDock\(\)/.test(src));
   ok("the float window is requested inside the share tap", /floatReq = window\.documentPictureInPicture\.requestWindow/.test(src));
