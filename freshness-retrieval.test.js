@@ -97,6 +97,9 @@ ok("the newest dated source wins in the prompt", /the source with the newest pub
 ok("an unsupported newest claim is replaced, not shipped", /unverifiedLine\(q\)/.test(server) && /NO EVIDENCE, NO "LATEST"/.test(server));
 ok("the claim gate only fires without support", /if \(!FR\.supports\(q, __ev\)\)/.test(server));
 ok("the repair lane looks twice too", /FR\.supports\(q, hits\)/.test(server));
+ok("an official slot is answered from the evidence, not re-worded", /function freshQuick\(ask, ev\)/.test(server) && /model: "live evidence"/.test(server));
+ok("both lanes take the deterministic answer", /freshQuick\(__fq, __ev/.test(server) && /freshQuick\(__evq, __ev\)/.test(server));
+ok("the official release page is fetched directly", /FR\.officialVersion\(u, page\)/.test(server));
 
 console.log("");
 if (fail) { console.log(fail + " check(s) failed, " + pass + " passed"); process.exit(1); }
