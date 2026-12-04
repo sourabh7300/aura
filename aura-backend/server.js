@@ -3399,7 +3399,7 @@ function roleNames(evidence, ask) {
      OpenAI's CEO because a three-word capitalised group sat 23 chars before "CEO" in a
      petition headline. The freshness pair reader (name beside the role, asked company in
      the same clause, no former/petition/lawsuit wording) is the only reader now. */
-  if (FR && ask) {
+  if (typeof FR !== "undefined" && FR && ask) {
     const p = FR.quickPerson(ask, [{ title: "", snippet: ev.slice(0, 8000) }]);
     return p ? [p.name] : [];
   }
