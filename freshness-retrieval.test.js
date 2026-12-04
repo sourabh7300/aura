@@ -108,6 +108,16 @@ ok("the repair lane looks twice too", /FR\.supports\(q, hits\)/.test(server));
 ok("an official slot is answered from the evidence, not re-worded", /function freshQuick\(ask, ev\)/.test(server) && /model: "live evidence"/.test(server));
 ok("both lanes take the deterministic answer", /freshQuick\(__fq, __ev/.test(server) && /freshQuick\(__evq, __ev\)/.test(server));
 ok("the official release page is fetched directly", /FR\.officialVersion\(u, page\)/.test(server));
+ok("the holder repair reads names with the same rule", /function roleNames\(evidence, ask\)/.test(server) && /FR\.quickPerson\(ask/.test(server));
+ok("a petition headline cannot name the holder",
+  F.quickPerson("who is the current CEO of OpenAI", [{ title: "Elon Musk backs petition", snippet: "Elon Musk backs a petition to Reinstate Jensen Huang as Nvidia CEO. OpenAI faces lawsuits." }]) === null);
+ok("a sentence mentioning another company's CEO does not pass",
+  F.quickPerson("who is the current CEO of OpenAI", [{ title: "Markets", snippet: "Jensen Huang as Nvidia CEO spoke, while OpenAI raised money." }]) === null);
+ok("a product pair is not a person", !F.looksLikePerson("Recent Xbox"));
+ok("a headline verb is not a name", !F.looksLikePerson("Reinstate Jensen Huang"));
+ok("a real name passes", F.looksLikePerson("Sam Altman"));
+ok("the extractor refuses a product pair as the CEO",
+  F.quickPerson("who is the current CEO of Microsoft", [{ title: "Xbox news", snippet: "Recent Xbox is the CEO of Microsoft." }]) === null);
 
 console.log("");
 if (fail) { console.log(fail + " check(s) failed, " + pass + " passed"); process.exit(1); }
