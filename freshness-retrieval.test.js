@@ -64,6 +64,21 @@ ok("a recently dated version page is support",
 ok("a bare major is not support for a plain version ask",
   !F.supports("latest python version", [{ title: "Python", snippet: "v26 is the Active LTS line." }]));
 
+console.log("\nfreshness: the official page states the release");
+const pyHtml = '<a href="/downloads/release/python-3160/">Python 3.16</a> pre-release test versions' +
+  '<a href="/downloads/release/python-3152/">Download Python 3.15.2</a>';
+const pyPage = F.officialVersion("https://www.python.org/downloads/", pyHtml);
+ok("python.org's download line is the stable release", pyPage && pyPage.raw === "3.15.2", pyPage && pyPage.raw);
+const nodeJson = JSON.stringify([
+  { version: "v27.0.0", lts: false, date: "2026-10-29" },
+  { version: "v26.14.0", lts: "Lithium", date: "2026-11-30" },
+  { version: "v24.23.0", lts: "Krypton", date: "2026-11-30" },
+]);
+const nodePage = F.officialVersion("https://nodejs.org/dist/index.json", nodeJson);
+ok("the Node index answers with the Active LTS line", nodePage && nodePage.raw === "26.14.0", nodePage && nodePage.raw);
+ok("a non-LTS current release is not the LTS answer", nodePage && !/27\./.test(nodePage.raw));
+ok("the official snapshot satisfies support", F.supports("latest node LTS version", [{ url: "https://nodejs.org/dist/index.json", title: "Official", snippet: nodePage.excerpt }]));
+
 console.log("\nfreshness: versions are compared, pre-releases ignored");
 ok("the newest stable version wins", F.bestVersion("Python 3.15.2 is the latest stable release").raw === "3.15.2");
 ok("a pre-release is not the latest stable", F.bestVersion("Python 3.16 pre-release is planned for 2027; latest stable is 3.15.2").raw === "3.15.2");
