@@ -42,6 +42,8 @@ jobs:
         run: node convo.test.js
       - name: "Core regression — mesh pairing and join guard"
         run: node mesh.test.js
+      - name: "Core regression — freshness retrieval"
+        run: node freshness-retrieval.test.js
       - name: "Core regression — offline shell + outbox"
         run: node offline.test.js
       - name: "Core regression — inline syntax"

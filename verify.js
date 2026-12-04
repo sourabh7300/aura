@@ -48,6 +48,7 @@ const SUITES = [
   { name: "voice-mode", cwd: ROOT, file: "voice-mode.test.js" },
   { name: "conversation", cwd: ROOT, file: "convo.test.js" },
   { name: "mesh", cwd: ROOT, file: "mesh.test.js" },
+  { name: "freshness", cwd: ROOT, file: "freshness-retrieval.test.js" },
   { name: "voice-regress", cwd: ROOT, file: "voice-regress.test.js" },
   { name: "user-profile", cwd: ROOT, file: "user-profile.test.js" },
   { name: "roster-guard", cwd: ROOT, file: "roster-guard.test.js" },

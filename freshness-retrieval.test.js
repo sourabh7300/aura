@@ -1,0 +1,84 @@
+/* Freshness retrieval regression — the rule that a moving value must be searched,
+   that the result must carry the slot, and that "latest" without evidence is refused.
+
+   Offline and model-free: freshness.js is pure, the wiring assertions read the source.
+   Run: node freshness-retrieval.test.js */
+"use strict";
+
+const fs = require("fs");
+const F = require("./aura-backend/freshness");
+const server = fs.readFileSync(__dirname + "/aura-backend/server.js", "utf8");
+
+let pass = 0, fail = 0;
+function ok(name, cond, extra) {
+  if (cond) { pass++; console.log("  ok   " + name); }
+  else { fail++; console.log("  FAIL " + name + (extra !== undefined ? "  → " + extra : "")); }
+}
+
+console.log("\nfreshness: which asks must be searched");
+ok("a version ask is fresh", F.isFresh("python ka latest version kya hai abhi"));
+ok("an identity ask is fresh", F.isFresh("who is the current CEO of OpenAI"));
+ok("a code question is not fresh", !F.isFresh("reverse a string in python"));
+
+console.log("\nfreshness: the second query a moving ask earns");
+const vul = F.variants("python ka latest version kya hai abhi");
+ok("variants keep the original query first", vul[0] === "python ka latest version kya hai abhi");
+ok("a version ask asks for official release notes", vul.some(v => /official release notes/i.test(v)), JSON.stringify(vul));
+ok("an identity ask gets a plain news phrasing", F.variants("who is the current CEO of OpenAI").some(v => /news/i.test(v)));
+ok("variants are unique and capped", F.variants("latest python version").length <= 3);
+
+console.log("\nfreshness: the official home ranks first");
+ok("python.org is the official domain for python", F.officialDomains("latest python version").includes("python.org"));
+ok("nodejs.org for node", F.officialDomains("latest node lts").includes("nodejs.org"));
+ok("an unknown product has no official domain", F.officialDomains("best lunch box").length === 0);
+
+console.log("\nfreshness: results are ranked newest and official first");
+const ranked = F.rank("latest python version", [
+  { title: "What is the Latest Python Version?", snippet: "As of [current date], the latest Python version is Python 3.11.", url: "https://seo.example/python" },
+  { title: "Download Python | Python.org", snippet: "Download the latest version of Python. Download Python 3.15.2.", url: "https://www.python.org/downloads/", date: "2026-06-10" },
+  { title: "Python 3.13.7 released", snippet: "August 14, 2025, the newest stable version of Python is 3.13.7.", url: "https://news.example/py", date: "2025-08-14" },
+]);
+ok("python.org is the first result", ranked[0].url.includes("python.org"));
+ok("the placeholder page is demoted", ranked[ranked.length - 1].url.includes("seo.example"));
+
+console.log("\nfreshness: a result set must carry the slot");
+const good = [
+  { title: "Download Python | Python.org", snippet: "Download the latest version of Python. Download Python 3.15.2.", url: "https://www.python.org/downloads/" },
+];
+const bad = [
+  { title: "What is the Latest Python Version?", snippet: "As of [current date], the latest Python version is Python 3.11.", url: "https://seo.example/python" },
+];
+ok("the official page supports a version answer", F.supports("latest python version", good));
+ok("an undated SEO stub does not", !F.supports("latest python version", bad));
+ok("a lawsuit story does not support a CEO answer",
+  !F.supports("who is the current CEO of OpenAI", [{ title: "California sues OpenAI", snippet: "The state filed a lawsuit over a security incident." }]));
+ok("a named CEO supports it",
+  F.supports("who is the current CEO of OpenAI", [{ title: "OpenAI's Sam Altman at re:Invent", snippet: "OpenAI CEO Sam Altman said progress is astonishing." }]));
+ok("a bare date line is not evidence", !F.supports("latest python version", "CURRENT DATE & TIME: Friday 4 December 2026"));
+ok("an LTS line named by bare major is support for an LTS ask",
+  F.supports("latest node LTS version", [{ title: "Node.js Releases", snippet: "v26 Lithium is the Active LTS line." }]));
+ok("a bare major is not support for a plain version ask",
+  !F.supports("latest python version", [{ title: "Python", snippet: "v26 is the Active LTS line." }]));
+
+console.log("\nfreshness: versions are compared, pre-releases ignored");
+ok("the newest stable version wins", F.bestVersion("Python 3.15.2 is the latest stable release").raw === "3.15.2");
+ok("a pre-release is not the latest stable", F.bestVersion("Python 3.16 pre-release is planned for 2027; latest stable is 3.15.2").raw === "3.15.2");
+ok("3.14.3 is behind 3.15.2", F.staleClaim("latest python version", "Python 3.14.3 is the latest stable version.", "Download Python 3.15.2") === true);
+ok("3.15.2 is not behind 3.15.2", F.staleClaim("latest python version", "Python 3.15.2 is the latest stable version.", "Download Python 3.15.2") === false);
+ok("Node 24 is behind Node 26 LTS", F.staleClaim("latest node LTS version", "The latest Node.js LTS version is 24.22.0.", "Node.js 26 is the Active LTS line.") === true);
+ok("a non-claim is never stale", F.staleClaim("latest python version", "Python is a programming language.", "Download Python 3.15.2") === false);
+
+console.log("\nfreshness: the wiring gives search its whole chance");
+ok("a moving ask gets a 12s prep budget in the proxy lane", /__freshAsk \? 12000 : 3500/.test(server));
+ok("and in the stream lane", /__live \? 12000 : 2200/.test(server));
+ok("variant queries run when the first set has no slot", /\[retrieval\] alts=/.test(server));
+ok("official domains are passed to the search provider", /include_domains: doms/.test(server));
+ok("evidence carries its publish date", /\(published " \+ String\(h\.date\)/.test(server));
+ok("the newest dated source wins in the prompt", /the source with the newest published date wins/.test(server));
+ok("an unsupported newest claim is replaced, not shipped", /unverifiedLine\(q\)/.test(server) && /NO EVIDENCE, NO "LATEST"/.test(server));
+ok("the claim gate only fires without support", /if \(!FR\.supports\(q, __ev\)\)/.test(server));
+ok("the repair lane looks twice too", /FR\.supports\(q, hits\)/.test(server));
+
+console.log("");
+if (fail) { console.log(fail + " check(s) failed, " + pass + " passed"); process.exit(1); }
+console.log("all " + pass + " freshness-retrieval checks passed");
