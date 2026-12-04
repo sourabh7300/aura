@@ -56,7 +56,11 @@ ok("a named CEO supports it",
   F.supports("who is the current CEO of OpenAI", [{ title: "OpenAI's Sam Altman at re:Invent", snippet: "OpenAI CEO Sam Altman said progress is astonishing." }]));
 ok("a bare date line is not evidence", !F.supports("latest python version", "CURRENT DATE & TIME: Friday 4 December 2026"));
 ok("an LTS line named by bare major is support for an LTS ask",
-  F.supports("latest node LTS version", [{ title: "Node.js Releases", snippet: "v26 Lithium is the Active LTS line." }]));
+  F.supports("latest node LTS version", [{ title: "Node.js Releases", url: "https://nodejs.org/en/about/previous-releases", snippet: "v26 Lithium is the Active LTS line." }]));
+ok("an undated blog naming a version is not support",
+  !F.supports("latest python version", [{ title: "A blog", snippet: "The latest Python version is 3.11." }]));
+ok("a recently dated version page is support",
+  F.supports("latest python version", [{ title: "Python 3.15 released", snippet: "The latest stable version is 3.15.2.", date: "2026-10-25" }]));
 ok("a bare major is not support for a plain version ask",
   !F.supports("latest python version", [{ title: "Python", snippet: "v26 is the Active LTS line." }]));
 
