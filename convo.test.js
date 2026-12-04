@@ -63,6 +63,7 @@ ok("the old recorder steps aside for it", /if\(window\.AuraConvo\) return;/.test
 ok("the voice sheet's Talk button is rebound", /el\("auraSheetTalk"\)/.test(block) && /talk\.onclick/.test(block));
 ok("it speaks to the server ear, not a guess", /\/ws\/audio/.test(block) && /type: "start"/.test(block));
 ok("it stops speaking when you take the floor", /hush\(\)/.test(block) && /bargeLevel/.test(block));
+ok("an interruption is not undone by the rest of the old answer", /C\.interrupted = true/.test(block) && /if \(!C\.interrupted\) say\(piece\)/.test(block));
 ok("it streams deltas instead of waiting for the whole answer", /m\.type === "delta"/.test(block));
 ok("a transcript is answered by the lane, never re-sent (no double answer)", !/deliver\(/.test(block) && !/askText\(heard\)/.test(block));
 ok("the fallback ear is only used when the socket is dead", /fallbackSpeech\(\)/.test(block) && /C\.srMode/.test(block));

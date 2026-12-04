@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>AURA · ZEUS — Inner Interface</title><meta name="aura-build" content="34d5196ea716"><meta name="theme-color" content="#000000">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>AURA · ZEUS — Inner Interface</title><meta name="aura-build" content="e3cece868fe0"><meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
 <style>:root{--fs:'Newsreader','Tiempos Text',Georgia,serif;--fn:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--tx:#ece9e6;--dim:#8f8c89;--line:rgba(255,255,255,.12);--card:rgba(27,27,29,.88);--f2:'Inter',system-ui,sans-serif;
@@ -13552,7 +13552,7 @@ function makeQR(text) {
   var C = {
     on: false, ws: null, ready: false, ctx: null, stream: null, src: null, proc: null,
     sending: false, waiting: false, bytes: 0, turnStart: 0, speechSeen: false, spokeAt: 0,
-    level: 0, speaking: false, lang: "hi", errors: 0, retry: 0, hadReply: false,
+    level: 0, speaking: false, lang: "hi", errors: 0, retry: 0, hadReply: false, interrupted: false,
     lastHeard: "", lastReply: "", turns: [], sr: null, srMode: false
   };
 
@@ -13654,6 +13654,7 @@ function makeQR(text) {
           C.waiting = false;
           C.lastReply = "";
           C.hadReply = false;
+          C.interrupted = false;
           if (!heard){ paint("I did not catch words — say it again", "bad"); return; }
           if (CORE.echoLike(heard, C.lastReply)){ paint("Listening — go ahead"); return; }
           C.hadReply = false;
@@ -13680,6 +13681,8 @@ function makeQR(text) {
           if (!C.hadReply) C.lastReply = "";
           C.lastReply += piece;
           C.hadReply = true;
+          /* after an interruption the rest of the old answer is still shown on screen
+             (it is context) but must never start speaking again */
           if (sheetOpen()){
             var r = el("auraSheetReply");
             if (r) r.textContent = C.lastReply;
@@ -13688,7 +13691,7 @@ function makeQR(text) {
             var o2 = el("auraSheetOv");
             if (o2) o2.setAttribute("data-state", "speaking");
           }
-          say(piece);
+          if (!C.interrupted) say(piece);
           return;
         }
         if (m.type === "error"){
@@ -13699,7 +13702,7 @@ function makeQR(text) {
           return;
         }
         if (m.type === "done"){
-          C.waiting = false; C.errors = 0;
+          C.waiting = false; C.errors = 0; C.interrupted = false;
           if (C.hadReply && C.lastReply){
             C.turns.push({ role: "assistant", text: C.lastReply.slice(0, 1200) });
             if (C.turns.length > 24) C.turns = C.turns.slice(-24);
@@ -13807,6 +13810,7 @@ function makeQR(text) {
     if (C.speaking){
       if (lv > CORE.bargeLevel){
         hush();
+        C.interrupted = true;
         paint("Go ahead — I stopped");
       } else {
         return; /* never send her own voice back as a question */
