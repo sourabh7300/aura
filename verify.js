@@ -46,6 +46,7 @@ const SUITES = [
   { name: "offline", cwd: ROOT, file: "offline.test.js" },
   { name: "squad", cwd: ROOT, file: "squad.test.js" },
   { name: "voice-mode", cwd: ROOT, file: "voice-mode.test.js" },
+  { name: "conversation", cwd: ROOT, file: "convo.test.js" },
   { name: "voice-regress", cwd: ROOT, file: "voice-regress.test.js" },
   { name: "user-profile", cwd: ROOT, file: "user-profile.test.js" },
   { name: "roster-guard", cwd: ROOT, file: "roster-guard.test.js" },

@@ -38,6 +38,8 @@ jobs:
         run: node voice-regress.test.js
       - name: "Core regression — voice mode"
         run: node voice-mode.test.js
+      - name: "Core regression — conversation engine (offline core)"
+        run: node convo.test.js
       - name: "Core regression — offline shell + outbox"
         run: node offline.test.js
       - name: "Core regression — inline syntax"
