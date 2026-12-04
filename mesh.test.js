@@ -54,6 +54,14 @@ ok("round-trip time is shown per device", /typeof d\.rtt === "number"/.test(page
 ok("queued orders are shown per device", /d\.pending \?/.test(page) && /queued/.test(page));
 ok("the host device is marked", /d\.host \?/.test(page));
 ok("the target picker carries the same facts", /label = \(d\.name \|\| "Device"\)/.test(page) && /\u00b7 " \+ d\.rtt/.test(page));
+/* live two-client run (4 Dec 2026): rtt was always null because nothing measured it,
+   vis meant the opposite of what the relay reads, and results arrived blank */
+ok("each poll measures its own round-trip", /mesh\.rtt = Math\.round\(Date\.now\(\) - __pollT0\)/.test(page));
+ok("the measured round-trip is sent on the next poll", /rtt: \(typeof mesh\.rtt === "number"/.test(page));
+ok("vis means visible, which is what the relay's away flag reads", /vis: document\.visibilityState === "visible"/.test(page));
+ok("a result carries the order name and its outcome", /cmd: String\(cmd \|\| ""\)\.slice\(0, 24\)/.test(page) && /ok: ok !== false/.test(page));
+ok("the result posts the id the relay reads", /id: \(typeof id === "number" \? id : null\)/.test(page));
+ok("the host prints what ran and on which device", /r\.cmd \? r\.cmd \+ " \\u00b7 " : ""/.test(page) && /r\.name \|\| "device"/.test(page));
 
 console.log("\nmesh: nothing private leaks");
 ok("the panel never prints an API key", !/X-AURA-Key"\]\s*\)/.test(page));
