@@ -70,6 +70,17 @@ suite("both mics record and transcribe on AURA's own lane", () => {
   ok("failures are one short line, never a raw code", !/Mic error: /.test(src) && /Microphone is blocked/.test(src));
 });
 
+suite("an answer is something you can act on", () => {
+  ok("the answer carries a copy/speak/retry bar", /id="auraCopActs"/.test(src) && /function copActions\(/.test(src));
+  ok("the bar is rebuilt with every answer, not stacked", /function copActions\(text\)/.test(src) && /box\.innerHTML = ''/.test(src));
+  ok("copy uses the clipboard", /function copCopy\(/.test(src) && /navigator\.clipboard\.writeText/.test(src));
+  ok("retry re-asks the last real question", /co\.lastQ = q/.test(src) && /kind === 'retry'\).*ask\(co\.lastQ/s.test(src));
+  ok("follow-ups ride the same context lane", /data-follow/.test(src) && /Explain that in one simple line/.test(src));
+  ok("the model and latency are named under the answer", /id="auraCopMeta"/.test(src) && /Date\.now\(\) - t0/.test(src));
+  ok("Escape closes the panel", /e\.key === 'Escape'/.test(src));
+  ok("one delegated listener, not one per answer", /p\.addEventListener\('click'/.test(src));
+});
+
 suite("the panel floats over the tab you are working in", () => {
   ok("a dock control exists", /function copDock\(\)/.test(src));
   ok("the float window is requested inside the share tap", /floatReq = window\.documentPictureInPicture\.requestWindow/.test(src));
