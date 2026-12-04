@@ -72,6 +72,14 @@ suite("both mics record and transcribe on AURA's own lane", () => {
 
 suite("an answer is something you can act on", () => {
   ok("the answer carries a copy/speak/retry bar", /id="auraCopActs"/.test(src) && /function copActions\(/.test(src));
+  /* measured at 1280x900 and 390x740 on the live page: the panel grew past the bottom
+     edge and the action bar sat under it, and the meta line said "screen not shared"
+     twice on every screen-less answer */
+  ok("the panel is capped to the viewport and scrolls inside", /var vh = Math\.max\(220, innerHeight - 12\)/.test(src) && /el\.style\.maxHeight = vh/.test(src));
+  ok("the placement keeps the whole capped height on screen", /innerHeight - h - 6/.test(src));
+  ok("a grown answer re-fits the panel", /if\(panelEl && panelEl\.style\.display !== 'none'\) copClamp\(panelEl\)/.test(src));
+  ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\) copClamp\(p\); \}\)/.test(src));
+  ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src));
   ok("the bar is rebuilt with every answer, not stacked", /function copActions\(text\)/.test(src) && /box\.innerHTML = ''/.test(src));
   ok("copy uses the clipboard", /function copCopy\(/.test(src) && /navigator\.clipboard\.writeText/.test(src));
   ok("retry re-asks the last real question", /co\.lastQ = q/.test(src) && /kind === 'retry'\).*ask\(co\.lastQ/s.test(src));
