@@ -54,6 +54,14 @@ ok("a lawsuit story does not support a CEO answer",
   !F.supports("who is the current CEO of OpenAI", [{ title: "California sues OpenAI", snippet: "The state filed a lawsuit over a security incident." }]));
 ok("a named CEO supports it",
   F.supports("who is the current CEO of OpenAI", [{ title: "OpenAI's Sam Altman at re:Invent", snippet: "OpenAI CEO Sam Altman said progress is astonishing." }]));
+ok("a comma form supports it",
+  F.supports("who is the current CEO of OpenAI", [{ title: "Who runs OpenAI", snippet: "Sam Altman, CEO of OpenAI, has led the company since 2019." }]));
+ok("a petition naming someone else's CEO does not",
+  !F.supports("who is the current CEO of OpenAI", [{ title: "Elon Musk backs petition", snippet: "Elon Musk backs a petition to reinstate Jensen Huang as Nvidia CEO, as OpenAI faces lawsuits." }]));
+ok("the person extractor refuses that petition",
+  F.quickPerson("who is the current CEO of OpenAI", [{ title: "Elon Musk backs petition", snippet: "Elon Musk backs a petition to reinstate Jensen Huang as Nvidia CEO, as OpenAI faces lawsuits." }]) === null);
+ok("the person extractor reads the comma form",
+  (F.quickPerson("who is the current CEO of OpenAI", [{ title: "Who runs OpenAI", snippet: "Sam Altman, CEO of OpenAI, has led the company since 2019." }]) || {}).name === "Sam Altman");
 ok("a bare date line is not evidence", !F.supports("latest python version", "CURRENT DATE & TIME: Friday 4 December 2026"));
 ok("an LTS line named by bare major is support for an LTS ask",
   F.supports("latest node LTS version", [{ title: "Node.js Releases", url: "https://nodejs.org/en/about/previous-releases", snippet: "v26 Lithium is the Active LTS line." }]));
