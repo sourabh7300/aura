@@ -79,7 +79,7 @@ suite("an answer is something you can act on", () => {
   ok("the placement keeps the whole capped height on screen", /innerHeight - h - 6/.test(src));
   ok("a grown answer re-fits the panel", /if\(panelEl && panelEl\.style\.display !== 'none'\) copClamp\(panelEl\)/.test(src));
   ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\) copClamp\(p\); \}\)/.test(src));
-  ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src));
+  ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src) && /String\(meta\)\.split\(' \\u00b7 '\)/.test(src));
   ok("the bar is rebuilt with every answer, not stacked", /function copActions\(text\)/.test(src) && /box\.innerHTML = ''/.test(src));
   ok("copy uses the clipboard", /function copCopy\(/.test(src) && /navigator\.clipboard\.writeText/.test(src));
   ok("retry re-asks the last real question", /co\.lastQ = q/.test(src) && /kind === 'retry'\).*ask\(co\.lastQ/s.test(src));

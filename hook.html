@@ -4206,7 +4206,9 @@ function makeQR(text) {
       var metaEl = document.getElementById('auraCopMeta');
       if(metaEl){
         var bits = [];
-        if(meta) bits.push(String(meta));
+        /* callers pass "lane · reason" strings, so the duplicate check works on the
+           pieces, not on the joined line */
+        if(meta) String(meta).split(' \u00b7 ').forEach(function(m){ if(m) bits.push(m); });
         if(typeof ms === 'number' && ms > 0) bits.push((ms / 1000).toFixed(1) + 's');
         bits.push(co.on ? 'screen shared' : 'screen not shared');
         /* one fact, one time: "text · screen not shared · 2.9s · screen not shared" was
