@@ -24,20 +24,23 @@ ok("model discovery is not awaited in the request path", !/await geminiModels\(\
 ok("the cached list is used instead", /visionModelCache\.names/.test(route));
 /* measured: sequential walk let one dead model eat 24s and 2 of 4 calls ended in 503;
    the two leading models now race and the losers are aborted */
-ok("the whole thing has a 24s budget", /startedAt \+ 24_000/.test(route));
+ok("the whole thing has a 26s budget", /startedAt \+ 26_000/.test(route));
+ok("an upstream 429 gets the pause it asks for", /r\.status === 429 \? 2600/.test(route));
+ok("the second racer is staggered", /sleep\(600\)\.then\(\(\) => tryModel\(m\)\)/.test(route));
 ok("one attempt may take 12s", /Math\.min\(12_000, left\)/.test(route));
-ok("the two lead models race", /Promise\.any\(lead\.map/.test(route));
+ok("the two lead models race", /Promise\.any\(racers\)/.test(route));
 ok("a winner aborts the losers", /abortAll\(\);/.test(route));
 ok("a spent budget is not retried forever", /if \(left < 1500\)/.test(route));
 ok("the walked model is reported", /X-Lucid-Model/.test(route));
 ok("an aborted attempt is a verdict, not a re-wait", /if \(e && e\.name === "AbortError"\)/.test(route));
 ok("the visitor never sees Google's raw 503", /AI abhi thoda busy hai/.test(route));
-ok("the daily cap is a final 429", /status\(lastStatus === 429 \? 429 : 503\)/.test(route));
+ok("the visitor's own daily cap is the 429", /if \(lucidOverCap\(req\)\) return res\.status\(429\)/.test(route));
 
 console.log("\nlucid: the studio never waits forever");
 ok("the client call has a hard timeout", /AbortSignal\.timeout\(32000\)/.test(client));
-ok("the client waits longer than the server, so the server's own line lands first", /startedAt \+ 24_000/.test(route) && /32000/.test(client));
+ok("the client waits longer than the server, so the server's own line lands first", /startedAt \+ 26_000/.test(route) && /32000/.test(client));
 ok("a timeout has its own plain line", /AI ne 32 second me jawab nahi diya/.test(client));
+ok("a busy upstream is not called a daily cap", /AI par abhi bahut load hai/.test(route) && !/status\(lastStatus === 429 \? 429/.test(route));
 ok("the thinking bubble counts seconds", /soch raha hoon… '\+Math\.round\(\(Date\.now\(\)-tick0\)\/1000\)\+'s'/.test(client) || /soch raha hoon… '/.test(client) && /tick0/.test(client));
 ok("a failed call offers one-tap retry", /↻ Try again/.test(client) && /send\(p\)/.test(client));
 ok("the daily cap is not retried on the client", /if\(r\.status===429\)/.test(client) && /e\.cap=true/.test(client));
