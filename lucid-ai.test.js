@@ -22,16 +22,19 @@ console.log("\nlucid: the proxy answers fast or says so");
 ok("the route exists", route.length > 1000, route.length);
 ok("model discovery is not awaited in the request path", !/await geminiModels\(\)/.test(route));
 ok("the cached list is used instead", /visionModelCache\.names/.test(route));
-ok("the whole walk has an 18s budget", /startedAt \+ 18_000/.test(route));
-ok("no single attempt may take 15s", /AbortSignal\.timeout\(Math\.min\(9_000, left\)\)/.test(route));
+/* 18s/9s was tried live and made every call return 503, because a normal photo answer
+   on this key takes 10-12s — a cap below that aborts good models */
+ok("the whole walk has a 28s budget", /startedAt \+ 28_000/.test(route));
+ok("an attempt gets 15s, not less than a healthy answer needs", /AbortSignal\.timeout\(Math\.min\(15_000, left\)\)/.test(route));
 ok("the walked model is reported", /X-Lucid-Model/.test(route));
 ok("a busy model moves on instead of re-waiting", /if \(dead\) break;/.test(route));
 ok("the visitor never sees Google's raw 503", /AI abhi thoda busy hai/.test(route));
 ok("the daily cap is a final 429", /status\(lastStatus === 429 \? 429 : 503\)/.test(route));
 
 console.log("\nlucid: the studio never waits forever");
-ok("the client call has a hard timeout", /AbortSignal\.timeout\(26000\)/.test(client));
-ok("a timeout has its own plain line", /AI ne 26 second me jawab nahi diya/.test(client));
+ok("the client call has a hard timeout", /AbortSignal\.timeout\(32000\)/.test(client));
+ok("the client waits longer than the server, so the server's own line lands first", /startedAt \+ 28_000/.test(route) && /32000/.test(client));
+ok("a timeout has its own plain line", /AI ne 32 second me jawab nahi diya/.test(client));
 ok("the thinking bubble counts seconds", /soch raha hoon… '\+Math\.round\(\(Date\.now\(\)-tick0\)\/1000\)\+'s'/.test(client) || /soch raha hoon… '/.test(client) && /tick0/.test(client));
 ok("a failed call offers one-tap retry", /↻ Try again/.test(client) && /send\(p\)/.test(client));
 ok("the daily cap is not retried on the client", /if\(r\.status===429\)/.test(client) && /e\.cap=true/.test(client));
