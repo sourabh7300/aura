@@ -56,7 +56,7 @@ suite("both mics record and transcribe on AURA's own lane", () => {
   ok("the shared recorder exists", /function copRecord\(opts\)/.test(src));
   ok("it uploads to /v1/stt", /BASE \+ '\/v1\/stt'/.test(src));
   ok("a cold start gets one retry", /return once\(\)\.catch\(function\(\)\{ return once\(\); \}\)/.test(src));
-  const micBlock = (src.match(/---- the mic ----[\s\S]{0,2600}?var photoBtn/) || [""])[0];
+  const micBlock = (src.match(/---- the mic ----[\s\S]{0,6000}?var photoBtn/) || [""])[0];
   ok("the co-pilot mic uses the recorder, not the browser speech service",
     /var job = copRecord\(\{/.test(micBlock) && !/SpeechRecognition/.test(micBlock), String(micBlock.length));
   ok("the composer mic rides the same recorder", /if\(window\.__auraHear && window\.__auraHear\.record\) return startHD\(\)/.test(src));
@@ -80,6 +80,13 @@ suite("an answer is something you can act on", () => {
   ok("a grown answer re-fits the panel", /if\(panelEl && panelEl\.style\.display !== 'none'\) copClamp\(panelEl\)/.test(src));
   ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\) copClamp\(p\); \}\)/.test(src));
   ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src) && /String\(meta\)\.split\(' \\u00b7 '\)/.test(src));
+  /* voice turn-taking: measured in the panel, a 1200ms pause plus a tap per turn made
+     talking feel like waiting */
+  ok("the pause that ends a turn is short", /silenceMs = opts\.silenceMs \|\| 750/.test(src) && /silenceMs: 750/.test(src));
+  ok("a clipped first word gets extra room", /Date\.now\(\) - firstVoice < 1200\) \? 500 : 0/.test(src));
+  ok("talking over AURA stops AURA", /speechSynthesis\.speaking\) speechSynthesis\.cancel\(\)/.test(src));
+  ok("hands-free opens the mic when the answer ends", /u\.onend = copAfterSpeak/.test(src) && /function copAfterSpeak\(\)/.test(src));
+  ok("hands-free is a remembered setting", /aura_cop_hands/.test(src) && /id="auraCopHands"/.test(src));
   ok("the bar is rebuilt with every answer, not stacked", /function copActions\(text\)/.test(src) && /box\.innerHTML = ''/.test(src));
   ok("copy uses the clipboard", /function copCopy\(/.test(src) && /navigator\.clipboard\.writeText/.test(src));
   ok("retry re-asks the last real question", /co\.lastQ = q/.test(src) && /kind === 'retry'\).*ask\(co\.lastQ/s.test(src));

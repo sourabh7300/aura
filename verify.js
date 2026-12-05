@@ -57,6 +57,7 @@ const SUITES = [
   { name: "namecheck", cwd: ROOT, file: "tools/namecheck.js" },
   { name: "backend · answer-guard", cwd: BACKEND, file: "answer-guard.test.js" },
   { name: "backend · freshness", cwd: BACKEND, file: "freshness.test.js" },
+  { name: "backend · knowledge", cwd: BACKEND, file: "knowledge.test.js" },
   { name: "backend · search-focus", cwd: BACKEND, file: "search-focus.test.js" },
   { name: "backend · tavily-keys", cwd: BACKEND, file: "tavily-keys.test.js" },
   { name: "backend · autonomy-cycle", cwd: BACKEND, file: "autonomy-cycle.test.js" },
