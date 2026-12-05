@@ -19,3 +19,4 @@ Written by `.github/workflows/daily-aura.yml` (cron `23 4 * * *`), committed as 
 - **2026-12-01** · build `0f61fbf0dc99` · live `0f61fbf0dc99` (200) · health ok · crashes 0 · keys 3/3 · vision on · search tavily · push ready · accounts online · squad alive/15m · mirror in-sync · firebase =build
 - **2026-12-03** · build `b943b37f3b9d` · live `b943b37f3b9d` (200) · health ok · crashes 0 · keys 3/3 · vision on · search tavily · push ready · accounts online · squad alive/15m · mirror in-sync · firebase =build
 - **2026-12-04** · build `8c21f50bc656` · live `8c21f50bc656` (200) · health ok · crashes 0 · keys 3/3 · vision on · search tavily · push ready · accounts online · squad alive/15m · mirror in-sync · firebase =build
+- **2026-12-05** · build `1be2b07f644e` · live `1be2b07f644e` (200) · health ok · crashes 0 · keys 3/3 · vision on · search tavily · push ready · accounts online · squad alive/15m · mirror in-sync · firebase ccf93e07b488(200)
