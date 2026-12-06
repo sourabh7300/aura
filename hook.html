@@ -4920,9 +4920,14 @@ function makeQR(text) {
       if(pipWin){ try{ if(want) pipWin.focus(); }catch(e){} return; }
       p.style.display = want ? 'block' : 'none';
       /* the round launcher sat on top of the panel's own Ask button on every phone frame
-         measured (390x844, 390x420, 844x390): while the window is open it is out of the way */
+         measured (390x844, 390x420, 844x390): while the window is open it is out of the way.
+         Its own display is inline (the dock sets 'flex'), so putting back '' after a close
+         left the launcher invisible for good — remember what it was. */
       var eye = document.getElementById('auraCopLauncher');
-      if(eye) eye.style.display = want ? 'none' : '';
+      if(eye){
+        if(want){ if(eye.style.display !== 'none') eye.dataset.wasDisplay = eye.style.display || 'flex'; eye.style.display = 'none'; }
+        else { eye.style.display = eye.dataset.wasDisplay || ''; delete eye.dataset.wasDisplay; }
+      }
       if(!want) return;
       var pos = copPosGet('aura_cop_pos');
       if(pos){ p.style.left = pos.l + 'px'; p.style.top = pos.t + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; }

@@ -125,7 +125,8 @@ suite("the panel stays inside the phone", () => {
   ok("its width can never exceed the visible width", /var w = Math\.min\(el\.offsetWidth \|\| r\.width, v\.w - 12\)/.test(src));
   ok("a moving visual viewport re-clamps the window", /function copKeepVisible\(el\)/.test(src) && /\['resize','scroll'\]\.forEach/.test(src));
   ok("the panel watches it when it opens", /copKeepVisible\(p\)/.test(src));
-  ok("the launcher steps aside while the panel is open", /var eye = document\.getElementById\('auraCopLauncher'\)/.test(src) && /eye\.style\.display = want \? 'none' : ''/.test(src));
+  ok("the launcher steps aside while the panel is open", /eye\.style\.display/.test(src) && /dataset\.wasDisplay/.test(src));
+  ok("closing the panel gives the launcher back", /wasDisplay \|\|/.test(src));
   ok("the meta line stays one line", /id="auraCopMeta"[^>]*text-overflow:ellipsis/.test(src));
   ok("five action chips wrap instead of running off", /box\.style\.flexWrap = 'wrap'/.test(src));
 });
