@@ -127,6 +127,7 @@ suite("the panel stays inside the phone", () => {
   ok("the panel watches it when it opens", /copKeepVisible\(p\)/.test(src));
   ok("the launcher steps aside while the panel is open", /eye\.style\.display/.test(src) && /dataset\.wasDisplay/.test(src));
   ok("closing the panel gives the launcher back", /wasDisplay \|\|/.test(src));
+  ok("the close button goes through copPanel", /#auraCopClose'\)\.onclick = function\(\)\{ copPanel\(false\); \}/.test(src));
   ok("the meta line stays one line", /id="auraCopMeta"[^>]*text-overflow:ellipsis/.test(src));
   ok("five action chips wrap instead of running off", /box\.style\.flexWrap = 'wrap'/.test(src));
 });

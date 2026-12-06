@@ -4611,7 +4611,9 @@ function makeQR(text) {
       answerEl = p.querySelector('#auraCopAnswer');
       advEl = p.querySelector('#auraCopAdv');
 
-      p.querySelector('#auraCopClose').onclick = function(){ p.style.display = 'none'; };
+      /* close through copPanel: hiding the box directly skipped the launcher restore, so
+         the round entry point never came back after the first close */
+      p.querySelector('#auraCopClose').onclick = function(){ copPanel(false); };
       p.querySelector('#auraCopMin').onclick = function(){ copMinimise(); };
       p.querySelector('#auraCopPip').onclick = function(){ copFloat(); };
       copDrag(p.querySelector('#auraCopHead'), p, 'aura_cop_pos');
