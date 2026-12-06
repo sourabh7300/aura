@@ -75,8 +75,8 @@ suite("an answer is something you can act on", () => {
   /* measured at 1280x900 and 390x740 on the live page: the panel grew past the bottom
      edge and the action bar sat under it, and the meta line said "screen not shared"
      twice on every screen-less answer */
-  ok("the panel is capped to the viewport and scrolls inside", /var vh = Math\.max\(220, innerHeight - 12\)/.test(src) && /el\.style\.maxHeight = vh/.test(src));
-  ok("the placement keeps the whole capped height on screen", /innerHeight - h - 6/.test(src));
+  ok("the panel is capped to the visible box and scrolls inside", /var maxH = Math\.max\(180, v\.h - 12\)/.test(src) && /el\.style\.maxHeight = maxH/.test(src));
+  ok("the placement keeps the whole capped height on screen", /v\.y \+ v\.h - h - 6/.test(src));
   ok("a grown answer re-fits the panel", /if\(panelEl && panelEl\.style\.display !== 'none'\) copClamp\(panelEl\)/.test(src));
   ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\) copClamp\(p\); \}\)/.test(src));
   ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src) && /String\(meta\)\.split\(' \\u00b7 '\)/.test(src));
@@ -113,6 +113,21 @@ suite("the panel floats over the tab you are working in", () => {
   ok("the float can be pre-opened by the caller", /async function copFloat\(silent, preWin\)/.test(src));
   ok("floating is a preference, default on", /function copFloatAuto\(\)/.test(src) && /!== '0'/.test(src));
   ok("the PiP button docks when already floating", /if\(!copDock\(\)\) copFloat\(\)/.test(src));
+});
+
+suite("the panel stays inside the phone", () => {
+  /* measured on 390x844, 390x420 (keyboard-sized) and 844x390 (landscape) frames on
+     6 Dec: innerHeight alone puts the window behind the iOS keyboard, the round
+     launcher sat on the panel's Ask button, and five action chips needed ~380px in a
+     ~294px row. */
+  ok("the visible box comes from visualViewport", /function copView\(\)/.test(src) && /vv\.height/.test(src) && /vv\.offsetTop/.test(src));
+  ok("the panel is clamped to that box, not to innerHeight", /var t = Math\.min\(Math\.max\(v\.y \+ 6, r\.top\), Math\.max\(v\.y \+ 6, v\.y \+ v\.h - h - 6\)\)/.test(src));
+  ok("its width can never exceed the visible width", /var w = Math\.min\(el\.offsetWidth \|\| r\.width, v\.w - 12\)/.test(src));
+  ok("a moving visual viewport re-clamps the window", /function copKeepVisible\(el\)/.test(src) && /\['resize','scroll'\]\.forEach/.test(src));
+  ok("the panel watches it when it opens", /copKeepVisible\(p\)/.test(src));
+  ok("the launcher steps aside while the panel is open", /var eye = document\.getElementById\('auraCopLauncher'\)/.test(src) && /eye\.style\.display = want \? 'none' : ''/.test(src));
+  ok("the meta line stays one line", /id="auraCopMeta"[^>]*text-overflow:ellipsis/.test(src));
+  ok("five action chips wrap instead of running off", /box\.style\.flexWrap = 'wrap'/.test(src));
 });
 
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " co-pilot checks passed"));
