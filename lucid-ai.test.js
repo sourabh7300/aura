@@ -26,9 +26,14 @@ ok("the cached list is used instead", /visionModelCache\.names/.test(route));
    the two leading models now race and the losers are aborted */
 ok("the whole thing has a 26s budget", /startedAt \+ 26_000/.test(route));
 ok("an upstream 429 gets the pause it asks for", /r\.status === 429 \? 2600/.test(route));
+/* Gemini's free window ran dry mid-testing and every edit said "busy" while an idle
+   Llama vision lane sat in the same backend */
+ok("the Llama vision lane joins after 5s", /await sleep\(5000\)/.test(route) && /groqLane\(\)/.test(route));
+ok("its answer is reshaped into what the studio parses", /candidates: \[{ content: \{ parts: \[\{ text: win\.text \}\] \} \}\]/.test(route));
+ok("a settled race does not spend the other lane", /if \(settled\) throw new Error\("gemini already answered"\)/.test(route));
 ok("the second racer is staggered", /sleep\(600\)\.then\(\(\) => tryModel\(m\)\)/.test(route));
 ok("one attempt may take 12s", /Math\.min\(12_000, left\)/.test(route));
-ok("the two lead models race", /Promise\.any\(racers\)/.test(route));
+ok("the two lead models race", /Promise\.any\(\[...racers, groqLane\(\)\]\)/.test(route));
 ok("a winner aborts the losers", /abortAll\(\);/.test(route));
 ok("a spent budget is not retried forever", /if \(left < 1500\)/.test(route));
 ok("the walked model is reported", /X-Lucid-Model/.test(route));
