@@ -60,6 +60,7 @@ const SUITES = [
   { name: "backend · knowledge", cwd: BACKEND, file: "knowledge.test.js" },
   { name: "lucid-ai", cwd: ROOT, file: "lucid-ai.test.js" },
   { name: "backend · search-focus", cwd: BACKEND, file: "search-focus.test.js" },
+  { name: "backend · social", cwd: BACKEND, file: "social.test.js" },
   { name: "backend · tavily-keys", cwd: BACKEND, file: "tavily-keys.test.js" },
   { name: "backend · autonomy-cycle", cwd: BACKEND, file: "autonomy-cycle.test.js" },
   { name: "backend · evidence-gate", cwd: BACKEND, file: "evidence-gate.test.js" },
