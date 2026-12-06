@@ -78,7 +78,7 @@ suite("an answer is something you can act on", () => {
   ok("the panel is capped to the visible box and scrolls inside", /var maxH = Math\.max\(180, v\.h - 12\)/.test(src) && /el\.style\.maxHeight = maxH/.test(src));
   ok("the placement keeps the whole capped height on screen", /v\.y \+ v\.h - h - 6/.test(src));
   ok("a grown answer re-fits the panel", /if\(panelEl && panelEl\.style\.display !== 'none'\) copClamp\(panelEl\)/.test(src));
-  ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\) copClamp\(p\); \}\)/.test(src));
+  ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\)\{ try\{ copActions\(co\.lastA\); \}catch\(e\)\{\} copClamp\(p\); \} \}\)/.test(src));
   ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src) && /String\(meta\)\.split\(' \\u00b7 '\)/.test(src));
   /* voice turn-taking: measured in the panel, a 1200ms pause plus a tap per turn made
      talking feel like waiting */
@@ -130,6 +130,12 @@ suite("the panel stays inside the phone", () => {
   ok("the close button goes through copPanel", /#auraCopClose'\)\.onclick = function\(\)\{ copPanel\(false\); \}/.test(src));
   ok("the meta line stays one line", /id="auraCopMeta"[^>]*text-overflow:ellipsis/.test(src));
   ok("five action chips wrap instead of running off", /box\.style\.flexWrap = 'wrap'/.test(src));
+  /* natural widths total ~323px against ~290px of room on a 320px phone, which wrapped
+     4+1 and left "Next step" alone; a hidden horizontal scroller was the alternative */
+  ok("the row is measured, not guessed from a width breakpoint", /if\(fb\.length > 2 && Math\.round\(fb\[0\]\.getBoundingClientRect\(\)\.top\) !== Math\.round\(fb\[fb\.length - 1\]\.getBoundingClientRect\(\)\.top\)\)/.test(src));
+  ok("a wrapped row becomes two equal rows (3+2)", /box\.style\.gridTemplateColumns = 'repeat\(3, minmax\(0, 1fr\)\)'/.test(src));
+  ok("the fitted row stays a plain flex row", /box\.style\.display = 'flex';/.test(src) && /box\.style\.gridTemplateColumns = '';/.test(src));
+  ok("a rotation re-measures the bar", /try\{ copActions\(co\.lastA\); \}catch\(e\)\{\}/.test(src));
 });
 
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " co-pilot checks passed"));
