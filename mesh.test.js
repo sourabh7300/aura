@@ -63,7 +63,39 @@ ok("a result carries the order name and its outcome", /cmd: String\(cmd \|\| ""\
 ok("the result posts the id the relay reads", /id: \(typeof id === "number" \? id : null\)/.test(page));
 ok("the host prints what ran and on which device", /r\.cmd \? r\.cmd \+ " \\u00b7 " : ""/.test(page) && /r\.name \|\| "device"/.test(page));
 
+console.log("\nmesh: a joined phone can send too (6 Dec 2026)");
+ok("the relay no longer refuses a member's order",
+  !/status\(403\)\.json\(\{ error: "only the host device can send orders"/.test(server));
+ok("a sender that is in the room may send",
+  /sender !== hostId && !devs\.has\(sender\)/.test(server) &&
+  /this device is not in this mesh/.test(server));
+ok("a broadcast still never lands back on the sender",
+  /list = list\.filter\(t => String\(t\) !== sender\)/.test(server));
+ok("the panel's control row is not host-gated", /if\(ctl\) ctl\.style\.display = ""/.test(page));
+ok("a lone device runs the order locally instead of an error",
+  /if\(!mesh\.code \|\| !\(mesh\.peers > 0\)\)\{[\s\S]{0,220}meshExec\(\{ id: null/.test(page));
+const runFn = grab(page, "function meshRun()", 1200);
+ok("neither 'Host or join first' nor the host-only error is told to the user",
+  !/tell\("Only the host device can send orders"\)/.test(runFn) &&
+  !/tell\("Host or join first"\)/.test(runFn));
+ok("peers subtracts this device for the host too", /mesh\.peers = Math\.max\(0, j\.peers - 1\)/.test(page));
+ok("any member can send through meshHostSend", /if\(!mesh\.code\) return false;/.test(grab(page, "function meshHostSend(", 700)));
+
+console.log("\nmesh: a call goes to the dialer, not to a confirmation card");
+const call = grab(page, "function auraCall(", 1400);
+ok("the phone is recognised", /function meshIsPhone\(\)/.test(page));
+ok("the desktop card is skipped on a phone", /if\(meshIsPhone\(\)\) return true;/.test(call));
+ok("the last call is still recorded for a backgrounded page", /window\.__auraLastCall/.test(call));
+ok("a name typed in chat orders the phone to dial", /meshHostSend\("callname", who/.test(page));
+ok("the phone's own contact dials locally", /if\(hit && meshIsPhone\(\)\)/.test(page) || /!\(hit && meshIsPhone\(\)\)/.test(page));
+ok("Hinglish 'mom ko call karo' parses to a name call", /\(\?:ko\\s\+\)\?\(\?:call\|phone\|dial\|milao\)\\s\*\(\?:karo/.test(page) && /callname/.test(page));
+
+ok("sms has a real handler, not 'Unknown order'", /if\(cmd === "sms"\)\{/.test(page) && /sms:\" \+ snum/.test(page));
+
 console.log("\nmesh: nothing private leaks");
+ok("an order that queues nowhere runs on this device",
+  /if\(j && j\.queued\)/.test(grab(page, "function meshHostSend(", 1600)) &&
+  /if\(!j \|\| !j\.queued\)/.test(grab(page, "function meshRun()", 1900)));
 ok("the panel never prints an API key", !/X-AURA-Key"\]\s*\)/.test(page));
 ok("the mesh relay keeps no message bodies beyond the command ring", /arr\.slice\(-25\)/.test(server));
 ok("a command argument is still capped", /String\(arg \?\? ""\)\.slice\(0, 300\)/.test(server));
