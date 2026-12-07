@@ -78,7 +78,7 @@ suite("an answer is something you can act on", () => {
   ok("the panel is capped to the visible box and scrolls inside", /var maxH = Math\.max\(180, v\.h - 12\)/.test(src) && /el\.style\.maxHeight = maxH/.test(src));
   ok("the placement keeps the whole capped height on screen", /v\.y \+ v\.h - h - 6/.test(src));
   ok("a grown answer re-fits the panel", /if\(panelEl && panelEl\.style\.display !== 'none'\) copClamp\(panelEl\)/.test(src));
-  ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\)\{ try\{ copActions\(co\.lastA\); \}catch\(e\)\{\} copClamp\(p\); \} \}\)/.test(src));
+  ok("a resize re-fits the panel", /addEventListener\('resize', function\(\)\{ if\(p\.style\.display !== 'none'\)\{ try\{ copActions\(co\.lastA\); \}catch\(e\)\{\}[\s\S]{0,80}copClamp\(p\); \} \}\)/.test(src));
   ok("the meta line repeats no fact", /bits\.indexOf\(b\) === i/.test(src) && /String\(meta\)\.split\(' \\u00b7 '\)/.test(src));
   /* voice turn-taking: measured in the panel, a 1200ms pause plus a tap per turn made
      talking feel like waiting */
@@ -136,6 +136,22 @@ suite("the panel stays inside the phone", () => {
   ok("a wrapped row becomes two equal rows (3+2)", /box\.style\.gridTemplateColumns = 'repeat\(3, minmax\(0, 1fr\)\)'/.test(src));
   ok("the fitted row stays a plain flex row", /box\.style\.display = 'flex';/.test(src) && /box\.style\.gridTemplateColumns = '';/.test(src));
   ok("a rotation re-measures the bar", /try\{ copActions\(co\.lastA\); \}catch\(e\)\{\}/.test(src));
+});
+
+suite("the four suggestion chips form rows, not a 3+1 spill", () => {
+  /* measured in the real panel at 320px (7 Dec): the chips' natural widths total ~327px
+     against 280px of room, so the row wrapped 3+1 and the lone "Summarise" looked like a
+     broken action bar. At 390px the same four fit one line in 349px. */
+  ok("the chip row has its own id to measure", /id="auraCopChips"/.test(src));
+  ok("the row is measured, not a width breakpoint", /function copChips\(\)/.test(src) &&
+    /getBoundingClientRect\(\)\.top\) !== top/.test(src) && !/@media[^{]*auraCopChips/.test(src));
+  ok("a wrapped row becomes two equal rows (2x2)", /box\.style\.gridTemplateColumns = '1fr 1fr'/.test(src) &&
+    /box\.style\.display = 'grid'/.test(src));
+  ok("a fitting row stays one line with equal widths", /c\.style\.flex = '1 1 0'/.test(src));
+  ok("the row is laid out once the panel is visible", /copChips\(\); \}catch\(e\)\{\}/.test(src) &&
+    /try\{ copChips\(\); \}catch\(e\)\{\}/.test(src));
+  ok("a hidden panel is not measured as 0px", /if\(!pw\) return;/.test(src));
+  ok("the panel's own width change re-measures the row", /new ResizeObserver\(function\(\)\{ try\{ copChips/.test(src) && /observe\(p\)/.test(src));
 });
 
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "all " + pass + " co-pilot checks passed"));
