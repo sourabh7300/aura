@@ -4730,6 +4730,13 @@ function makeQR(text) {
       try{
         if(window.ResizeObserver) new ResizeObserver(function(){ try{ copChips(); }catch(e){} }).observe(p);
       }catch(e){}
+      /* measured 7 Dec: a ResizeObserver delivers nothing to a background tab, and the
+         keyboard / URL bar change the visible width without a window resize at all. Same
+         row, three doors, so it is always measured for the width it is actually drawn at. */
+      try{
+        if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){ try{ copChips(); }catch(e){} });
+      }catch(e){}
+      document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ try{ copChips(); }catch(e){} } });
       panelEl = p;
       try{ copFileInput(); }catch(e){}
       statusEl = p.querySelector('#auraCopStatus');
