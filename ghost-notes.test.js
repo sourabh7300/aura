@@ -1,0 +1,160 @@
+/* Ghost Mode notes: the read-back capability
+
+   AURA could WRITE notes from two places (the voice module pushes {t, at}, a ghost
+   note pushes {title, content, at}) and nothing ever read them back. `search_notes`
+   closes that loop, and it has to survive the two shapes. The page script is loaded
+   into a sandbox here (vm + a 30-line DOM stub) so the real normaliser, the real
+   ranking and the real intent parser are what get tested — not a copy of them.
+
+   Run: node ghost-notes.test.js */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+let pass = 0, fail = 0;
+function ok(name, cond, extra) {
+  if (cond) { pass++; console.log("  ok   " + name); }
+  else { fail++; console.log("  FAIL " + name + (extra !== undefined ? "  → " + JSON.stringify(extra) : "")); }
+}
+
+const html = fs.readFileSync(path.join(__dirname, "hook.html"), "utf8");
+const py = fs.readFileSync(path.join(__dirname, "aura-fastapi/backend/ghost.py"), "utf8");
+
+/* ---------- 1. the two halves of the contract agree ---------- */
+const start = html.indexOf('<script id="aura-ghost-mode">');
+const end = html.indexOf("</script>", start);
+ok("hook.html still carries the aura-ghost-mode block", start > 0 && end > start);
+const script = html.slice(html.indexOf(">", start) + 1, end);
+
+const toolsLine = (html.match(/tools:\s*\[([^\]]*)\]/) || [, ""])[1];
+const pageTools = toolsLine.split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+ok("page advertises search_notes", pageTools.indexOf("search_notes") >= 0, pageTools);
+
+const pyTools = [...py.matchAll(/^    "([a-z_]+)": \{\s*$/gm)].map((m) => m[1]);
+ok("backend spec adds search_notes", pyTools.indexOf("search_notes") >= 0, pyTools);
+ok("page and backend advertise the same tools",
+  pageTools.length === pyTools.length && pageTools.every((t) => pyTools.indexOf(t) >= 0),
+  { pageTools, pyTools });
+
+const specBlock = py.slice(py.indexOf('"search_notes"'), py.indexOf("GHOST_TOOL_NAMES"));
+ok("search_notes is a read-only app action",
+  /"executor": EXEC_APP/.test(specBlock) && /"destructive": False/.test(specBlock),
+  specBlock.slice(0, 160));
+ok("search_notes needs no confirmation in the planner",
+  /if name == "search_notes":/.test(py));
+ok("the planner returns a summary for a query and for a bare list",
+  /Search your notes for/.test(py) && /List your newest notes/.test(py));
+
+/* ---------- 2. load the page module for real ---------- */
+function load(notes) {
+  const box = new Map();
+  if (notes !== undefined) box.set("aura_notes_v1", JSON.stringify(notes));
+  const noop = function () {};
+  const fakeEl = () => ({ style: {}, innerHTML: "", textContent: "", value: "", onclick: null,
+    appendChild: noop, remove: noop, addEventListener: noop, setAttribute: noop, focus: noop });
+  const doc = {
+    getElementById: () => null, addEventListener: noop, createElement: fakeEl,
+    body: { appendChild: noop }, querySelector: () => null, querySelectorAll: () => [],
+    hidden: false, activeElement: null, visibilityState: "visible"
+  };
+  const ctx = {
+    document: doc,
+    localStorage: {
+      getItem: (k) => (box.has(k) ? box.get(k) : null),
+      setItem: (k, v) => box.set(k, String(v)),
+      removeItem: (k) => box.delete(k)
+    },
+    navigator: { userAgent: "node" },
+    location: { href: "http://localhost/aura.html" },
+    fetch: () => Promise.reject(new Error("offline")),
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    console, performance: { now: () => Date.now() },
+    Blob: function () {}, URL: { createObjectURL: () => "blob:x", revokeObjectURL: noop },
+    SpeechSynthesisUtterance: function () {}, speechSynthesis: { speak: noop, cancel: noop },
+    addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop })
+  };
+  ctx.window = ctx;
+  ctx.globalThis = ctx;
+  vm.runInNewContext(script, ctx, { timeout: 5000 });
+  return ctx;
+}
+
+let Aura;
+try {
+  Aura = load().AuraGhost;
+  ok("module boots and exposes AuraGhost", !!(Aura && Aura.notes && typeof Aura.notes.search === "function"));
+} catch (e) {
+  ok("module boots and exposes AuraGhost", false, String(e && e.message));
+}
+
+if (Aura) {
+  /* ---------- 3. one record out of two shapes ---------- */
+  const voiceNote = { t: "standup: ship the HUD fix\nask Anna about the release", at: 1733558400000 };
+  const ghostNote = { title: "Release checklist", content: "bump the build tag\npublish all destinations", at: "2026-12-07T09:30:00.000Z" };
+  const app = load([voiceNote, ghostNote, { t: "groceries — milk" }]);
+  const all = app.AuraGhost.notes.all();
+
+  ok("both writers are read back", all.length === 3, all.length);
+  ok("a voice note gets a title from its first line",
+    all[0].title === "standup: ship the HUD fix", all[0]);
+  ok("a ghost note keeps the title it was saved with",
+    all[1].title === "Release checklist", all[1]);
+  ok("every record exposes title, content and an ISO stamp",
+    all.every((n) => typeof n.title === "string" && typeof n.content === "string" &&
+      (/^\d{4}-\d{2}-\d{2}T/.test(n.at) || n.at === "")),
+    all);
+  ok("a numeric stamp becomes ISO", all[0].at === new Date(1733558400000).toISOString(), all[0].at);
+  ok("a missing stamp stays empty instead of \"Invalid Date\"", all[2].at === "", all[2].at);
+
+  /* ---------- 4. ranking ---------- */
+  const store = [
+    { title: "Review", content: "standup blocked on the reviewer" },
+    { title: "Standup", content: "short one" },
+    { t: "lunch with the team" }
+  ];
+  const ranked = load(store).AuraGhost.notes.search("find my notes about standup");
+  ok("the query words survive stopwords (find/my/about)",
+    ranked.length === 2 && ranked.every((h) => /standup/i.test(h.title + h.content)), ranked.map((h) => h.title));
+  ok("a title hit outranks a body hit", ranked[0].title === "Standup" && ranked[0].score > ranked[1].score, ranked);
+  ok("a note with no matching word is not returned",
+    ranked.every((h) => !/lunch/i.test(h.title)), ranked.map((h) => h.title));
+  ok("search is capped at eight results",
+    load(Array.from({ length: 20 }, (_, i) => ({ t: "standup " + i }))).AuraGhost.notes.search("standup").length === 8);
+
+  /* ---------- 5. an empty query lists the newest ---------- */
+  const listing = load([
+    { t: "old note", at: 1000 },
+    { t: "new note", at: 5000 }
+  ]).AuraGhost.notes.search("");
+  ok("no query returns the newest notes with no score",
+    listing.length === 2 && listing.every((n) => n.score === 0), listing);
+
+  /* ---------- 6. the parser: search before create ---------- */
+  const P = load([{ t: "x" }]).AuraGhost;
+  const cases = [
+    ["find my notes about standup", "search_notes", "standup"],
+    ["search notes for release checklist", "search_notes", "release checklist"],
+    ["show notes", "search_notes", ""],
+    ["my notes", "search_notes", ""],
+    ["note: standup — ship the HUD fix", "create_workspace_note", undefined],
+    ["organize downloads by pdf", "organize_files", undefined],
+    ["system health check", "system_health_check", undefined]
+  ];
+  cases.forEach(([text, tool, query]) => {
+    const intent = P.interpret(text);
+    const good = intent && intent.tool === tool &&
+      (query === undefined || (intent.args && String(intent.args.query).toLowerCase() === query));
+    ok("parse \"" + text + "\" → " + tool + (query === undefined ? "" : " (\"" + query + "\")"),
+      good, intent);
+  });
+  ok("\"Zeus, confirm\" is still an approval, not a note search",
+    (() => { const i = P.interpret("zeus, confirm"); return !i || i.kind === "confirm"; })(),
+    P.interpret("zeus, confirm"));
+  ok("a plain sentence with no command stays a normal message", P.interpret("what is on my calendar") === null,
+    P.interpret("what is on my calendar"));
+}
+
+console.log("\n" + pass + " passed, " + fail + " failed");
+process.exit(fail ? 1 : 0);

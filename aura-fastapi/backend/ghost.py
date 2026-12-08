@@ -1,6 +1,6 @@
 """Ghost Mode — tool contracts, execution policy and the pending-action store.
 
-The /v1/chat endpoint can let the model *ask* for four actions. It never performs
+The /v1/chat endpoint can let the model *ask* for five actions. It never performs
 them: a tool call is turned into a plan, parked behind a one-time token, and
 returned to the browser, which shows a confirmation card. Only the browser has
 the real hands (the page itself, or aura_bridge.py on the machine), so the
@@ -96,6 +96,25 @@ GHOST_TOOL_SPECS: dict[str, dict[str, Any]] = {
         "executor": EXEC_BRIDGE,
         "destructive": False,
     },
+    "search_notes": {
+        "description": (
+            "Find the notes the user saved on this device by keyword. Notes written by "
+            "Ghost Mode and by the voice module share one store but not one shape, so the "
+            "page normalises both. Read-only, so it runs on the first ask."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Words to look for in note titles and bodies; empty returns the newest notes.",
+                },
+            },
+            "required": [],
+        },
+        "executor": EXEC_APP,
+        "destructive": False,
+    },
 }
 
 GHOST_TOOL_NAMES: tuple[str, ...] = tuple(GHOST_TOOL_SPECS)
@@ -136,6 +155,9 @@ def summarise(name: str, args: dict[str, Any]) -> str:
         return f"Search the web for “{str(args.get('query') or '')[:60]}”"
     if name == "system_health_check":
         return "Run a read-only system health check"
+    if name == "search_notes":
+        query = str(args.get("query") or "").strip()[:60]
+        return f"Search your notes for \u201c{query}\u201d" if query else "List your newest notes"
     return name
 
 

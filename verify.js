@@ -54,6 +54,7 @@ const SUITES = [
   { name: "roster-guard", cwd: ROOT, file: "roster-guard.test.js" },
   { name: "quantum", cwd: ROOT, file: "quantum.test.js" },
   { name: "copilot", cwd: ROOT, file: "copilot.test.js" },
+  { name: "ghost-notes", cwd: ROOT, file: "ghost-notes.test.js" },
   { name: "namecheck", cwd: ROOT, file: "tools/namecheck.js" },
   { name: "backend · answer-guard", cwd: BACKEND, file: "answer-guard.test.js" },
   { name: "backend · freshness", cwd: BACKEND, file: "freshness.test.js" },
@@ -109,9 +110,26 @@ function checkStandalone() {
   }];
 }
 
+/* ---------- 4. the phone layout (skips cleanly when no browser is installed) ---------- */
+function checkPhone() {
+  const t0 = Date.now();
+  const script = path.join(ROOT, 'tools', 'phone-check.js');
+  if (!fs.existsSync(script)) return [{ name: 'layout · phone', ok: false, ms: 0, detail: 'missing tools/phone-check.js' }];
+  const r = spawnSync(process.execPath, [script], { cwd: ROOT, encoding: 'utf8', timeout: 240000 });
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  const skipped = /^SKIPPED:/m.test(out);
+  return [{
+    name: 'layout · phone',
+    ok: skipped || r.status === 0,
+    ms: Date.now() - t0,
+    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'composer, thread and keyboard fit' : 'layout regressed'),
+    output: out
+  }];
+}
+
 /* ---------- 4. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

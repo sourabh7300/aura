@@ -39,9 +39,9 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 66 checks passed`: `node --check`
-   on every `aura-backend/*.js`, 24 suites (`aura`, `offline`, `squad`, `voice-mode`,
-   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`,
+5. `node verify.js` — the deploy gate. Must print `all 75 checks passed`: `node --check`
+  on every `aura-backend/*.js`, 31 suites (`aura`, `offline`, `squad`, `voice-mode`,
+  `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
    `control-room`, `bot-desk`, `security`, `keyreport`, `versions`, `origins`) and
@@ -422,8 +422,43 @@ should move to the same JS-owned treatment next.
 - `aura_bridge.py` is stdlib-only, binds loopback, needs `X-Aura-Token`, only touches
   `--allow` roots, is dry-run unless started with `--live`, and has no generic command
   op. Never add one: diagnostics are a fixed PowerShell script on purpose.
-- The four tools and their policy live in `aura-fastapi/backend/ghost.py`; `/v1/chat`
+- The five tools and their policy live in `aura-fastapi/backend/ghost.py`; `/v1/chat`
   with `ghost: true` only *plans* them, and `POST /v1/ghost/confirm` releases one plan
   after the user says "Zeus, confirm" (single use, 2 minute expiry).
+- `search_notes` (8 Dec 2026) is the read half of the note loop: `create_workspace_note`
+  and the voice module both write `aura_notes_v1` but in different shapes (`{title,content,at}`
+  vs `{t,at}`), and nothing ever read them back. `AuraGhost.notes.all/search` normalise
+  both into `{title, content, at: ISO}`; title hits score 3, body hits 1, ties go to the
+  newer note. It is `EXEC_APP` and non-destructive, so it runs on the first ask. The
+  search intent is parsed **before** the create-note branch, because "find my notes about
+  X" also contains the word "note" — `ghost-notes.test.js` guards that order.
 - The voice sheet is called AURA (ids `auraSheet*`, hook `window.__auraIntent`). Do not
   reintroduce another assistant's name in the UI copy.
+
+## The on-screen keyboard (7 Dec 2026)
+
+- `#app` is `position:fixed;inset:0`, so it is the LAYOUT viewport. Android shrinks that
+  one when the keyboard opens; iOS keeps `innerHeight` and shrinks only `visualViewport`.
+  The `aura-keyboard-fit` block in `hook.html` boxes the shell to `visualViewport`
+  (`top = vv.offsetTop`, `height = vv.height`) while a text field has focus, so the
+  composer is never behind the keyboard. Measured before the fix: composer bottom 618 vs
+  441 visible at 360x640 (177px hidden).
+- `kb-tight` (box under 300px, i.e. landscape + keyboard) SQUEEZES the top bar to one
+  thin tab row instead of hiding it, so Chat/Chats/Settings stay reachable while typing.
+- The thread is pinned to the newest message with a settle loop (`settle()`, 6 passes ×
+  150ms) because answer text reflows ~400ms after the resize and grew the log by 37px,
+  leaving the last message 31px under the composer.
+- `reveal()` scrolls the focused field into view after the resize: `.page` panels scroll
+  on their own and the browser only reveals fields on FOCUS. Measured: Settings `nameIn`
+  354-400 with 352px visible (48px hidden) before the fix.
+- `tools/phone-check.js` is the layout gate (`node tools/phone-check.js`); `verify.js`
+  runs it as `layout · phone` and prints it as skipped when no Chrome is installed.
+  It covers 360x640, 640x360 and 1440x900: greeting/chips, thread scroll, both keyboard
+  models, Settings field reveal, the squeezed bar and the overlay focus trap.
+- `tools/perf-check.js` measures frame time at 390x844 with 4x CPU throttling. Headless
+  Chrome throttles rAF to ~15fps, so `--gate` compares against the first run on the same
+  machine (median × 1.6), not against an absolute fps.
+- Overlays (`.ov`: command palette, camera, docs) are dialogs: `aria-modal`, Tab cycles
+  inside, and closing returns focus to the opener (`aura-overlay-a11y` block).
+- The viewport meta carries `interactive-widget=resizes-content`, so Android resizes the
+  layout viewport instead of leaving the shell under the keyboard.
