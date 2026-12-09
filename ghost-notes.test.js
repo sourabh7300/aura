@@ -164,6 +164,10 @@ if (Aura) {
   ok("the card gives every hit Use and Delete",
     /notesCard\.id = "auraGhostNotes"/.test(script) && /data-use=/.test(script) && /data-del=/.test(script));
   ok("Delete needs a second press", /armed = Date.now\(\)/.test(script) && /Sure\?/.test(script));
+  ok("every hit is drawn, not the first six", !/hits\.slice\(0,\s*6\)/.test(script));
+  ok("Escape closes the card, not the studio",
+    /if \(e\.key !== "Escape" \|\| !notesCard\) return;/.test(script) &&
+    /e\.stopImmediatePropagation\(\);/.test(script));
 
   /* ---------- 7. the parser: search before create ---------- */
   const P = load([{ t: "x" }]).AuraGhost;
