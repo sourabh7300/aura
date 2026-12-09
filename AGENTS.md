@@ -434,6 +434,12 @@ should move to the same JS-owned treatment next.
   X" also contains the word "note" — `ghost-notes.test.js` guards that order.
 - The voice sheet is called AURA (ids `auraSheet*`, hook `window.__auraIntent`). Do not
   reintroduce another assistant's name in the UI copy.
+- The notes card (9 Dec 2026) is the acting half. A search opens a card as well as
+  speaking a line, with the matched lines and per-note **Use** / **Delete**. Use writes
+  `My note “<title>”:` + content into `#inp` and focuses it; it never sends. Delete needs
+  a second press within 3 s, then rewrites `aura_notes_v1` from the raw records that are
+  left, so the voice writer's `{t,at}` shape survives. Ids are derived (`n` + hash of
+  `at|title|content`): no storage migration, and `summarise_note` gets a name to ask for.
 
 ## The on-screen keyboard (7 Dec 2026)
 

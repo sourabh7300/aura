@@ -9,7 +9,7 @@ tool, a hand, a loop that closes — not a screen that exists.
 |---|---|---|
 | Answer questions, stream replies | `/v1/chat` + `hook.html` | keys stay server-side |
 | Four Ghost tools: sort files, save a note, web search, system health | `ghost.py`, `hook.html` | filenames move only after "Zeus, confirm" |
-| Search your saved notes (new) | `ghost.py` → `AuraGhost.notes` | read-only, no confirmation |
+| Search, reuse and delete your saved notes | `ghost.py` → `AuraGhost.notes` | search is read-only; delete needs a second press |
 | Voice: wake word, offline commands (time, maths, timer, alarm, note, call, message, maps) | voice module | answers stay silent, features use `withIntent` |
 | Camera: sign language, talk-back, emotion/gesture sync | MediaPipe module, on-device | nothing uploaded, backend never called |
 | Workspace: Code Sandbox, keyboard, camera tools | `+` menu | bridge-gated for local files |
@@ -28,23 +28,34 @@ effectively gone unless they opened devtools. `search_notes` closes the loop:
 - a list mode (`"show notes"` / empty query) so the newest notes are always reachable;
 - the same contract in `ghost.py`, so the model can plan it like any other tool.
 
+## The note loop, closed end to end (9 Dec 2026)
+
+Search used to answer in one spoken line and stop, so a found note was still a dead
+end. Now a search opens a card with the matched lines and two hands per note:
+
+- **Use** writes `My note “<title>”:\n<content>` into the composer and focuses it. It
+  never sends: the user decides what to ask around the note.
+- **Delete** removes one record from `aura_notes_v1` and keeps the other writer's raw
+  shape, so neither producer is migrated into a third one. It is destructive, so the
+  button arms on the first press and acts on the second within 3 s.
+- Every note carries a derived id (`n` + hash of `at|title|content`). No storage change:
+  the id is stable across reloads and gives a later tool a name for one note.
+
+A single hit, a multi-hit search and a bare "show notes" all open the same card.
+
 ## Next, in order
 
-1. **Notes: open and reuse, not just find.** A result card with the matched lines that
-   can (a) drop the note back into the composer as context and (b) delete it. Today the
-   search reports; it cannot act on a note. Reuse the confirmation card pattern from
-   Ghost Mode; delete is destructive, so it must confirm.
-2. **Notes handoff to the model.** `search_notes` currently answers in the page. Pass the
+1. **Notes handoff to the model.** `search_notes` currently answers in the page. Pass the
    top three notes as context to `/v1/chat` when the user asks a follow-up ("what did I
    decide about the release?"), with the note text clearly quoted as user data.
-3. **Ghost tool #6: `summarise_note`.** Server-side (the page has no model), reads one
-   note id from the device payload and returns three bullets. Needs a note id — the
-   store has none today, so ids come with item 1.
-4. **A capability ledger.** `/health` publishes key counts; nothing publishes *which
+2. **Ghost tool #6: `summarise_note`.** Server-side (the page has no model), reads one
+   note id from the device payload and returns three bullets. The derived note id now
+   exists, so the payload has something to name.
+3. **A capability ledger.** `/health` publishes key counts; nothing publishes *which
    capabilities are live on this client* (bridge connected, mediapipe loaded, offline
    cache ready). One read-only row in Settings would make "why did that not work?"
    answerable without devtools.
-5. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
+4. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
    dry-run result only as text. A "what would move" preview list before confirm would
    make file sorting trustworthy enough to keep on.
 

@@ -2,7 +2,9 @@
 
    AURA could WRITE notes from two places (the voice module pushes {t, at}, a ghost
    note pushes {title, content, at}) and nothing ever read them back. `search_notes`
-   closes that loop, and it has to survive the two shapes. The page script is loaded
+   closes that loop, and it has to survive the two shapes. A hit is then reused or
+   deleted: `notes.use` puts it in the composer, `notes.remove` deletes one record and
+   leaves the other writer's raw shape alone. The page script is loaded
    into a sandbox here (vm + a 30-line DOM stub) so the real normaliser, the real
    ranking and the real intent parser are what get tested — not a copy of them.
 
@@ -131,7 +133,39 @@ if (Aura) {
   ok("no query returns the newest notes with no score",
     listing.length === 2 && listing.every((n) => n.score === 0), listing);
 
-  /* ---------- 6. the parser: search before create ---------- */
+  /* ---------- 6. a hit can be reused and deleted ---------- */
+  const twoNotes = [
+    { t: "standup: ship the HUD fix\nask Anna about the release", at: 1733558400000 },
+    { title: "Release checklist", content: "bump the build tag", at: "2026-12-07T09:30:00.000Z" }
+  ];
+  const app2 = load(twoNotes);
+  const ids = app2.AuraGhost.notes.all().map((n) => n.id);
+  ok("every note gets a stable id",
+    ids.length === 2 && ids.every((id) => /^n[0-9a-z]+$/.test(id)) && ids[0] !== ids[1], ids);
+  ok("the id does not change between loads", load(twoNotes).AuraGhost.notes.all()[0].id === ids[0]);
+  const hit = app2.AuraGhost.notes.search("standup")[0];
+  ok("a search hit carries its id", hit && hit.id === ids[0], hit);
+
+  const field = { value: "", focus() {}, dispatchEvent() {}, setSelectionRange() {} };
+  app2.document.getElementById = (id) => (id === "inp" ? field : null);
+  ok("Use puts the note in the composer, not in the chat",
+    app2.AuraGhost.notes.use(hit.id) === true &&
+    /^My note “standup: ship the HUD fix”:/.test(field.value) &&
+    /ask Anna about the release/.test(field.value), field.value);
+
+  ok("Delete removes only the named note",
+    app2.AuraGhost.notes.remove(ids[0]) === true &&
+    app2.AuraGhost.notes.all().length === 1 &&
+    app2.AuraGhost.notes.get(ids[0]) === null);
+  const left = JSON.parse(app2.localStorage.getItem("aura_notes_v1"));
+  ok("Delete keeps the other writer's raw shape",
+    left.length === 1 && left[0].title === "Release checklist" && !("t" in left[0]), left);
+  ok("deleting an unknown id changes nothing", app2.AuraGhost.notes.remove("nope") === false);
+  ok("the card gives every hit Use and Delete",
+    /notesCard\.id = "auraGhostNotes"/.test(script) && /data-use=/.test(script) && /data-del=/.test(script));
+  ok("Delete needs a second press", /armed = Date.now\(\)/.test(script) && /Sure\?/.test(script));
+
+  /* ---------- 7. the parser: search before create ---------- */
   const P = load([{ t: "x" }]).AuraGhost;
   const cases = [
     ["find my notes about standup", "search_notes", "standup"],
