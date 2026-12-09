@@ -53,6 +53,25 @@ ok("uploads are capped at 1000px", /naturalWidth,\s*im\.naturalHeight,\s*1000\)/
 ok("frames go up as jpeg 0.8", /toDataURL\('image\/jpeg',\.8\)/.test(client));
 ok("the studio posts to the backend, never a key", /LUCID_AI_PROXY='https:\/\/aura-backend-jomj\.onrender\.com\/v1\/lucid\/edit'/.test(client));
 
+console.log("\nlucid: the grade travels as a .cube");
+/* a LUT is colour only, so the bake must switch every spatial effect off. The same
+   atlas layout is read back by the shader, so a round trip cannot transpose channels. */
+ok("the shader takes a 3D grade atlas", /uniform sampler2D T,Bl,C,M,L3;/.test(client) && /vec3 lut3\(vec3 c\)/.test(client));
+ok("the atlas is sampled slice by slice", /b0\*n\+cc\.r\*\(n-1\.\)/.test(client) && /mix\(texture2D\(L3,t0\)\.rgb,texture2D\(L3,t1\)\.rgb,b-b0\)/.test(client));
+ok("strength mixes the grade in", /if\(u_l3>\.001\)c=mix\(c,lut3\(c\),u_l3\)/.test(client));
+ok("the pipe owns a fifth texture for it", /this\.tx=\[0,1,2,3,4\]/.test(client) && /setL3\(img,n\)/.test(client));
+ok("the bake turns spatial effects off", /SPATIAL=\['clar','shp','bl','vig','gr','ca','glitch','scan','pix','dist','lb','lm','lexp','lcon','lsat','ltmp','lblur','lclar'\]/.test(client));
+ok("the bake runs the real shader", /bp\.setSrc\(lat\);bp\.setLUT\(lutData\(q\.cur\)\);bp\.draw\(q\)/.test(client));
+ok("the lattice is 33 slices in a row", /const lat=mc\(n\*n,n\)/.test(client) && /LUT_3D_SIZE '\+n/.test(client));
+ok("the file says it is colour only", /colour only \(grain, vignette and lens stay in Lucid\)/.test(client));
+ok("a .cube is refused for the right reasons",
+  /that is a 1D LUT/.test(client) && client.indexOf("expected '+(n*n*n)+' rows, found ") > 0);
+ok("the export tab carries both hands", /id="cubex"/.test(client) && /id="cubei"/.test(client) && /accept="\.cube,text\/plain"/.test(client));
+ok("a loaded grade has a strength slider", /ps\(\$\('#cubeamt'\),'Grade strength',0,100,100/.test(client));
+ok("batch carries the loaded grade", /if\(pipe&&pipe\.l3img\)pipe2\.setL3\(pipe\.l3img,L3N\)/.test(client));
+ok("the command palette can bake one", /A\('Export look as \.cube'/.test(client) && /A\('Load \.cube grade'/.test(client));
+ok("grades are exposed for tooling", /window\.LucidGrades=\{parse:parseCube/.test(client));
+
 console.log("");
 if (fail) { console.log(fail + " check(s) failed, " + pass + " passed"); process.exit(1); }
 console.log("all " + pass + " lucid-ai checks passed");
