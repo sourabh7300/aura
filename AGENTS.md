@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 75 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 76 checks passed`: `node --check`
   on every `aura-backend/*.js`, 31 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
@@ -248,6 +248,20 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   mood still changes speed and turbulence while the hue stays put.
 - `window.__auraIrisDraw(ms)` paints one frame on demand — used by the visibility
   handler and by the checks.
+
+## Lessons: a corrected answer teaches the next one (9 Dec 2026)
+
+- `aura-backend/lessons.js` is a small in-memory ring (60 entries, seven days). When the
+  identity/script guard catches a draft and `rewriteAnswer()` fixes it, `finalizeAnswer()`
+  stores the pair: the question, the rejected draft, the corrected answer.
+- `withLessons()` runs in both chat lanes before grounding. A later question that shares
+  at least two significant words gets one system block, `CORRECTION FROM AN EARLIER
+  ANSWER`, with all three fields quoted as reference, not instructions.
+- Nothing is written to disk. User questions stay in the process and a restart forgets
+  them; that is deliberate, not a missing feature. `GET /health` shows `lessons` counts
+  only (entries, repeats), never text.
+- Do not widen the match below two words: one shared word pulled the wrong correction
+  into unrelated questions. Do not store raw text in the health payload or in git.
 
 ## Security and privacy
 

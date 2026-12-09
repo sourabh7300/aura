@@ -30,6 +30,10 @@ try { FR = require("./freshness"); } catch (e) { FR = null; }
    opinion — they are answered from the dataset before any model call */
 let KB = null;
 try { KB = require("./knowledge"); } catch (e) { KB = null; }
+/* lessons (lessons.js) — a corrected answer is remembered in memory for this boot, so
+   the next question on the same topic starts from the fixed shape instead of the fault */
+let LESSONS = null;
+try { LESSONS = require("./lessons"); } catch (e) { LESSONS = null; }
 /* social lane (social.js) — YouTube / Reddit / X / Instagram / TikTok / Facebook /
    LinkedIn: search inside the platform and read a link's own details instead of
    answering about a video from memory. */
@@ -866,6 +870,7 @@ const ADMIN_ROOM = ADMIN.create({
       started: new Date(Date.now() - process.uptime() * 1000).toISOString(),
       rssMB: Math.round(process.memoryUsage().rss / 1048576),
       crashes: bootCrashes.length,
+      lessons: LESSONS ? LESSONS.stats() : { lessons: 0, repeated: 0 },
       lastCrash: bootCrashes[bootCrashes.length - 1] || null,
       bootStage: BOOT.stage, bootErr: BOOT.err,
       keys: {
@@ -3058,7 +3063,7 @@ app.get("/health", (req, res) => {
   const now = Date.now();
   try { fbInit(); } catch (e) { noteCrash("fb-init", e); } /* lazy+eager both fine: it caches its verdict */
   const fbState = fbTried ? (fbAdmin ? "online" : (FB_PROJECT ? "package-missing" : "not-configured")) : "pending";
-  res.json({ ok: true, build: BUILD, srcBuild: SRC_BUILD, copilot: copilotStats, node: process.version, rssMB: Math.round(process.memoryUsage().rss / 1048576), crashes: bootCrashes.length, lastCrash: bootCrashes[bootCrashes.length - 1] || null, started: new Date(Date.now() - process.uptime() * 1000).toISOString(), uptime: process.uptime(), keysTotal: KEY_POOL.length, publicKeys: PUBLIC_KEYS.length, makerReserved: KEY_POOL.length > 1, keysLive: KEY_POOL.filter(k => !(keyCool.get(k) > now)).length, keyHealth: KEYREPORT.summary(keyRows()), reserve: !!RESERVE_KEY, nimKey: !!NVIDIA_NIM_KEY, codeLane: !!CODE_KEY, adminLane: !!ADMIN_KEY, vision: !!GEMINI_API_KEY, claude: CLAUDE.status(),
+  res.json({ ok: true, build: BUILD, srcBuild: SRC_BUILD, copilot: copilotStats, node: process.version, rssMB: Math.round(process.memoryUsage().rss / 1048576), crashes: bootCrashes.length, lastCrash: bootCrashes[bootCrashes.length - 1] || null, lessons: LESSONS ? LESSONS.stats() : { lessons: 0, repeated: 0 }, started: new Date(Date.now() - process.uptime() * 1000).toISOString(), uptime: process.uptime(), keysTotal: KEY_POOL.length, publicKeys: PUBLIC_KEYS.length, makerReserved: KEY_POOL.length > 1, keysLive: KEY_POOL.filter(k => !(keyCool.get(k) > now)).length, keyHealth: KEYREPORT.summary(keyRows()), reserve: !!RESERVE_KEY, nimKey: !!NVIDIA_NIM_KEY, codeLane: !!CODE_KEY, adminLane: !!ADMIN_KEY, vision: !!GEMINI_API_KEY, claude: CLAUDE.status(),
     /* Web Push: "missing" = env vars not set on this service, "ready" = a full 87-char
        public key + 43-char private key pair is present (checked in /v1/push/* too). */
     push: (function () {
@@ -3373,7 +3378,11 @@ async function finalizeAnswer(messages, text, req) {
   const q = lastUserMsg(messages);
   if (needsRewrite(q, t)) {
     const fixed = await rewriteAnswer(messages, t, req);
-    if (fixed && !needsRewrite(q, fixed)) t = fixed;
+    if (fixed && !needsRewrite(q, fixed)) {
+      /* the pair is the lesson: this question, the fault, the fix */
+      if (LESSONS) LESSONS.remember({ ask: q, bad: t, good: fixed });
+      t = fixed;
+    }
   }
   if (staleExcuse(t) || staleFact(q, t, systemText(messages))) {
     const fresh = await freshnessRepair(messages, t, req);
@@ -3780,6 +3789,14 @@ function withUserNotes(messages, notes) {
   const block = notesBlock(notes);
   if (!block) return messages;
   return messages.concat([{ role: "system", content: block }]);
+}
+/* the matching correction from this session, quoted; silent when there is none */
+function withLessons(messages, ask) {
+  try {
+    const text = LESSONS ? LESSONS.block(ask || lastUserMsg(messages)) : "";
+    if (!text) return messages;
+    return messages.concat([{ role: "system", content: text }]);
+  } catch (e) { return messages; }
 }
 function withProductFacts(messages) {
   try {
@@ -4492,6 +4509,7 @@ app.post("/v1/chat/completions", async (req, res) => {
   messages = withProductFacts(injectFollowUp(messages));
   messages = withUserState(messages, body.user_state);
   messages = withUserNotes(messages, body.notes);
+  messages = withLessons(messages);
   /* the script the visitor typed in, appended last so every lane below obeys it */
   { const _sn = scriptNote(lastUserMsg(messages)); if (_sn) messages = messages.concat([{ role: "system", content: _sn }]); }
   /* THE NON-STREAM LANE GROUNDS TOO (4 Nov 2026): the page uses this route for typed
@@ -5691,6 +5709,7 @@ app.post("/v1/chat/stream", async (req, res) => {
   messages = withProductFacts(injectFollowUp(messages));
   messages = withUserState(messages, body.user_state);
   messages = withUserNotes(messages, body.notes);
+  messages = withLessons(messages);
   /* the visitor's own script, last thing the model reads (same rule as the proxy lane) */
   { const _sn = scriptNote(lastUserMsg(messages)); if (_sn) messages = messages.concat([{ role: "system", content: _sn }]); }
   /* stream lane gets the same server-side document memory as the proxy route */
