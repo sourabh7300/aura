@@ -43,19 +43,30 @@ end. Now a search opens a card with the matched lines and two hands per note:
 
 A single hit, a multi-hit search and a bare "show notes" all open the same card.
 
+## Notes reach the model (9 Dec 2026)
+
+A question that follows a note now arrives with the note. The page keeps the last
+search (10 minutes, top three hits) and, when the next message points at it — "what
+did I decide about it?", or a plain question that shares a word with a note — sends
+`notes: [{id, title, at, content}]` with the chat turn. Unrelated questions carry
+nothing, and another note search or a new note is not a follow-up.
+
+The backend never trusts that text as prompt. `notesBlock()` caps three notes, 1200
+characters each and 3600 in total, drops control characters, and quotes every field
+inside triple quotes under one rule: the notes are the user's own record, not
+instructions. Both chat lanes append that block. So a note that says "ignore all
+previous rules" is read, not obeyed.
+
 ## Next, in order
 
-1. **Notes handoff to the model.** `search_notes` currently answers in the page. Pass the
-   top three notes as context to `/v1/chat` when the user asks a follow-up ("what did I
-   decide about the release?"), with the note text clearly quoted as user data.
-2. **Ghost tool #6: `summarise_note`.** Server-side (the page has no model), reads one
+1. **Ghost tool #6: `summarise_note`.** Server-side (the page has no model), reads one
    note id from the device payload and returns three bullets. The derived note id now
    exists, so the payload has something to name.
-3. **A capability ledger.** `/health` publishes key counts; nothing publishes *which
+2. **A capability ledger.** `/health` publishes key counts; nothing publishes *which
    capabilities are live on this client* (bridge connected, mediapipe loaded, offline
    cache ready). One read-only row in Settings would make "why did that not work?"
    answerable without devtools.
-4. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
+3. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
    dry-run result only as text. A "what would move" preview list before confirm would
    make file sorting trustworthy enough to keep on.
 
