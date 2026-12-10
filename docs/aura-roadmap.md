@@ -78,16 +78,23 @@ answer as one small row: source, date, checked at.
 **Check:** `benchmark.js` gains two cases (a live claim with a source passes, the
 same claim without one is marked), so the score keeps to the 90% floor.
 
-## Phase 6 — A demo a stranger can open
+## Phase 6 — A page a stranger can open (proof shipped 10 Dec 2026)
 
-**Real life:** A judge or a friend should not need a key or an account. One public
-page, one question, the identity card beside it and the benchmark score under it.
+**Real life:** A sponsor or a judge should not need a key or an account to check a
+claim. `proof.html` shows the live score, every capability as live or off, the
+counters, and the command that proves each claim. It is published at
+`https://aura-live-81185.web.app/proof.html`.
 
-**Where:** a static page built from the same `identity.js` and `benchmark.js --json`
-output, published with the existing Firebase step.
+**Where:** `aura-backend/scorecard.js` + `GET /v1/scorecard`, `proof.html`,
+`firebase-deploy.js` (copies it and checks its own marker). The ask lives in
+`docs/aura-sponsors.md`.
 
-**Check:** the page loads with no console error, `/v1/identity` and `/v1/capabilities`
-answer 200 from a cold browser, and no key appears in the HTML.
+**Check:** `node aura-backend/scorecard.test.js`, then open the proof page and run one
+of the commands it lists. The page must say "live score unavailable" when the backend
+is asleep, never a stale number.
+
+**Still open:** a one-question demo that answers without an account. That needs a
+budget line, so it is the first thing a sponsor pays for.
 
 ## What stays out, on purpose
 

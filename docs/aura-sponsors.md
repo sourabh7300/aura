@@ -1,0 +1,75 @@
+# AURA — the sponsor sheet
+
+A one-page ask, with numbers and the commands that prove them. No sponsor should
+have to take a claim on trust.
+
+Public proof page: `https://aura-live-81185.web.app/proof.html`
+Live numbers: `https://aura-backend-jomj.onrender.com/v1/scorecard`
+
+## What AURA is
+
+A voice-first, multimodal assistant built by one developer. You speak, sign or show
+a page to the camera and it answers in your own language and script. It is not a
+wrapper around a named model: it never presents itself as one.
+
+The part that is worth money is not a model. It is the layer around a rented model:
+a guard that refuses a vendor identity leak, a memory that keeps a correction, an
+evidence gate that refuses a stale figure, a capability ledger that names what is
+missing, and a build stamp that proves the live host runs this code.
+
+## The numbers a sponsor can check
+
+| Number | What it means | Check |
+|---|---|---|
+| 25/25 · 100% · grade A+ | The product layer still passes every frozen failure case | `node aura-backend/benchmark.js` |
+| All suites green | Syntax, guard, memory, mesh, security, layout, before a deploy | `node verify.js` |
+| Live build stamp | The code answering is the code in the repo | `node aura-backend/check-live-build.js` |
+| Capabilities live / total | Which features work now, and what is missing | `curl …/v1/capabilities` |
+| No vendor name | The identity card names no model or lab | `node aura-backend/identity.test.js` |
+
+The benchmark is not a model benchmark. The weights are rented, so the cases test
+the layer this build owns: identity guard, script guard, grounding, evidence gate,
+lesson memory.
+
+## What the money buys
+
+One developer, so a sponsor's money converts to shipped features almost directly.
+In order:
+
+1. **A model budget that holds a real load.** Today the pool shares a few keys and
+   falls back when one is rate-limited. A sponsor budget removes that ceiling for a
+   public test month.
+2. **Memory that survives a restart.** The lesson ring forgets on boot. Persisting
+   it, owner-scoped and purgeable, closes the biggest stated limit.
+3. **A public demo a stranger can open.** No key, no account: one question, the
+   identity card beside it, the score under it. This is the asset that makes the
+   next sponsor say yes.
+4. **Accessibility work.** Sign language input and a camera read for users who
+   cannot type. It already runs on-device; a sponsor pays for the polish and the
+   test devices.
+
+## Tiers
+
+| Tier | Amount | What the sponsor gets |
+|---|---|---|
+| Supporter | any | Name in `docs/aura-sponsors.md` under Backers, once they agree |
+| Backer | $100 / month | The line above, plus a monthly one-page report: uptime, score, what shipped |
+| Partner | $500 / month | A named capability lane (for example "live sources"), a demo call each month, and a link from the proof page |
+| Founding partner | $2,000 / month | A public credit on the proof page and in `GET /v1/identity`, plus the roadmap shaped around their use case inside the privacy rules |
+
+Nothing here sells a user's data. There is no ad slot, no tracking pixel and no
+third-party file SDK in the page. Privacy rules in `AGENTS.md` do not bend for a
+sponsor.
+
+## What is not for sale
+
+- No user text, no camera frame, no microphone audio.
+- No badge that says a capability works when it does not. The ledger would fail its
+  own test.
+- No claim on the identity card that a command cannot prove.
+
+## How to say yes
+
+Open the proof page, run two commands, then write to the address on the GitHub
+profile of `sourabh7300`. A short call is enough: the ask is a monthly budget, and
+in return the sponsor sees the same numbers everyone else sees.

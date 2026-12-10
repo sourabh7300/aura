@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURA — proof, in numbers</title>
+<meta name="description" content="What AURA can do right now, the score it keeps, and the command that proves each claim.">
+<style>
+  :root{--bg:#0b0d10;--card:#12161b;--line:#232a33;--fg:#e9eef5;--dim:#93a1b1;--ok:#57d9a3;--off:#ff9aa0;--accent:#ff7a3d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:.5px}
+  h2{font-size:17px;margin:36px 0 12px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:1.2px}
+  p{margin:0 0 12px;color:var(--dim)}
+  .tag{color:var(--fg);font-size:17px;margin-bottom:26px}
+  .score{display:flex;gap:28px;align-items:baseline;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .big{font-size:46px;font-weight:700;line-height:1;color:var(--accent)}
+  .score small{color:var(--dim);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .cap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .cap b{display:block;font-size:15px;font-weight:600}
+  .cap span{font-size:13px;color:var(--dim)}
+  .state{float:right;font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+  .on{color:var(--ok)} .off{color:var(--off)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{border-top:1px solid var(--line);padding:10px 8px;vertical-align:top}
+  td:last-child{white-space:nowrap;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  .nums{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+  .nums b{color:var(--fg);font-size:20px;display:block}
+  .ask{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+  a{color:var(--accent)}
+  footer{margin-top:40px;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--fg)}
+</style>
+</head>
+<body id="aura-proof">
+<main>
+  <h1>AURA</h1>
+  <p class="tag" id="tagline">Voice-first, multimodal, self-checking assistant — not a chat wrapper.</p>
+
+  <div class="score">
+    <div><div class="big" id="pct">—</div><small id="gr">loading the live score</small></div>
+    <div><div class="big" id="live">—</div><small>capabilities live now</small></div>
+    <div><div class="big" id="keys">—</div><small>model keys ready</small></div>
+  </div>
+
+  <h2>What works right now</h2>
+  <div class="grid" id="caps"><div class="cap"><b>Reading the live ledger…</b><span>If this stays empty, the backend is asleep. Run the commands below instead.</span></div></div>
+
+  <h2>The score</h2>
+  <p id="scoreNote">The product-layer benchmark runs 25 frozen cases from real failures. It is not a model benchmark: the weights are rented, so these cases test the layer this build owns.</p>
+
+  <h2>Live counters</h2>
+  <div class="nums">
+    <div><b id="lessons">—</b>lessons learned</div>
+    <div><b id="uptime">—</b>uptime, minutes</div>
+    <div><b id="build">—</b>source stamp</div>
+  </div>
+
+  <h2>Run a check yourself</h2>
+  <table id="claims"><tr><td>Reading the checks…</td><td></td></tr></table>
+
+  <h2>For sponsors</h2>
+  <div class="ask">
+    <p>One developer. The money goes into a model budget that holds a real load, memory that survives a restart, and a public demo. Every number above exists so a sponsor does not have to take a claim on trust.</p>
+    <p><a href="https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md">The full ask, the tiers, and what is not for sale</a></p>
+  </div>
+
+  <footer>
+    Live numbers come from the public endpoints <code>/v1/scorecard</code>, <code>/v1/capabilities</code> and <code>/v1/identity</code>. They carry counts and variable names only: no key value and no user text. When the backend is asleep this page says so instead of showing a stale figure.
+  </footer>
+</main>
+<script>
+(function(){
+  var API = "https://aura-backend-jomj.onrender.com";
+  function get(p){
+    return fetch(API + p, { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("status " + r.status);
+      return r.json();
+    });
+  }
+  function set(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; }
+  var sleeps = 0;
+
+  function show(score, caps, id){
+    if(id && id.tagline) set("tagline", id.tagline);
+    if(score && score.score){
+      set("pct", (score.score.percent || 0) + "%");
+      set("gr", score.score.pass + "/" + score.score.total + " cases · grade " + score.score.grade + " · floor " + score.score.floor + "%");
+    }
+    if(score && score.live){
+      set("keys", score.live.keysLive);
+      set("lessons", score.live.lessons);
+      set("uptime", Math.round((score.live.uptimeSeconds || 0) / 60));
+      set("build", score.live.srcBuild || "unknown");
+    }
+    if(caps && Array.isArray(caps.caps) && caps.caps.length){
+      set("live", caps.live + "/" + caps.total);
+      var box = document.getElementById("caps");
+      box.innerHTML = "";
+      caps.caps.forEach(function(c){
+        var d = document.createElement("div");
+        d.className = "cap";
+        d.innerHTML = '<span class="state ' + (c.live ? "on" : "off") + '">' + (c.live ? "live" : "off") + '</span>' +
+          '<b></b><span></span>';
+        d.querySelector("b").textContent = c.label;
+        d.querySelector("span:last-child").textContent = c.live ? (c.detail || c.where) : ("needs " + c.need);
+        box.appendChild(d);
+      });
+    }
+    if(score && Array.isArray(score.claims) && score.claims.length){
+      var t = document.getElementById("claims");
+      t.innerHTML = "";
+      score.claims.forEach(function(x){
+        var tr = document.createElement("tr");
+        var a = document.createElement("td"); a.textContent = x.claim;
+        var b = document.createElement("td"); b.textContent = x.check;
+        tr.appendChild(a); tr.appendChild(b); t.appendChild(tr);
+      });
+    }
+  }
+
+  function fallback(){
+    set("pct", "—"); set("gr", "live score unavailable — run the command below");
+    var t = document.getElementById("claims");
+    if(t) t.innerHTML = '<tr><td>Run the product-layer benchmark on your machine</td><td>node aura-backend/benchmark.js</td></tr>' +
+      '<tr><td>Check the live build is this code</td><td>node aura-backend/check-live-build.js</td></tr>';
+  }
+
+  function load(){
+    sleeps++;
+    Promise.all([
+      get("/v1/scorecard").catch(function(){ return null; }),
+      get("/v1/capabilities").catch(function(){ return null; }),
+      get("/v1/identity").catch(function(){ return null; })
+    ]).then(function(r){
+      var score = r[0], caps = r[1], id = r[2];
+      if(!score && !caps){ if(sleeps < 3){ setTimeout(load, 4000); return; } fallback(); return; }
+      show(score, caps, id);
+    });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

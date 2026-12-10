@@ -44,6 +44,9 @@ function buildOut() {
   /* the integrations page is its own document next to the app */
   const integ = path.join(ROOT, "integrations.html");
   if (fs.existsSync(integ)) fs.copyFileSync(integ, path.join(OUT, "integrations.html"));
+  /* the sponsor proof page: static, reads the public endpoints in the browser */
+  const proof = path.join(ROOT, "proof.html");
+  if (fs.existsSync(proof)) fs.copyFileSync(proof, path.join(OUT, "proof.html"));
   const copied = [];
   for (const f of ASSETS) {
     const p = path.join(ROOT, f);
@@ -69,6 +72,23 @@ async function verify(want) {
   return allOk;
 }
 
+/* the proof page is a separate document, so it is checked by its own marker: a 200
+   that serves the app would pass a size check and still be the wrong page */
+async function verifyProof() {
+  const u = "https://aura-live-81185.web.app/proof.html";
+  for (let i = 1; i <= 6; i++) {
+    try {
+      const r = await fetch(u + "?v=" + Date.now(), { cache: "no-store" });
+      const t = r.ok ? await r.text() : "";
+      if (/id="aura-proof"/.test(t) && /v1\/scorecard/.test(t)) { console.log("  \u2713 live " + u); return true; }
+      console.log("  \u00b7 " + u + " not the proof page yet (attempt " + i + "/6)");
+    } catch (e) { console.log("  \u00b7 " + u + " unreachable: " + (e.message || e)); }
+    await new Promise((r) => setTimeout(r, 8000));
+  }
+  console.log("  \u2717 " + u + " did not serve the proof page");
+  return false;
+}
+
 (async () => {
   const argv = process.argv.slice(2);
   const DRY = argv.includes("--dry-run");
@@ -91,6 +111,7 @@ async function verify(want) {
   }
 
   const ok = await verify(want);
-  if (!ok) process.exit(1);
+  const proofOk = await verifyProof();
+  if (!ok || !proofOk) process.exit(1);
   console.log("  ✓ firebase hosting is serving this build");
 })().catch((e) => { console.error("firebase-deploy failed:", e.message); process.exit(1); });

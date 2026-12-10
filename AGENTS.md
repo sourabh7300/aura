@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 94 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 97 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
@@ -322,6 +322,23 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   It is a `verify.js` suite.
 - `docs/aura-roadmap.md` is the plan (six phases, each with a check). Keep it true: a
   phase moves to "shipped" only when its check passes.
+
+## Sponsors: a proof page, not a pitch deck (10 Dec 2026)
+
+- `aura-backend/scorecard.js` composes the public numbers from facts the build already
+  has: the benchmark run, the capability ledger, the counters. `GET /v1/scorecard` is
+  public and keyless, and the benchmark **runs in the route** from frozen cases, so the
+  score cannot be typed by hand. `benchmark.js` now exports `run()`; the CLI calls the
+  same function.
+- Every row in `claims` carries the command that proves it. Do not add a claim without a
+  command, and do not add a number no test prints. `scorecard.test.js` fails on both.
+- `proof.html` at the repo root is the page a sponsor opens: it reads `/v1/scorecard`,
+  `/v1/capabilities` and `/v1/identity` in the browser and says "live score unavailable"
+  instead of showing a stale figure. `firebase-deploy.js` copies it to
+  `https://aura-live-81185.web.app/proof.html` and checks its own marker
+  (`id="aura-proof"`) — a 200 that serves the app must not pass.
+- `docs/aura-sponsors.md` is the ask: tiers, what the money buys, and what is not for
+  sale. No user data, no ad slot, no badge that lies.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

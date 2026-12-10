@@ -1036,7 +1036,7 @@ app.use((req, res, next) => {
   const okOrigin = ALLOW_ORIGINS.includes(origin) || ANNA_HOST.test(origin) || origin === "null" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   /* count the caller before deciding, so a rejected stranger still appears in the report */
   try { ORIGINS.track(SITE_HITS, origin); } catch (e) { dbg(e); }
-  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/capabilities" || req.path === "/v1/squad/beat") {
+  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/capabilities" || req.path === "/v1/scorecard" || req.path === "/v1/squad/beat") {
     /* public paths still need CORS headers or browsers block the boot ping */
     if (okOrigin) { res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin"); }
     /* the app itself saves chats/notes with PUT and wipes them with DELETE —
@@ -2304,23 +2304,50 @@ app.get("/v1/identity", (req, res) => {
    variable that is missing, so the page can say "needs TAVILY_KEY" instead of guessing.
    An absent signal reads as off: `capabilities.js` holds the rules, this route only
    maps server state into them. */
+/* the signals both public cards read, in one place: a second copy is how the two
+   cards start disagreeing about what is live */
+function capabilitySignals() {
+  try { fbInit(); } catch (e) { noteCrash("fb-init", e); }
+  const fbState = fbTried ? (fbAdmin ? "online" : (FB_PROJECT ? "package-missing" : "not-configured")) : "pending";
+  const pushEnv = (function () {
+    const p = String(process.env.VAPID_PUBLIC || "").trim(), s = String(process.env.VAPID_PRIVATE || "").trim();
+    if (!p || !s) return "missing";
+    return p.length === 87 && s.length === 43 ? "ready" : "bad-length";
+  })();
+  return {
+    keysLive: KEY_POOL.filter((k) => !(keyCool.get(k) > Date.now())).length,
+    reserve: !!RESERVE_KEY, nimKey: !!NVIDIA_NIM_KEY,
+    vision: !!GEMINI_API_KEY, search: searchProvider(), codeLane: !!CODE_KEY,
+    accounts: fbState, push: pushEnv,
+    lessons: LESSONS ? LESSONS.stats().lessons : null
+  };
+}
+
 app.get("/v1/capabilities", (req, res) => {
   let card = { live: 0, total: 0, off: [], caps: [] };
+  try { card = require("./capabilities").list(capabilitySignals()); } catch (e) { dbg(e); }
+  res.json(Object.assign({ ok: true, build: BUILD, srcBuild: SRC_BUILD, at: new Date().toISOString() }, card));
+});
+
+/* THE SPONSOR CARD — the numbers, and the command that proves each one. Public and
+   keyless on purpose: a sponsor should not need an account to check a claim. The
+   benchmark runs here from frozen cases, so the score cannot be typed by hand. */
+app.get("/v1/scorecard", (req, res) => {
+  let card = {};
   try {
-    const CAPS = require("./capabilities");
-    try { fbInit(); } catch (e) { noteCrash("fb-init", e); }
-    const fbState = fbTried ? (fbAdmin ? "online" : (FB_PROJECT ? "package-missing" : "not-configured")) : "pending";
-    const pushEnv = (function () {
-      const p = String(process.env.VAPID_PUBLIC || "").trim(), s = String(process.env.VAPID_PRIVATE || "").trim();
-      if (!p || !s) return "missing";
-      return p.length === 87 && s.length === 43 ? "ready" : "bad-length";
-    })();
-    card = CAPS.list({
-      keysLive: KEY_POOL.filter((k) => !(keyCool.get(k) > Date.now())).length,
-      reserve: !!RESERVE_KEY, nimKey: !!NVIDIA_NIM_KEY,
-      vision: !!GEMINI_API_KEY, search: searchProvider(), codeLane: !!CODE_KEY,
-      accounts: fbState, push: pushEnv,
-      lessons: LESSONS ? LESSONS.stats().lessons : null
+    const SC = require("./scorecard");
+    let bench = { pass: 0, total: 0, percent: 0, grade: "-", floor: 90 };
+    try { bench = require("./benchmark").run(); } catch (e) { dbg(e); }
+    const sig = capabilitySignals();
+    let caps = { live: 0, total: 0, off: [] };
+    try { caps = require("./capabilities").list(sig); } catch (e) { dbg(e); }
+    card = SC.build({
+      identity: IDENTITY.card(), benchmark: bench, capabilities: caps,
+      health: {
+        keysLive: sig.keysLive, lessons: sig.lessons || 0,
+        uptime: Math.round(process.uptime()), srcBuild: SRC_BUILD,
+        started: new Date(Date.now() - process.uptime() * 1000).toISOString()
+      }
     });
   } catch (e) { dbg(e); }
   res.json(Object.assign({ ok: true, build: BUILD, srcBuild: SRC_BUILD, at: new Date().toISOString() }, card));
