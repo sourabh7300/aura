@@ -31,7 +31,14 @@ function place() {
   return "?";
 }
 
+/* every caught error is counted, even when the line is not printed: /health then
+   shows that something failed without exposing what or where */
+let caught = 0;
+
+function stats() { return { caught }; }
+
 function dbg(e) {
+  caught++;
   const flag = process.env.AURA_DEBUG;
   if (!flag || flag === "0") return;
   const detail = (e && (e.message || e)) || "no detail";
@@ -40,4 +47,4 @@ function dbg(e) {
   } catch (err) { /* logging must never break the caller */ }
 }
 
-module.exports = { dbg, redact };
+module.exports = { dbg, redact, stats };

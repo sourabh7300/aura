@@ -19,11 +19,17 @@ function capture(fn) {
   return lines;
 }
 
+console.log("count: every caught error is counted, printed or not");
+const n0 = D.stats().caught;
+ok("stats is a bare count", JSON.stringify(D.stats()) === JSON.stringify({ caught: n0 }), D.stats());
+
 const before = process.env.AURA_DEBUG;
 delete process.env.AURA_DEBUG;
 ok("silent when AURA_DEBUG is unset", capture(() => D.dbg(new Error("boom"))).length === 0);
+ok("a silent catch still counts", D.stats().caught === n0 + 1, D.stats());
 process.env.AURA_DEBUG = "0";
 ok("silent when AURA_DEBUG is 0", capture(() => D.dbg(new Error("boom"))).length === 0);
+ok("a 0 flag still counts", D.stats().caught === n0 + 2, D.stats());
 
 process.env.AURA_DEBUG = "1";
 const lines = capture(() => D.dbg(new Error("fetch failed")));
