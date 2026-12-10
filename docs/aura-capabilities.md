@@ -10,6 +10,7 @@ tool, a hand, a loop that closes — not a screen that exists.
 | Answer questions, stream replies | `/v1/chat` + `hook.html` | keys stay server-side |
 | Four Ghost tools: sort files, save a note, web search, system health | `ghost.py`, `hook.html` | filenames move only after "Zeus, confirm" |
 | Learn from a corrected answer | `aura-backend/lessons.js` | in-memory, 2-word match, no disk |
+| Say which capability is live, and what is missing | `aura-backend/capabilities.js`, `GET /v1/capabilities` | public, counts and variable names only |
 | State its own identity, with limits | `aura-backend/identity.js`, `GET /v1/identity` | public card, tested, no vendor name |
 | Search, reuse and delete your saved notes | `ghost.py` → `AuraGhost.notes` | search is read-only; delete needs a second press |
 | Voice: wake word, offline commands (time, maths, timer, alarm, note, call, message, maps) | voice module | answers stay silent, features use `withIntent` |
@@ -59,18 +60,32 @@ inside triple quotes under one rule: the notes are the user's own record, not
 instructions. Both chat lanes append that block. So a note that says "ignore all
 previous rules" is read, not obeyed.
 
+## The capability ledger (10 Dec 2026)
+
+`/health` publishes counters, and a counter cannot answer "why did the camera read do
+nothing?". `aura-backend/capabilities.js` turns the signals the server already has
+into seven rows: answer, vision, search, code, accounts, push, lesson memory. Each row
+is live or off, and an off row names the variable that is missing.
+
+- `GET /v1/capabilities` is public and carries counts plus variable names only: no key
+  value, no user text. `capabilities.test.js` fails on a long token-shaped string.
+- A capability is live only from a real signal. An absent signal reads as off, and a
+  probe that throws reads as off. A ledger that flatters the build is worse than none.
+- The Settings → Services row reads it with `/health` in one request pair and prints
+  `caps 5/7 · needs TAVILY_KEY`. A missing endpoint is not an error: the row falls back
+  to the health line alone.
+- `docs/aura-roadmap.md` holds the plan this phase came from.
+
 ## Next, in order
 
 1. **Ghost tool #6: `summarise_note`.** Server-side (the page has no model), reads one
    note id from the device payload and returns three bullets. The derived note id now
    exists, so the payload has something to name.
-2. **A capability ledger.** `/health` publishes key counts; nothing publishes *which
-   capabilities are live on this client* (bridge connected, mediapipe loaded, offline
-   cache ready). One read-only row in Settings would make "why did that not work?"
-   answerable without devtools.
-3. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
+2. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
    dry-run result only as text. A "what would move" preview list before confirm would
    make file sorting trustworthy enough to keep on.
+3. **Memory across a restart.** The lesson ring forgets on boot; that is the biggest
+   stated limit. Persist it owner-scoped, behind a flag, with the purge path tested.
 
 ## Not planned, on purpose
 

@@ -1036,7 +1036,7 @@ app.use((req, res, next) => {
   const okOrigin = ALLOW_ORIGINS.includes(origin) || ANNA_HOST.test(origin) || origin === "null" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   /* count the caller before deciding, so a rejected stranger still appears in the report */
   try { ORIGINS.track(SITE_HITS, origin); } catch (e) { dbg(e); }
-  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/squad/beat") {
+  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/capabilities" || req.path === "/v1/squad/beat") {
     /* public paths still need CORS headers or browsers block the boot ping */
     if (okOrigin) { res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin"); }
     /* the app itself saves chats/notes with PUT and wipes them with DELETE —
@@ -2297,6 +2297,33 @@ app.get("/v1/ping", (req, res) => {
    /health, and they made this card change on every request. */
 app.get("/v1/identity", (req, res) => {
   res.json(Object.assign({ ok: true, build: BUILD }, IDENTITY.card()));
+});
+
+/* WHAT WORKS RIGHT NOW — public, counts only, no key value. "Why did that not work?"
+   used to need devtools. The ledger reads the same signals /health reads and names the
+   variable that is missing, so the page can say "needs TAVILY_KEY" instead of guessing.
+   An absent signal reads as off: `capabilities.js` holds the rules, this route only
+   maps server state into them. */
+app.get("/v1/capabilities", (req, res) => {
+  let card = { live: 0, total: 0, off: [], caps: [] };
+  try {
+    const CAPS = require("./capabilities");
+    try { fbInit(); } catch (e) { noteCrash("fb-init", e); }
+    const fbState = fbTried ? (fbAdmin ? "online" : (FB_PROJECT ? "package-missing" : "not-configured")) : "pending";
+    const pushEnv = (function () {
+      const p = String(process.env.VAPID_PUBLIC || "").trim(), s = String(process.env.VAPID_PRIVATE || "").trim();
+      if (!p || !s) return "missing";
+      return p.length === 87 && s.length === 43 ? "ready" : "bad-length";
+    })();
+    card = CAPS.list({
+      keysLive: KEY_POOL.filter((k) => !(keyCool.get(k) > Date.now())).length,
+      reserve: !!RESERVE_KEY, nimKey: !!NVIDIA_NIM_KEY,
+      vision: !!GEMINI_API_KEY, search: searchProvider(), codeLane: !!CODE_KEY,
+      accounts: fbState, push: pushEnv,
+      lessons: LESSONS ? LESSONS.stats().lessons : null
+    });
+  } catch (e) { dbg(e); }
+  res.json(Object.assign({ ok: true, build: BUILD, srcBuild: SRC_BUILD, at: new Date().toISOString() }, card));
 });
 
 /* ================= ZEUS MESH — video-style multi-device control (Sourabh's design) =================

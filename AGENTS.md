@@ -39,8 +39,8 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 91 checks passed`: `node --check`
-  on every `aura-backend/*.js`, 35 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 94 checks passed`: `node --check`
+  on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
@@ -304,6 +304,24 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   No key, no network. It exits 1 below 90%, so it is a regression gate
   as well as a number. This is not a model benchmark: the weights are rented, so the
   cases test the layer this build owns.
+
+## Capabilities: what is live, and what is missing (10 Dec 2026)
+
+- `aura-backend/capabilities.js` is the one ledger: seven rows (answer, vision, search,
+  code, accounts, push, lesson memory), each with the file that keeps it and the env
+  variable it needs. `GET /v1/capabilities` is public and returns counts plus variable
+  names only — never a key value, never user text.
+- **A capability is live only from a real signal.** An absent signal is off, and a probe
+  that throws is off. Do not add a row whose `on` is always true to make the number look
+  better; `memory` is the only one that is always on, and it says why.
+- The Settings → Services row fetches `/health` and `/v1/capabilities` together and prints
+  `caps 5/7 · needs TAVILY_KEY`. Keep the row read-only and keep the fallback: when the
+  endpoint is missing the row shows the health line alone, not an error.
+- `capabilities.test.js` covers the rules, not only the happy path: no signals, no key but
+  a reserve key, every off-shaped provider string, and a payload with no long token.
+  It is a `verify.js` suite.
+- `docs/aura-roadmap.md` is the plan (six phases, each with a check). Keep it true: a
+  phase moves to "shipped" only when its check passes.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

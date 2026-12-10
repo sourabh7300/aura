@@ -7845,9 +7845,17 @@ function makeQR(text) {
         var t0 = Date.now();
         var opts = { cache: 'no-store' };
         try{ if(typeof hdrs === 'function') opts.headers = hdrs(); }catch(e){}
-        fetch(BASE + '/health', opts)
-          .then(function(r){ if(!r.ok) throw new Error('status ' + r.status); return r.json(); })
-          .then(function(j){
+        var health = fetch(BASE + '/health', opts)
+          .then(function(r){ if(!r.ok) throw new Error('status ' + r.status); return r.json(); });
+        /* the capability ledger answers "why did that not work?" without devtools.
+           It carries counts and variable names only, never a key value. A missing
+           endpoint is not an error here: the row still shows the health line. */
+        var caps = fetch(BASE + '/v1/capabilities', { cache: 'no-store' })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .catch(function(){ return null; });
+        Promise.all([health, caps])
+          .then(function(res){
+            var j = res[0] || {}, c = res[1] || null;
             var n = function(v, d){ return (v === null || v === undefined) ? d : v; };
             var text = [
               'engine online',
@@ -7856,6 +7864,11 @@ function makeQR(text) {
               'vision ' + (j.vision ? 'on' : 'off'),
               'crashes ' + n(j.crashes, '?')
             ].join(' \u00b7 ');
+            if(c && c.total){
+              text += ' \u00b7 caps ' + c.live + '/' + c.total;
+              var miss = (c.caps || []).filter(function(x){ return !x.live; })[0];
+              if(miss) text += ' \u00b7 needs ' + miss.need;
+            }
             var secs = Math.round((Date.now() - t0) / 100) / 10;
             setLine(text + ' \u00b7 ' + secs + 's', false);
           })
