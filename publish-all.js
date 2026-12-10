@@ -216,24 +216,27 @@ async function backend() {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { }
   }
 
-  /* Render restart proves the new code is live — only worth waiting for when we pushed */
-  let restarted = !mirrored;
-  for (let i = 1; i <= (mirrored ? 12 : 0); i++) {
-    await sleep(20000);
-    const h = await fetchText(BACKEND + "/health");
-    let started = null;
-    try { started = JSON.parse(h).started; } catch (e) { }
-    if (started && started !== startedBefore) { restarted = true; ok("backend restarted", "started " + started); break; }
-  }
-  if (!restarted) bad("backend restart", "no restart seen in ~4 min — check the Render dashboard");
-  else if (!mirrored) ok("backend unchanged", "no redeploy needed");
-
-  /* the restart proves new code booted; the stamp proves it is THIS code */
+  /* THE STAMP IS THE SIGNAL (10 Dec 2026): a restart is not proof that Render built
+     the new commit. The first version of this check waited only for `started` to
+     change, read the old process and reported drift while the deploy was still
+     queued. Poll for the stamp itself, and report it only once. */
+  let restarted = !mirrored, live = "", liveStarted = "";
   try {
     const want = require(path.join(ROOT, "aura-backend", "source-stamp.js")).stamp();
-    const got = JSON.parse(await fetchText(BACKEND + "/health")).srcBuild;
-    if (got === want) ok("live build matches repo", want);
-    else bad("live build", "repo " + want + " · live " + (got || "no stamp — the host runs an older build"));
+    for (let i = 1; i <= (mirrored ? 15 : 1); i++) {
+      if (mirrored) await sleep(20000);
+      let j = {};
+      try { j = JSON.parse(await fetchText(BACKEND + "/health")); } catch (e) { continue; }
+      if (j.started && startedBefore && j.started !== startedBefore) { restarted = true; liveStarted = j.started; }
+      live = j.srcBuild || "";
+      if (live === want) break;
+    }
+    if (!mirrored) ok("backend unchanged", "no redeploy needed");
+    else if (live === want) {
+      ok("backend restarted", restarted ? (liveStarted || "new process") : "new stamp without a visible restart");
+      ok("live build matches repo", want);
+    }
+    else bad("live build", "repo " + want + " · live " + (live || "no stamp — the host runs an older build") + " · Render had ~5 min");
   } catch (e) {
     bad("live build check", String((e && e.message) || e).slice(0, 160));
   }
