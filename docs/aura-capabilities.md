@@ -10,6 +10,7 @@ tool, a hand, a loop that closes — not a screen that exists.
 | Answer questions, stream replies | `/v1/chat` + `hook.html` | keys stay server-side |
 | Four Ghost tools: sort files, save a note, web search, system health | `ghost.py`, `hook.html` | filenames move only after "Zeus, confirm" |
 | Learn from a corrected answer | `aura-backend/lessons.js` | in-memory, 2-word match, no disk |
+| State its own identity, with limits | `aura-backend/identity.js`, `GET /v1/identity` | public card, tested, no vendor name |
 | Search, reuse and delete your saved notes | `ghost.py` → `AuraGhost.notes` | search is read-only; delete needs a second press |
 | Voice: wake word, offline commands (time, maths, timer, alarm, note, call, message, maps) | voice module | answers stay silent, features use `withIntent` |
 | Camera: sign language, talk-back, emotion/gesture sync | MediaPipe module, on-device | nothing uploaded, backend never called |

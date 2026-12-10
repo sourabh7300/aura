@@ -39,8 +39,8 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 78 checks passed`: `node --check`
-  on every `aura-backend/*.js`, 31 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 81 checks passed`: `node --check`
+  on every `aura-backend/*.js`, 32 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
@@ -275,6 +275,17 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   was cut by the 6000-char system slice (now a user turn), and `geminiText()` reassigned
   the `const brainLast`, so every successful call threw and the catch hid the answer
   (now `Object.assign`).
+
+## Identity: one card, one source (10 Dec 2026)
+
+- `aura-backend/identity.js` holds the name, edition, tagline, the eight pillars and the
+  four limits. The system prompt, `GET /v1/identity` and `docs/aura-identity.md` all read
+  it, so a claim cannot live in two places with two versions.
+- Every pillar names the file that keeps it. `identity.test.js` fails when that file is
+  gone, so the card can only promise what the build still does.
+- The card names no model or lab, and the test rejects one. Keep the limits section; a
+  judge trusts a card with edges more than one that claims everything.
+- `/v1/identity` is a public path: no key, no personal data, no lesson text.
 
 ## Security and privacy
 

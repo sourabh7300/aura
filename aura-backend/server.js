@@ -34,6 +34,8 @@ try { KB = require("./knowledge"); } catch (e) { KB = null; }
    the next question on the same topic starts from the fixed shape instead of the fault */
 let LESSONS = null;
 try { LESSONS = require("./lessons"); } catch (e) { LESSONS = null; }
+/* one source of truth for who AURA is; the card, the endpoint and the prompt use it */
+const IDENTITY = require("./identity");
 /* social lane (social.js) — YouTube / Reddit / X / Instagram / TikTok / Facebook /
    LinkedIn: search inside the platform and read a link's own details instead of
    answering about a video from memory. */
@@ -1032,7 +1034,7 @@ app.use((req, res, next) => {
   const okOrigin = ALLOW_ORIGINS.includes(origin) || ANNA_HOST.test(origin) || origin === "null" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   /* count the caller before deciding, so a rejected stranger still appears in the report */
   try { ORIGINS.track(SITE_HITS, origin); } catch (e) {}
-  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/squad/beat") {
+  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/squad/beat") {
     /* public paths still need CORS headers or browsers block the boot ping */
     if (okOrigin) { res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin"); }
     /* the app itself saves chats/notes with PUT and wipes them with DELETE —
@@ -2287,6 +2289,18 @@ app.get("/v1/ping", (req, res) => {
   res.json({ ok: true, pong: Date.now() });
 });
 
+/* PUBLIC IDENTITY — what AURA is, in its own words. A judge, a directory or another
+   tool can read this without a key: it carries the build, the pillars and the limits,
+   and no personal data and no vendor name. */
+app.get("/v1/identity", (req, res) => {
+  res.json(Object.assign({ ok: true }, IDENTITY.card({
+    build: BUILD,
+    node: process.version,
+    uptimeSec: Math.round(process.uptime()),
+    lessons: LESSONS ? LESSONS.stats() : null
+  })));
+});
+
 /* ================= ZEUS MESH — video-style multi-device control (Sourabh's design) =================
    ZEUS (maker) owns a mesh code; phone nodes join with it. Relay only: in-memory queues,
    no persistence, entries expire in 90s. Node polls /poll for commands, ZEUS pushes
@@ -3150,7 +3164,8 @@ const AURA_FACT_RULES =
   "It keeps chats and files on the device, remembers an account across devices, answers in the user's own language and script, and runs on several model lanes with automatic fallbacks so a busy provider does not break it. " +
   "Its distinct purpose: hands-free capture for studying and working out loud — speak or sign a question, show the page instead of typing it, and keep every note searchable later. " +
   "It is not a plain chat box: the microphone, camera, file memory, device mesh and offline recall are the product. " +
-  "When someone asks what AURA is for or how it differs from a general chatbot, answer with these concrete workflows; never invent features it does not have and never name the underlying model vendors.";
+  "When someone asks what AURA is for or how it differs from a general chatbot, answer with these concrete workflows; never invent features it does not have and never name the underlying model vendors. " +
+  IDENTITY.PROMPT;
 
 /* a turn's text: a plain string, or the text parts of a multimodal message (an image
    turn carries an array, which the string-only form used to read as "no question") */
