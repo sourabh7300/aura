@@ -167,6 +167,36 @@ inside `auraSpeakWithIntent` returns `true` with `spokenDelta 1`; a raw module
 `speechSynthesis.speak` is blocked (`0`); the wrapped one passes (`1`); a fresh press
 passes (`1`); a press three seconds old is refused (`false`, `0`).
 
+## Voice accent: one language, one voice (10 Dec 2026)
+
+Owner report: "speaking accent bakwaas hai, har language ke hisaab se badalna chahiye".
+The old chooser knew two languages (`hi`, `en`) and ended on `list[0]`, so a Tamil or
+Spanish answer was read by an English voice.
+
+- `VOICE` near the top of `hook.html` holds `LANGS`: every language names the voice
+  families installed for it, then its language tags and its speaking rate.
+- The language of a line comes from the script first (Devanagari, Bengali, Gurmukhi,
+  Gujarati, Tamil, Telugu, Kannada, Malayalam, Arabic, Hebrew, Thai, Greek, Cyrillic,
+  kana, Hangul, Han), then from common Latin-script words, then from the owner choice
+  (`localStorage.aura_voice_lang`, set through `AURA_VOICE.setLang("ta")`), then English.
+- A language with no installed voice keeps its own tag and gets no wrong mouth: `pick()`
+  returns null instead of an English voice for a non-English language.
+- `parts()` cuts at sentence ends, not every 220 characters, so the read has a natural
+  fall. `rateFor()` uses the language's own rate plus `aura_voice_rate` when set.
+
+## Chat deadline: a turn always ends (10 Dec 2026)
+
+Owner report: "ek time ke baad reply dena band kar deti hai". Three causes, three fixes:
+
+1. `POST /v1/chat/completions` holds a 50s guard (180s when the request streams). It
+   closes the turn with `504` and a readable line, and the patched `res.json` drops any
+   later write, so a half-finished answer cannot collide with it.
+2. The page gives a text turn 26s per attempt (70s for a file) instead of 45s, so the
+   retry lands while the visitor is still waiting. A `504` shows a plain retry line, not
+   "engine unreachable".
+3. `history` keeps 16 turns and is also capped at 9000 characters, so turn twenty does
+   not send a 60 KB body that the provider answers in 30s+.
+
 ## Admin console: removed, do not bring it back
 
 - The ADMIN tab and its panel are gone (24 Nov 2026, owner's call). Every control in it was

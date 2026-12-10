@@ -4571,6 +4571,33 @@ app.post("/api/quantum", async (req, res) => {
 });
 
 app.post("/v1/chat/completions", async (req, res) => {
+  /* A CHAT TURN MUST ALWAYS END (10 Dec 2026). Owner report: "ek time ke baad reply
+     dena band kar deti hai". A slow model ladder plus a slow search can hold the socket
+     open far past the browser's patience, and the page then showed a spinner and no
+     answer at all. One timer closes the turn with a readable line; every later write
+     from the handler is dropped because the turn is already answered. */
+  const __body = req.body || {};
+  /* a streaming turn owns the socket for as long as it types, so it gets a long guard */
+  const __limit = __body.stream ? 180000 : 50000;
+  const __t0 = Date.now();
+  const __jsonBound = res.json.bind(res);
+  let __answered = false;
+  const __watch = setTimeout(() => {
+    if (__answered) return;
+    __answered = true;
+    dbg(new Error("chat watchdog closed the turn after " + (Date.now() - __t0) + "ms"));
+    try { res.statusCode = 504; } catch (e) {}
+    try {
+      __jsonBound({ error: "That answer took longer than 50 seconds, so I stopped it.", slow: true, ms: Date.now() - __t0, hint: "Ask the same thing in one short line." });
+    } catch (e) { dbg(e); }
+  }, __limit);
+  res.json = (payload) => {
+    if (__answered) return res;
+    __answered = true;
+    clearTimeout(__watch);
+    return __jsonBound(payload);
+  };
+  res.on("close", () => { __answered = true; clearTimeout(__watch); });
   const body = req.body || {};
   let messages = body.messages;
   if (!Array.isArray(messages) || !messages.length) {
