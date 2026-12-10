@@ -61,7 +61,7 @@ console.log("\nroute: the ledger is served and open");
 const server = fs.readFileSync(path.join(__dirname, "server.js"), "utf8");
 ok("server.js serves GET /v1/capabilities", /app\.get\("\/v1\/capabilities"/.test(server));
 ok("/v1/capabilities is a public path", /req\.path === "\/v1\/capabilities"/.test(server));
-ok("the route reads the ledger, not a typed list", /CAPS\.list\(/.test(server));
+ok("the route reads the ledger, not a typed list", /capabilities"?\)\.list\(|CAPS\.list\(/.test(server));
 
 console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " checks passed"));
 process.exit(fail ? 1 : 0);
