@@ -184,6 +184,21 @@ Spanish answer was read by an English voice.
 - `parts()` cuts at sentence ends, not every 220 characters, so the read has a natural
   fall. `rateFor()` uses the language's own rate plus `aura_voice_rate` when set.
 
+## Knowledge lane: answered only when asked (10 Dec 2026)
+
+Owner report: "koi bhi baat par IdeaVeda wala startup bina bole dene lagta hai … koi word
+pakad leta hai". One shared word was enough: "what is solar energy", "gym membership cost
+in delhi", "solar panel price" and "best coaching for upsc" all returned a business model
+instead of the answer.
+
+- `answer()` in `aura-backend/knowledge.js` now needs business intent: a business noun
+  (`INTENT_RE`), a cost question that is not about a thing you buy (`CONSUMER_RE`), a
+  straight "<idea> in <city>" ask, or a named scheme.
+- A named scheme (Mudra, PMEGP, CGTMSE, NABARD, Stand-Up, Surya Ghar, PMFME, Startup
+  India) still answers on its own, because the name is the question.
+- Everything else returns null, and the normal brain answers. The regression tests for
+  the six common false positives live in `knowledge.test.js`.
+
 ## Chat deadline: a turn always ends (10 Dec 2026)
 
 Owner report: "ek time ke baad reply dena band kar deti hai". Three causes, three fixes:
