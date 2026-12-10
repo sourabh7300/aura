@@ -73,7 +73,8 @@ const SUITES = [
   { name: "backend · keyreport", cwd: BACKEND, file: "keyreport.test.js" },
   { name: "backend · versions", cwd: BACKEND, file: "versions.test.js" },
   { name: "backend · origins", cwd: BACKEND, file: "origins.test.js" },
-  { name: "backend · identity", cwd: BACKEND, file: "identity.test.js" }
+  { name: "backend · identity", cwd: BACKEND, file: "identity.test.js" },
+  { name: "backend · benchmark", cwd: BACKEND, file: "benchmark.js" }
 ];
 
 function checkSuites() {

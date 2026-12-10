@@ -39,8 +39,8 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 81 checks passed`: `node --check`
-  on every `aura-backend/*.js`, 32 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 83 checks passed`: `node --check`
+  on every `aura-backend/*.js`, 33 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
@@ -286,6 +286,11 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
 - The card names no model or lab, and the test rejects one. Keep the limits section; a
   judge trusts a card with edges more than one that claims everything.
 - `/v1/identity` is a public path: no key, no personal data, no lesson text.
+- `aura-backend/benchmark.js` prints one score for the product layer: 29 frozen cases
+  from real failures, in six areas (identity, script, grounding, evidence gate, memory,
+  identity card). No key, no network. It exits 1 below 90%, so it is a regression gate
+  as well as a number. This is not a model benchmark: the weights are rented, so the
+  cases test the layer this build owns.
 
 ## Security and privacy
 

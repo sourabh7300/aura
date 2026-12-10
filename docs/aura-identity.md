@@ -36,9 +36,20 @@ pillar is removed from the build, the card fails before a judge sees it.
 - A live figure is only as good as the source that answered. A missing source is
   said, not filled.
 
+## The score
+
+`node aura-backend/benchmark.js` runs 29 frozen cases from real failures, across six
+areas: identity, script, grounding, evidence gate, lesson memory and the identity card.
+It needs no key and no network. It prints a score and a grade, and exits 1 below 90%.
+A pass means that class of failure is still closed. The score falls when a rule breaks;
+add a case only after a real failure, never to lift the number.
+
+`node aura-backend/benchmark.js --json` prints the same result as one object.
+
 ## How to check the claims
 
 - `node verify.js` — syntax and every suite.
+- `node aura-backend/benchmark.js` — the one score.
 - `node aura-backend/answer-guard.test.js` — the vendor-leak and script rules.
 - `node aura-backend/lessons-route.test.js` — the lesson loop through the real route.
 - `node aura-backend/identity.test.js` — the card matches the build.
