@@ -39,8 +39,8 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 87 checks passed`: `node --check`
-  on every `aura-backend/*.js`, 34 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 90 checks passed`: `node --check`
+  on every `aura-backend/*.js`, 35 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
@@ -295,6 +295,19 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   No key, no network. It exits 1 below 90%, so it is a regression gate
   as well as a number. This is not a model benchmark: the weights are rented, so the
   cases test the layer this build owns.
+
+## Errors: an empty catch must leave a line (10 Dec 2026)
+
+- `aura-backend/debug.js` exports `dbg(place, error)`. Under `AURA_DEBUG` it prints one
+  line, `[caught] file.js:line — message`, and it redacts `key=` values and key-shaped
+  strings, because an error can carry a request URL. Without `AURA_DEBUG` it prints
+  nothing, so a normal run stays quiet.
+- Every empty catch in the backend modules now calls it: 114 places. A new empty catch
+  is a review defect. The Gemini text lane returned nothing for months because one
+  empty catch dropped the answer's error, so this is not cosmetic.
+- The label is the file and the catch line, so a boot log names the exact place. The
+  browser code inside `admin-ui.js` has its own empty promise catch; it cannot use this
+  helper (no `process` in the page), so it stays as it is.
 
 ## Security and privacy
 

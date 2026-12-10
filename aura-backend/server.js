@@ -1,3 +1,4 @@
+const { dbg } = require("./debug");
 /* ============================================================
    AURA SECURE BACKEND — AI key proxy (deploy on Render)
    API keys live ONLY here, in private dashboard env vars (never in this repo).
@@ -226,7 +227,7 @@ async function geminiChat(messages, maxTok, temperature, req) {
   /* the seeded ids can be retired for this key (2.5-flash is, on newer accounts), so
      ask the API what it actually serves before giving up — that list is cached hourly */
   let chain = [VISION_MODEL, ...VISION_MODELS];
-  try { const live = await geminiModels(); if (live && live.length) chain = [...live, ...chain]; } catch (e) {}
+  try { const live = await geminiModels(); if (live && live.length) chain = [...live, ...chain]; } catch (e) { dbg("server.js:230", e); }
   chain = [...new Set(chain.filter(Boolean))].slice(0, 3);
   /* 6s, not 12: when Gemini is slow the NIM lane answers in ~2s, and waiting 12s
      only to fall back is what made ordinary questions feel stuck */
@@ -302,7 +303,7 @@ async function visionCall(messages, maxTok, temperature, req) {
         if (!r.ok) {
           if (visionDebug.length > 5) visionDebug.shift();
           let why = "";
-          try { why = (await r.text()).slice(0, 240); } catch (e) {}
+          try { why = (await r.text()).slice(0, 240); } catch (e) { dbg("server.js:306", e); }
           visionDebug.push({ model: vmodel, budget, status: r.status, why });
           break; /* busy/overloaded model → next one */
         }
@@ -363,7 +364,7 @@ async function openAiVision(base, key, model, messages, maxTok) {
     if (!r.ok) {
       if (visionDebug.length > 5) visionDebug.shift();
       let why = "";
-      try { why = (await r.text()).slice(0, 160); } catch (e) {}
+      try { why = (await r.text()).slice(0, 160); } catch (e) { dbg("server.js:367", e); }
       visionDebug.push({ model: model, status: r.status, why });
       return null;
     }
@@ -421,9 +422,9 @@ async function lmmAnswer(messages, maxTok, temperature, req) {
     "\n\nAnswer the user's question from this reading. Do not claim to see anything outside it, do not paste the reading verbatim, and follow the fact rules above.");
   let reasoned = "";
   try { reasoned = (await llm1(bridged, Math.min(maxTok || 900, 1600), req)) || ""; } catch (e) { reasoned = ""; }
-  if (!reasoned) { try { reasoned = (await geminiChat(bridged, Math.min(maxTok || 900, 1600), temperature, req)) || ""; } catch (e) {} }
+  if (!reasoned) { try { reasoned = (await geminiChat(bridged, Math.min(maxTok || 900, 1600), temperature, req)) || ""; } catch (e) { dbg("server.js:425", e); } }
   if (!reasoned) return { text: stripHedge(reading), engine };
-  try { reasoned = await finalizeAnswer(bridged, reasoned, req); } catch (e) {}
+  try { reasoned = await finalizeAnswer(bridged, reasoned, req); } catch (e) { dbg("server.js:427", e); }
   return { text: stripHedge(reasoned), engine: "lmm+llm" };
 }
 /* Render injects PORT (its default is 10000). Falling back to 3000 on a host means
@@ -627,7 +628,7 @@ async function streamLane(opts) {
             const j = JSON.parse(s);
             const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
             if (delta) { if (!announced) { send({ model: "mistral/" + model }); announced = true; } full += delta; send({ delta }); }
-          } catch (e) {}
+          } catch (e) { dbg("server.js:631", e); }
         }
       }
     } catch (idleErr) {
@@ -752,7 +753,7 @@ function recordUse(req, key, tokens, model) {
     if (w.day !== day) { w.day = day; w.aiCalls = 0; }
     w.aiCalls++;
     whoUse.set(id, w);
-  } catch (e) {}
+  } catch (e) { dbg("server.js:756", e); }
 }
 /* AGENT SPEND CAP — the agent loop fires several AI calls per run and was open
    to every visitor with no cap. Guests get a small daily allowance; makers unlimited. */
@@ -865,7 +866,7 @@ const ADMIN_ROOM = ADMIN.create({
   overview: () => {
     const now = Date.now();
     let q = {};
-    try { q = { maxQubits: quantumLane.MAX_QUBITS, maxShots: quantumLane.MAX_SHOTS, maxGates: quantumLane.MAX_GATES, compileBudgetMs: quantumLane.COMPILE_BUDGET }; } catch (e) {}
+    try { q = { maxQubits: quantumLane.MAX_QUBITS, maxShots: quantumLane.MAX_SHOTS, maxGates: quantumLane.MAX_GATES, compileBudgetMs: quantumLane.COMPILE_BUDGET }; } catch (e) { dbg("server.js:869", e); }
     return {
       build: BUILD, srcBuild: SRC_BUILD, node: process.version,
       uptime: Math.round(process.uptime()),
@@ -981,7 +982,7 @@ const ADMIN_ROOM = ADMIN.create({
       return { ok: live > 0, detail: live + " of " + KEY_POOL.length + " key(s) available (presence only — no paid call)" };
     });
     await timed("search", "Search provider", async () => {
-      let p = "off"; try { p = String(searchProvider() || "off"); } catch (e) {}
+      let p = "off"; try { p = String(searchProvider() || "off"); } catch (e) { dbg("server.js:985", e); }
       return { ok: !/none|off|unknown/i.test(p), detail: "provider: " + p };
     });
     await timed("accounts", "Accounts credentials", async () => ({
@@ -1033,7 +1034,7 @@ app.use((req, res, next) => {
      own allowlist. */
   const okOrigin = ALLOW_ORIGINS.includes(origin) || ANNA_HOST.test(origin) || origin === "null" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   /* count the caller before deciding, so a rejected stranger still appears in the report */
-  try { ORIGINS.track(SITE_HITS, origin); } catch (e) {}
+  try { ORIGINS.track(SITE_HITS, origin); } catch (e) { dbg("server.js:1037", e); }
   if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/squad/beat") {
     /* public paths still need CORS headers or browsers block the boot ping */
     if (okOrigin) { res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin"); }
@@ -1134,11 +1135,11 @@ async function verifyUser(req) {
     const dec = fbAdmin ? JSON.parse(Buffer.from(m[1].split(".")[1], "base64").toString()).sub : null;
     const ck = tokCache.get(dec);
     if (ck && ck.exp > Date.now()) return ck;
-  } catch (e) {}
+  } catch (e) { dbg("server.js:1138", e); }
   try {
     const u = await fbAuth.verifyIdToken(m[1], true);
     let profile = null;
-    if (fbDb) { try { profile = (await fbDb.collection("aura_users").doc(u.uid).get()).data() || null; } catch (e) {} }
+    if (fbDb) { try { profile = (await fbDb.collection("aura_users").doc(u.uid).get()).data() || null; } catch (e) { dbg("server.js:1142", e); } }
     const makers = (process.env.MAKER_UIDS || "").split(",").map(s => s.trim()).filter(Boolean);
     let role = (u.role || (profile && profile.role) || "user");
     if (makers.includes(u.uid)) role = "maker";
@@ -1170,8 +1171,8 @@ app.use(async (req, res, next) => {
 let memConfig = { aiEngine: "llama-3.3-70b · gpt-oss-120b", brandLine: "voice + code AI assistant", announce: "" };
 app.get("/v1/config", async (req, res) => {
   const out = Object.assign({}, memConfig);
-  if (process.env.FIREBASE_WEB_CONFIG) { try { out.firebaseWebConfig = JSON.parse(process.env.FIREBASE_WEB_CONFIG); } catch (e) {} }
-  if (fbDb) { try { const d = await fbDb.collection("aura_config").doc("public").get(); if (d.exists) Object.assign(out, d.data()); } catch (e) {} }
+  if (process.env.FIREBASE_WEB_CONFIG) { try { out.firebaseWebConfig = JSON.parse(process.env.FIREBASE_WEB_CONFIG); } catch (e) { dbg("server.js:1174", e); } }
+  if (fbDb) { try { const d = await fbDb.collection("aura_config").doc("public").get(); if (d.exists) Object.assign(out, d.data()); } catch (e) { dbg("server.js:1175", e); } }
   res.json(out);
 });
 
@@ -1183,7 +1184,7 @@ app.get("/v1/usage", async (req, res) => {
       const snap = await fbDb.collection("aura_users").limit(200).get();
       users = snap.size;
       snap.forEach(d => { const v = d.data() || {}; if (v.role === "maker" || v.role === "ceo") staff++; answers += (v.blob && v.blob.usage && v.blob.usage.answers) || 0; });
-    } catch (e) {}
+    } catch (e) { dbg("server.js:1187", e); }
   }
   res.json({ ok: true, answers, users, staff, cacheSize: answerCache.size, dailyCap: DAILY_CAP || 0 });
 });
@@ -1277,7 +1278,7 @@ app.post("/v1/admin/config", async (req, res) => {
      Hard cap: 20 patches × 8000 chars each so the config doc stays tiny. */
   if (typeof b.selfPatches === "string") {
     let arr = [];
-    try { arr = JSON.parse(b.selfPatches); } catch (e) {}
+    try { arr = JSON.parse(b.selfPatches); } catch (e) { dbg("server.js:1281", e); }
     if (Array.isArray(arr)) {
       patch.selfPatches = JSON.stringify(arr.slice(-20).map(p => ({
         ts: +p.ts || Date.now(),
@@ -1322,7 +1323,7 @@ async function ghFetchRaw() {
   try {
     const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/${GH_FILE}?t=${Date.now()}`, { headers: { "Authorization": "Bearer " + GH_TOKEN, "Accept": "text/plain", "User-Agent": "aura-self-integration" }, signal: AbortSignal.timeout(30000) });
     if (r.ok) return r.text();
-  } catch (e) {}
+  } catch (e) { dbg("server.js:1326", e); }
   /* fallback: Contents API (works with every token type, incl. fine-grained) */
   const r2 = await fetch(`${GH_API}/repos/${GH_REPO}/contents/${GH_FILE}?ref=${GH_BRANCH}`, { headers: { "Authorization": "Bearer " + GH_TOKEN, "User-Agent": "aura-self-integration", "Accept": "application/vnd.github+json" }, signal: AbortSignal.timeout(30000) });
   if (!r2.ok) throw new Error("source read failed: HTTP " + r2.status);
@@ -1410,7 +1411,7 @@ app.post("/v1/dev/commit", async (req, res) => {
     if (!put.ok) return res.status(502).json({ error: "GitHub commit failed: " + (pj && pj.message || "HTTP " + put.status) });
     /* this answer promises the change is live in ~60s — that is only true when the
        public repo receives the same bytes (same missing last mile as the publish lane) */
-    try { await ghMirrorLive(src, message); } catch (e) {}
+    try { await ghMirrorLive(src, message); } catch (e) { dbg("server.js:1414", e); }
     res.json({ ok: true, commit: (pj.commit && pj.commit.sha || "").slice(0, 7), edits: applied.length, url: pj.content && pj.content.html_url, liveMirror: ghMirrorLast.note, liveIn: "~60 seconds (GitHub Pages rebuild)" });
   } catch (e) { res.status(502).json({ error: e.message || String(e) }); }
 });
@@ -1442,8 +1443,8 @@ app.post("/v1/staff/brain", async (req, res) => {
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
     if (typeof res.flushHeaders === "function") res.flushHeaders();
-    const send = o => { try { res.write("data: " + JSON.stringify(o) + "\n\n"); } catch (e) {} };
-    const finish = () => { try { res.write("data: [DONE]\n\n"); res.end(); } catch (e) {} };
+    const send = o => { try { res.write("data: " + JSON.stringify(o) + "\n\n"); } catch (e) { dbg("server.js:1446", e); } };
+    const finish = () => { try { res.write("data: [DONE]\n\n"); res.end(); } catch (e) { dbg("server.js:1447", e); } };
     let closed = false;
     req.on("close", () => { closed = true; });
     try {
@@ -1489,7 +1490,7 @@ app.post("/v1/staff/brain", async (req, res) => {
                 const j = JSON.parse(s);
                 const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
                 if (delta) { if (!announced) { send({ model }); announced = true; } full += delta; send({ delta }); }
-              } catch (e) {}
+              } catch (e) { dbg("server.js:1493", e); }
             }
           }
         } catch (idleErr) {
@@ -1502,7 +1503,7 @@ app.post("/v1/staff/brain", async (req, res) => {
         if (full.trim()) { recordUse(req, key, Math.round(full.length / 4), model); finish(); return; }
         send({ reset: true });
       }
-      try { const rt = await reserveCall(messages, baseTok, body.temperature != null ? body.temperature : 0.3, req); if (rt) { send({ model: "reserve" }); send({ delta: rt }); finish(); return; } } catch (e) {}
+      try { const rt = await reserveCall(messages, baseTok, body.temperature != null ? body.temperature : 0.3, req); if (rt) { send({ model: "reserve" }); send({ delta: rt }); finish(); return; } } catch (e) { dbg("server.js:1506", e); }
       const live = KEY_POOL.filter(k => !(keyCool.get(k) > Date.now())).length;
       const hint = !KEY_POOL.length ? "no AI keys configured on the backend"
         : live === 0 ? "all " + KEY_POOL.length + " AI keys are cooling/drained (free-tier limit) — add a fresh Groq key in the Render dashboard or retry in ~1 min"
@@ -1532,9 +1533,9 @@ app.post("/v1/staff/brain", async (req, res) => {
       const d = await r.json();
       const t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
       if (t && t.trim()) { recordUse(req, key, (d.usage && d.usage.total_tokens) || Math.round(t.length / 4), model); return res.json({ choices: [{ message: { content: t.trim() } }], model }); }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:1536", e); }
   }
-  try { const rt = await reserveCall(messages, baseTok, body.temperature != null ? body.temperature : 0.3, req); if (rt) return res.json({ choices: [{ message: { content: rt } }], model: "reserve" }); } catch (e) {}
+  try { const rt = await reserveCall(messages, baseTok, body.temperature != null ? body.temperature : 0.3, req); if (rt) return res.json({ choices: [{ message: { content: rt } }], model: "reserve" }); } catch (e) { dbg("server.js:1538", e); }
   const live = KEY_POOL.filter(k => !(keyCool.get(k) > Date.now())).length;
   const hint = !KEY_POOL.length ? "no AI keys configured on the backend"
     : live === 0 ? "all " + KEY_POOL.length + " AI keys are cooling/drained (free-tier limit) — add a fresh Groq key in the Render dashboard or retry in ~1 min"
@@ -1554,7 +1555,7 @@ app.get("/v1/dev/windows", async (req, res) => {
     const taken = [];
     const windows = [];
     for (const term of terms) {
-      let re = null; try { re = new RegExp(term, "i"); } catch (e) {}
+      let re = null; try { re = new RegExp(term, "i"); } catch (e) { dbg("server.js:1558", e); }
       for (let i = 0; i < lines.length; i++) {
         if (!((re && re.test(lines[i])) || lines[i].includes(term))) continue;
         const start = Math.max(0, i - 18), end = Math.min(lines.length, i + 26);
@@ -1662,16 +1663,16 @@ app.use(SECURITY.createPrivacy({
         const d = await fbDb.collection("aura_users").doc(String(u.uid)).get();
         if (d.exists) { const v = d.data() || {}; userBlobBytes = JSON.stringify(v.blob || {}).length; userUpdated = v.updated || 0; }
       }
-    } catch (e) {}
-    try { ragFiles = (await RAG.list(String(u.uid)) || []).length; } catch (e) {}
-    try { integrations = INTEGRATIONS.count("u:" + u.uid); } catch (e) {}
+    } catch (e) { dbg("server.js:1666", e); }
+    try { ragFiles = (await RAG.list(String(u.uid)) || []).length; } catch (e) { dbg("server.js:1667", e); }
+    try { integrations = INTEGRATIONS.count("u:" + u.uid); } catch (e) { dbg("server.js:1668", e); }
     return { holds: { userBlobBytes: userBlobBytes, userUpdated: userUpdated, ragFiles: ragFiles, integrations: integrations } };
   },
   purge: async (u) => {
     const out = { account: false, documents: 0, integrations: 0 };
-    try { if (fbDb) { await fbDb.collection("aura_users").doc(String(u.uid)).delete(); out.account = true; } } catch (e) {}
-    try { out.documents = await RAG.removeAll(String(u.uid)); } catch (e) {}
-    try { out.integrations = INTEGRATIONS.count("u:" + u.uid); INTEGRATIONS.wipe("u:" + u.uid); } catch (e) {}
+    try { if (fbDb) { await fbDb.collection("aura_users").doc(String(u.uid)).delete(); out.account = true; } } catch (e) { dbg("server.js:1673", e); }
+    try { out.documents = await RAG.removeAll(String(u.uid)); } catch (e) { dbg("server.js:1674", e); }
+    try { out.integrations = INTEGRATIONS.count("u:" + u.uid); INTEGRATIONS.wipe("u:" + u.uid); } catch (e) { dbg("server.js:1675", e); }
     return out;
   }
 }));
@@ -1723,7 +1724,7 @@ async function ghPutFile(content, message, file) {
   try {
     const meta = await (await fetch(`${GH_API}/repos/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, { headers: { "Authorization": "Bearer " + GH_TOKEN, "User-Agent": "aura-autopilot", "Accept": "application/vnd.github+json" }, signal: AbortSignal.timeout(30000) })).json();
     if (meta && meta.sha) sha = meta.sha;
-  } catch (e) {}
+  } catch (e) { dbg("server.js:1727", e); }
   const body = { message: String(message || "AURA").slice(0, 200), content: Buffer.from(String(content), "utf8").toString("base64"), branch: GH_BRANCH };
   if (sha) body.sha = sha;
   const put = await fetch(`${GH_API}/repos/${GH_REPO}/contents/${path}`, { method: "PUT", headers: { "Authorization": "Bearer " + GH_TOKEN, "User-Agent": "aura-autopilot", "Accept": "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
@@ -1781,7 +1782,7 @@ async function ghPutToRepo(repo, path, content, message) {
   try {
     const meta = await (await fetch(`${GH_API}/repos/${repo}/contents/${path}?ref=${GH_BRANCH}`, { headers: hdr, signal: AbortSignal.timeout(30000) })).json();
     if (meta && meta.sha) sha = meta.sha;
-  } catch (e) {}
+  } catch (e) { dbg("server.js:1785", e); }
   const body = { message: String(message || "AURA live mirror").slice(0, 200), content: Buffer.from(String(content), "utf8").toString("base64"), branch: GH_BRANCH };
   if (sha) body.sha = sha;
   const put = await fetch(`${GH_API}/repos/${repo}/contents/${path}`, {
@@ -1838,7 +1839,7 @@ const SQUAD_MODELS = (process.env.SQUAD_MODELS || "openai/gpt-oss-120b,openai/gp
     try {
       const adm = await laneCall("admin", ADMIN_KEY, MISTRAL_ADMIN_MODELS, messages, want, 0.25, null);
       if (adm) { mark(true, "mistral-admin", "", 200, ""); return adm; }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:1842", e); }
     return null;
   };
   if (!NIM_KEY_FIRST) { const adm = await tryMistralAdmin(); if (adm) return adm; }
@@ -1952,7 +1953,7 @@ async function squadReadSource() {
     try {
       const t = fs.readFileSync(p, "utf8");
       if (t && t.length > 1000) { lastSourceLane = "file " + p; return t; }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:1956", e); }
   }
   throw new Error("source lane unavailable — " + lastSourceLane);
 }
@@ -1963,7 +1964,7 @@ async function squadProbe() {
     const r = await fetch(LIVE_PAGE_URL + "?cb=" + Date.now(), { cache: "no-store", headers: { "User-Agent": "aura-autopilot" }, signal: AbortSignal.timeout(20000) });
     liveCode = r.status;
     liveBytes = (await r.text()).length;
-  } catch (e) {}
+  } catch (e) { dbg("server.js:1967", e); }
   let searchOk = true;
   try { const h = await toolSearch("AI agents"); searchOk = !!(h && h.length); } catch (e) { searchOk = false; }
   return { alive: true, keysTotal: KEY_POOL.length, adminLane: !!ADMIN_KEY, github: !!GH_TOKEN, githubState: await ghCheck(), liveCode: liveCode, liveBytes: liveBytes, searchOk: searchOk, squadLoaded: true };
@@ -2003,7 +2004,7 @@ async function squadSignReport(state) {
       { role: "user", content: "AUTOPILOT RAW REPORT:\n" + raw }
     ], 1200);
     if (out && out.trim()) return out.trim() + "\n\n(full deterministic details:\n" + raw + "\n)";
-  } catch (e) {}
+  } catch (e) { dbg("server.js:2007", e); }
   return null;
 }
 /* DURABLE STATE — the squad's memory. Firestore first (no git noise at all: the
@@ -2074,7 +2075,7 @@ async function squadGuardedPut(content, message, file, expectedBase) {
   const put = await ghPutFile(content, message, file);
   /* every publish lands on the LIVE repo too (best-effort: a mirror that is refused
      is reported in /health instead of silently breaking the live check) */
-  try { await ghMirrorLive(content, message); } catch (e) {}
+  try { await ghMirrorLive(content, message); } catch (e) { dbg("server.js:2078", e); }
   return put;
 }
 /* RESEARCH — the squad's own librarian: live search + read, no keys, real sources */
@@ -2085,7 +2086,7 @@ async function squadResearch(mission) {
   if (!hits || !hits.length) return "";
   const top = hits.slice(0, 3);
   let page = "";
-  try { page = (await toolFetch(top[0].url)) || ""; } catch (e) {}
+  try { page = (await toolFetch(top[0].url)) || ""; } catch (e) { dbg("server.js:2089", e); }
   return top.map((h, i) => "[" + (i + 1) + "] " + h.title + " — " + h.url).join(" | ") + (page ? "\nKEY FACTS: " + page.slice(0, 700) : "");
 }
 async function squadProbeWith(storeDurable) {
@@ -2566,7 +2567,7 @@ app.post("/v1/mesh/command", async (req, res) => {
         arg: String(arg || "").slice(0, 120), code: String(code), tag: "aura-mesh-" + String(code)
       }).catch(() => {});
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:2570", e); }
   res.json({ ok: true, queued, targets: list.length, ids });
 });
 /* nodes post results; the ring is read with a cursor, so nothing is lost on a read */
@@ -2696,7 +2697,7 @@ app.post("/v1/mesh/close", async (req, res) => {
   meshBorn.delete(code); meshTouch.delete(code); meshResIds.delete(code);
   for (const [k] of meshSeen) if (k.startsWith(code + "|")) meshSeen.delete(k);
   /* a closed mesh must not keep waking phones it no longer exists for */
-  try { for (const k of [...pushSubs.keys()]) if (k.startsWith(code + "|")) pushSubs.delete(k); } catch (e) {}
+  try { for (const k of [...pushSubs.keys()]) if (k.startsWith(code + "|")) pushSubs.delete(k); } catch (e) { dbg("server.js:2700", e); }
   res.json({ ok: true, closed: true, released: ids.length });
 });
 
@@ -2927,7 +2928,7 @@ app.post("/v1/lucid/edit", async (req, res) => {
   const startedAt = Date.now();
   const deadline = startedAt + 26_000;
   const inflight = [];
-  const abortAll = () => { for (const ac of inflight) { try { ac.abort(); } catch (e) {} } inflight.length = 0; };
+  const abortAll = () => { for (const ac of inflight) { try { ac.abort(); } catch (e) { dbg("server.js:2931", e); } } inflight.length = 0; };
   const retryable = s => s === 503 || s === 429 || s >= 500;
   async function tryModel(vmodel) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -2935,7 +2936,7 @@ app.post("/v1/lucid/edit", async (req, res) => {
       if (left < 1500) throw Object.assign(new Error("budget spent"), { status: 504 });
       const ac = new AbortController();
       inflight.push(ac);
-      const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, Math.min(12_000, left));
+      const timer = setTimeout(() => { try { ac.abort(); } catch (e) { dbg("server.js:2939", e); } }, Math.min(12_000, left));
       try {
         const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + vmodel + ":generateContent?key=" + encodeURIComponent(GEMINI_API_KEY), {
           method: "POST",
@@ -3005,12 +3006,12 @@ app.post("/v1/lucid/edit", async (req, res) => {
   if (win && win.j) {
     lucidCount(req);
     recordUse(req, "vision", (win.j && win.j.usageMetadata && win.j.usageMetadata.totalTokenCount) || 0);
-    try { res.setHeader("X-Lucid-Model", win.model); res.setHeader("X-Lucid-Ms", String(Date.now() - startedAt)); } catch (e) {}
+    try { res.setHeader("X-Lucid-Model", win.model); res.setHeader("X-Lucid-Ms", String(Date.now() - startedAt)); } catch (e) { dbg("server.js:3009", e); }
     return res.json(win.j); /* Gemini shape → Lucid reads candidates[0].content.parts */
   }
   if (win && win.text) {
     lucidCount(req);
-    try { res.setHeader("X-Lucid-Model", "groq-vision"); res.setHeader("X-Lucid-Ms", String(Date.now() - startedAt)); } catch (e) {}
+    try { res.setHeader("X-Lucid-Model", "groq-vision"); res.setHeader("X-Lucid-Ms", String(Date.now() - startedAt)); } catch (e) { dbg("server.js:3014", e); }
     return res.json({ candidates: [{ content: { parts: [{ text: win.text }] } }] });
   }
   if (fatal === 400) return res.status(400).json({ error: { code: 400, message: "AI ne request samajh nahi payi — thoda chhota sawaal try karo." } });
@@ -3040,8 +3041,8 @@ app.get("/", (req, res) => res.json({ ok: true, service: "aura-secure-backend", 
    those values fresh, so a deploy comes up instantly and still tells the truth. */
 function warmHealth() {
   try { fbInit(); } catch (e) { noteCrash("fb-init", e); }
-  try { ghCheck().catch(() => {}); } catch (e) {}
-  try { researchProbe().catch(() => {}); } catch (e) {}
+  try { ghCheck().catch(() => {}); } catch (e) { dbg("server.js:3044", e); }
+  try { researchProbe().catch(() => {}); } catch (e) { dbg("server.js:3045", e); }
 }
 app.get("/v1/vision/debug", (req, res) => res.json({ attempts: visionDebug, alts: visionAltCache }));
 /* ---------------- DAILY SELF-UPDATE ----------------
@@ -3236,8 +3237,8 @@ async function rewriteAnswer(messages, draft, req) {
      was silently cut — the model saw no correction and repeated the draft (found 9 Dec
      2026 by the route test, not by the module test) */
   const m2 = messages.concat([{ role: "user", content: note }]);
-  try { const g = await geminiText(m2, 1200); if (g && g.trim()) return g.trim(); } catch (e) {}
-  try { const r = await reserveCall(m2, 1200, 0.4, req); if (r && r.trim()) return r.trim(); } catch (e) {}
+  try { const g = await geminiText(m2, 1200); if (g && g.trim()) return g.trim(); } catch (e) { dbg("server.js:3240", e); }
+  try { const r = await reserveCall(m2, 1200, 0.4, req); if (r && r.trim()) return r.trim(); } catch (e) { dbg("server.js:3241", e); }
   return "";
 }
 /* the request's own script/language instruction, appended LAST so it is the freshest
@@ -3284,11 +3285,11 @@ async function freshnessRepair(messages, draft, req, meta) {
     (block ? "use the LIVE WEB RESULTS below, name the value they show, and say which date it belongs to." : "no live results were found, so answer with what is stable and say in one short line that the newest figure is unconfirmed today.") +
     " Never mention a training cutoff, a knowledge date or your own limits as the answer.\n\n" + block;
   const m2 = messages.concat([{ role: "system", content: note }]);
-  try { const g = await geminiText(m2, 1200); if (g && g.trim()) return g.trim(); } catch (e) {}
-  try { const r = await reserveCall(m2, 1200, 0.4, req); if (r && r.trim()) return r.trim(); } catch (e) {}
+  try { const g = await geminiText(m2, 1200); if (g && g.trim()) return g.trim(); } catch (e) { dbg("server.js:3288", e); }
+  try { const r = await reserveCall(m2, 1200, 0.4, req); if (r && r.trim()) return r.trim(); } catch (e) { dbg("server.js:3289", e); }
   /* the main rotation is the last try: a stale draft must not survive just because the
      fast lanes were busy or keyless */
-  try { const l = await llm1(m2, 1200, req); if (l && l.trim()) return l.trim(); } catch (e) {}
+  try { const l = await llm1(m2, 1200, req); if (l && l.trim()) return l.trim(); } catch (e) { dbg("server.js:3292", e); }
   return "";
 }
 const CUR_YEAR = new Date().getFullYear();
@@ -4041,7 +4042,7 @@ async function groundChat(messages) {
               hits = [{ title: "Official release page — " + host + ": latest stable " + v.raw, url: u, date: "today", snippet: v.excerpt }].concat(hits);
               if (process.env.AURA_DEBUG) console.log("[retrieval] official " + v.raw + " from " + u);
             }
-          } catch (e) {}
+          } catch (e) { dbg("server.js:4045", e); }
         }
       }
       if (gated.dropped && gated.dropped.length && process.env.AURA_DEBUG) console.log("[gate] dropped " + gated.dropped.length + " off-topic hit(s) for q=\"" + ask + "\"");
@@ -4059,7 +4060,7 @@ async function groundChat(messages) {
             ]);
             const text = cleanRead(page || "");
             if (text && text.length > 200) top[0] = Object.assign({}, top[0], { extract: text.slice(0, 1600) });
-          } catch (e) {}
+          } catch (e) { dbg("server.js:4063", e); }
         }
         /* NO PAGE RE-READS ON THE ANSWER PATH (30 Oct 2026). The search API already
            returns the page text, and a Liquipedia hit already IS the facts block
@@ -4180,7 +4181,7 @@ app.post("/v1/stt", async (req, res) => {
   try {
     const text = await groqStt(buf, body.lang === "hi" ? "hi" : "");
     if (text) return res.json({ ok: true, text, engine: "whisper", ms: Date.now() - started });
-  } catch (e) {}
+  } catch (e) { dbg("server.js:4184", e); }
   /* TIER 2 — the original Gemini audio lane, kept as the fallback */
   try {
     const { transcribe } = require("./audio-ws");
@@ -4256,7 +4257,7 @@ async function copilotGemini(instruction, mimeType, data, opts) {
     generationConfig: { temperature: 0.15, maxOutputTokens: opts.maxTok || 320 }
   });
   let chain = [...VISION_MODELS, "gemini-2.5-flash", "gemini-2.0-flash-lite", "gemini-2.0-flash"];
-  try { const live = await geminiModels(); if (live && live.length) chain = [...live, ...chain]; } catch (e) {}
+  try { const live = await geminiModels(); if (live && live.length) chain = [...live, ...chain]; } catch (e) { dbg("server.js:4260", e); }
   chain = [...new Set(chain.filter(Boolean))].slice(0, 4);
   for (const vmodel of chain) {
     try {
@@ -4267,7 +4268,7 @@ async function copilotGemini(instruction, mimeType, data, opts) {
         signal: AbortSignal.timeout(7_000)
       });
       if (!r.ok) {
-        let eb = ""; try { const ej = await r.json(); eb = (ej && ej.error && ej.error.message) || ""; } catch (e) {}
+        let eb = ""; try { const ej = await r.json(); eb = (ej && ej.error && ej.error.message) || ""; } catch (e) { dbg("server.js:4271", e); }
         copilotStats.lastErr = vmodel + " HTTP " + r.status + (eb ? ": " + String(eb).slice(0, 80) : "");
         continue;
       }
@@ -4654,7 +4655,7 @@ app.post("/v1/chat/completions", async (req, res) => {
     const _ev = (messages || []).filter(m => m && m.role === "system" && /LIVE WEB RESULTS|AUTHORITATIVE ESPORTS FACTS|CURRENT FACT \(/.test(String(m.content || ""))).map(m => String(m.content)).join("\n");
     const _n = __live && __live.hits ? __live.hits.length : (_ev.match(/\[SOURCE \d+:/g) || []).length;
     res.setHeader("X-Aura-Live", String(_n));
-  } catch (e) {}
+  } catch (e) { dbg("server.js:4658", e); }
   /* same verified-dataset lane as the stream lane: the app uses both routes, and a cost
      or scheme limit must not depend on which one a request happened to take */
   try {
@@ -4665,7 +4666,7 @@ app.post("/v1/chat/completions", async (req, res) => {
       if (!makerHere) countAnswer(req);
       return res.json({ choices: [{ message: { content: __kb.text } }], model: "verified dataset" });
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:4669", e); }
   /* same deterministic slot answer as the stream lane (version / role holder) */
   try {
     const __evq = lastUserMsg(messages);
@@ -4678,18 +4679,18 @@ app.post("/v1/chat/completions", async (req, res) => {
         return res.json({ choices: [{ message: { content: __line } }], model: "live evidence" });
       }
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:4682", e); }
   /* the fact rules apply even to already-grounded / cached / small-talk requests */
   try {
     if (!messages.some(m => m && m.role === "system" && String(m.content || "").includes("FACT RULES (owner order)")))
       messages = withSystemBeforeAsk(messages, AURA_FACT_RULES);
-  } catch (e) {}
+  } catch (e) { dbg("server.js:4687", e); }
   /* roster-exact answers never touch a model (see esportsFastAnswer) */
   try {
     const _rawU = lastUserMsg(messages);
     const _fastA = esportsFastAnswer(messages, searchQuery(messages), _rawU);
     if (_fastA) return res.json({ choices: [{ message: { content: _fastA } }], model: "live esports data" });
-  } catch (e) {}
+  } catch (e) { dbg("server.js:4693", e); }
   /* GEMINI FIRST (29 Oct 2026): the Groq ids on this account are retired and the
      NIM fallback ignored the injected live results — a "latest iPhone" question got
      answered from a stale cutoff. Gemini actually follows the evidence block and is
@@ -4753,7 +4754,7 @@ app.post("/v1/chat/completions", async (req, res) => {
       if (r.status === 404 || r.status === 400) {
         /* keep the upstream sentence, not just the code: "model_not_found" and
            "request too large (TPM)" both arrive as 400 and need opposite fixes */
-        let em = ""; try { const eb = await r.json(); em = (eb && eb.error && eb.error.message) || ""; } catch (e) {}
+        let em = ""; try { const eb = await r.json(); em = (eb && eb.error && eb.error.message) || ""; } catch (e) { dbg("server.js:4757", e); }
         pushErr(model + " " + r.status + (em ? ": " + String(em).slice(0, 110) : ""));
         continue; // retired/invalid model → next model
       }
@@ -4889,7 +4890,7 @@ async function geminiText(messages, maxTok) {
          catch swallowed the result, so this lane never returned text (found by the
          route test 10 Dec 2026) */
       if (t) { Object.assign(brainLast, { at: Date.now(), ok: true, via: "gemini", model, status: 200, note: "voice" }); return t; }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:4893", e); }
   }
   return null;
 }
@@ -4913,7 +4914,7 @@ function llm1(messages, maxTok, req) {
         const d = await r.json();
         const t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
         if (t && t.trim()) { recordUse(req, key, (d.usage && d.usage.total_tokens) || Math.round(t.length / 4), model); return t.trim(); }
-      } catch (e) {}
+      } catch (e) { dbg("server.js:4917", e); }
     }
     const mt = await reserveCall(messages, maxTok, 0.3, req);
     return mt;
@@ -5006,7 +5007,7 @@ function tavRefund(k, cost) {
     if (!cost) return;
     tavDay.set(k, { day: TODAY(), used: Math.max(0, tavDayUsed(k) - cost) });
     tavMonth.set(k, { month: tavMonthNow(), used: Math.max(0, tavMonthUsed(k) - cost) });
-  } catch (e) {}
+  } catch (e) { dbg("server.js:5010", e); }
 }
 /* A key is usable only if it is not dead, not cooling, under the month cap, under
    today's budget and under ~90% of its per-minute ceiling. Returns null when the
@@ -5149,7 +5150,7 @@ async function realSearch(q, n, fresh, extra) {
           try {
             const r2 = await tav({ search_depth: "basic" });
             if (r2.ok) { j = await r2.json(); hits = (j.results || []).map(x => cleanHit(x.title, x.url, x.content, x.published_date)).filter(h => h.url); }
-          } catch (e) {}
+          } catch (e) { dbg("server.js:5153", e); }
         }
         if (hits.length) return hits;
         tavRefund(key, charged);                /* nothing usable → refund + next key */
@@ -5219,7 +5220,7 @@ async function toolSearch(q) {
           if (process.env.AURA_DEBUG) console.log("[social] " + soc.platforms.join(",") + " hits=" + out.length + " details=" + !!(soc.details));
           if (out.length >= 3) return out.slice(0, 5);
         }
-      } catch (e) {}
+      } catch (e) { dbg("server.js:5223", e); }
     }
   }
   try {
@@ -5233,7 +5234,7 @@ async function toolSearch(q) {
              news/ultra-fast variant plus its retry blew the 8s web-search budget */
           const hits = await realSearch(fq, 6, false);
           for (const h of (hits || [])) if (!got.some(x => x.url === h.url)) got.push(h);
-        } catch (e) {}
+        } catch (e) { dbg("server.js:5237", e); }
       }
       /* no Liquipedia call here on purpose: it is a page lookup (rosters, dates), it
          answers nothing about a finished match, and its politeness delay pushed this
@@ -5242,7 +5243,7 @@ async function toolSearch(q) {
       if (ranked.length && FOCUS.scoreHit(ranked[0]) >= 3) return ranked.slice(0, 4);
       for (const h of ranked.slice(0, 4)) if (!out.some(x => x.url === h.url)) out.push(h);
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:5246", e); }
   /* PRODUCT-FACT LANE (4 Nov 2026): "python ka latest version kya hai" was searched
      through the NEWS feed, which answered with a LiteLLM supply-chain story and a
      Node.js security patch — nothing that names a version, so the model honestly said
@@ -5257,7 +5258,7 @@ async function toolSearch(q) {
       if (good.length >= 2) return good.slice(0, 4);
       for (const h of (vh || []).slice(0, 2)) if (!out.some(x => x.url === h.url)) out.push(h);
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:5261", e); }
   if (LIQUI && LIQUI.isEsportsQuery(q)) {
     /* LIQUIPEDIA *AND* THE NEWS INDEX, TOGETHER (27 Nov 2026): Liquipedia carries the
        roster and the dates but never the line "who won today", so a result question
@@ -5316,7 +5317,7 @@ async function toolSearch(q) {
         out.push({ title, url: li.trim(), date: pd.trim() });
       }
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:5320", e); }
   if (out.length < 3) {
     try {
       const r = await fetch("https://r.jina.ai/https://news.google.com/search?q=" + encodeURIComponent(q), { signal: AbortSignal.timeout(8_000) });
@@ -5330,7 +5331,7 @@ async function toolSearch(q) {
         out.push({ title, url: m[2] }); if (++n >= 5) break;
       }
     }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:5334", e); }
   }
   if (out.length < 3) {
     try {
@@ -5345,7 +5346,7 @@ async function toolSearch(q) {
           out.push({ title, url: u });
         }
       }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:5349", e); }
   }
   /* DDG LITE (27 Oct 2026): the html endpoint is blocked from many cloud IPs and the
      news feed only indexes headlines, so “bmic 2026” came back empty and the brain
@@ -5366,7 +5367,7 @@ async function toolSearch(q) {
           if (!out.some(x => x.url === u)) out.push({ title, url: u });
         }
       }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:5370", e); }
   }
   if (out.length < 3) {
     try {
@@ -5377,7 +5378,7 @@ async function toolSearch(q) {
           if (out.length < 6) out.push({ title: s.title, url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(s.title.replace(/ /g, "_")), date: "" });
         });
       }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:5381", e); }
   }
   return out;
 }
@@ -5583,8 +5584,8 @@ app.post("/v1/agent", async (req, res) => {
   res.setHeader("Connection", "keep-alive");
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") res.flushHeaders();
-  const send = obj => { try { res.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) {} };
-  const finish = () => { try { res.write("data: [DONE]\n\n"); res.end(); } catch (e) {} };
+  const send = obj => { try { res.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) { dbg("server.js:5587", e); } };
+  const finish = () => { try { res.write("data: [DONE]\n\n"); res.end(); } catch (e) { dbg("server.js:5588", e); } };
   const q = String(body.question || "").trim();
   if (!q) return res.status(400).json({ error: "question required" });
   /* AGENT SPEND CONTROL — every step is a real AI call. Makers run freely;
@@ -5705,8 +5706,8 @@ app.post("/v1/chat/stream", async (req, res) => {
   res.setHeader("Connection", "keep-alive");
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") res.flushHeaders();
-  const send = obj => { try { res.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) {} };
-  const finish = () => { try { res.write("data: [DONE]\n\n"); res.end(); } catch (e) {} };
+  const send = obj => { try { res.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) { dbg("server.js:5709", e); } };
+  const finish = () => { try { res.write("data: [DONE]\n\n"); res.end(); } catch (e) { dbg("server.js:5710", e); } };
   send({ status: "thinking" });
   const makerHere = req.__role === "maker" || req.__role === "ceo";
   /* PREP BUDGET — search/RAG are useful, never worth a stalled answer */
@@ -5743,21 +5744,21 @@ app.post("/v1/chat/stream", async (req, res) => {
     let __ev = "";
     try {
       __ev = (messages || []).filter(m => m && m.role === "system" && /LIVE WEB RESULTS|AUTHORITATIVE ESPORTS FACTS|CURRENT FACT \(/.test(String(m.content || ""))).map(m => String(m.content)).join("\n");
-    } catch (e) {}
-    try { res.setHeader("X-Aura-Live", String((__ev.match(/\[SOURCE \d+:/g) || []).length)); } catch (e) {}
+    } catch (e) { dbg("server.js:5747", e); }
+    try { res.setHeader("X-Aura-Live", String((__ev.match(/\[SOURCE \d+:/g) || []).length)); } catch (e) { dbg("server.js:5748", e); }
     /* the dataset lane: a cost, a success rate or a scheme limit comes from the verified
        file, so the same question cannot answer ₹2–6 L today and ₹4 L tomorrow */
     try {
       const __kb = KB ? KB.answer(__fq) : null;
-      if (__kb) { try { res.setHeader("X-Aura-Source", "verified-dataset"); } catch (e) {} send({ model: "verified dataset" }); send({ delta: __kb.text }); finish(); return; }
-    } catch (e) {}
+      if (__kb) { try { res.setHeader("X-Aura-Source", "verified-dataset"); } catch (e) { dbg("server.js:5753", e); } send({ model: "verified dataset" }); send({ delta: __kb.text }); finish(); return; }
+    } catch (e) { dbg("server.js:5754", e); }
     /* the exact slot the official source filled is answered from that line, not re-worded */
     try {
       if (FR && FR.isFresh(__fq) && FR.supports(__fq, __ev || systemText(messages))) {
         const __quick = freshQuick(__fq, __ev || systemText(messages));
         if (__quick) { send({ model: "live evidence" }); send({ delta: __quick }); finish(); return; }
       }
-    } catch (e) {}
+    } catch (e) { dbg("server.js:5761", e); }
     if (FR && FR.isFresh(__fq) && !FR.supports(__fq, __ev || systemText(messages))) {
       send({ model: "freshness guard" });
       send({ delta: unverifiedLine(__fq) });
@@ -5795,7 +5796,7 @@ app.post("/v1/chat/stream", async (req, res) => {
           "ROSTER RULE (live): no verified team list for this event is in the results above. Do not name a single team, and never borrow teams from another tournament or another game. Say in one short line that the official list is not verified yet, and ask for the exact event and year." }]);
       }
     }
-  } catch (e) {}
+  } catch (e) { dbg("server.js:5799", e); }
   /* roster-exact answers never touch a model (see esportsFastAnswer) */
   const __fast = esportsFastAnswer(messages, __merged, __q);
   if (__fast) { send({ model: "live esports data" }); send({ delta: __fast }); finish(); return; }
@@ -5869,7 +5870,7 @@ app.post("/v1/chat/stream", async (req, res) => {
         if (r.status === 429) { coolKey(key, Date.now() + 70_000); sawLimit = true; pushErr(model + " 429"); continue; }
         if (r.status === 401 || r.status === 403) { coolKey(key, Date.now() + 24 * 3600_000); sawLimit = true; pushErr("key " + r.status); continue; }
         if (r.status === 404 || r.status === 400) {
-          let em = ""; try { const eb = await r.json(); em = (eb && eb.error && eb.error.message) || ""; } catch (e) {}
+          let em = ""; try { const eb = await r.json(); em = (eb && eb.error && eb.error.message) || ""; } catch (e) { dbg("server.js:5873", e); }
           pushErr(model + " " + r.status + (em ? ": " + String(em).slice(0, 110) : ""));
           break; /* retired/invalid model → next model */
         }
@@ -5892,8 +5893,8 @@ app.post("/v1/chat/stream", async (req, res) => {
         while (!closed) {
           const { done, value } = await reader.read();
           if (done) break;
-          if (derailed) { try { await reader.cancel(); } catch (e) {} break; }
-          if (derailed) { try { await reader.cancel(); } catch (e) {} break; }
+          if (derailed) { try { await reader.cancel(); } catch (e) { dbg("server.js:5896", e); } break; }
+          if (derailed) { try { await reader.cancel(); } catch (e) { dbg("server.js:5897", e); } break; }
           buf += dec.decode(value, { stream: true });
           const lines = buf.split("\n"); buf = lines.pop() || "";
           for (const ln of lines) {
@@ -5931,7 +5932,7 @@ app.post("/v1/chat/stream", async (req, res) => {
                   }
                 } else { send({ delta }); delivered = true; }
               }
-            } catch (e) {}
+            } catch (e) { dbg("server.js:5935", e); }
           }
         }
         if (derailed) {
@@ -5942,7 +5943,7 @@ app.post("/v1/chat/stream", async (req, res) => {
           served = false;
           continue;
         }
-        if (upEmpty) { try { await reader.cancel(); } catch (e) {} served = false; continue; }
+        if (upEmpty) { try { await reader.cancel(); } catch (e) { dbg("server.js:5946", e); } served = false; continue; }
         if (headOpen && head) { headOpen = false; send({ delta: head }); delivered = true; }
         if (full.trim()) {
           const safe = await rosterGuard(full, messages);
@@ -6184,7 +6185,7 @@ if (IS_MAIN) {
         /* a time-sensitive spoken question gets the same live-evidence block as the
            chat lane; ordinary talk answers straight away (voice latency matters) */
         if (/(latest|today|tonight|now|current|news|price|rate|score|result|schedule|when|kab|aaj|abhi|20[2-9][0-9]|winner|won|match|tournament|election|weather|stock|launch|release|update|trending|kitna)/i.test(String(text || ""))) {
-          try { convo = await groundChat(convo); } catch (e) {}
+          try { convo = await groundChat(convo); } catch (e) { dbg("server.js:6188", e); }
         }
         /* RACE the fast Gemini lane against the Groq/NIM bank: voice should answer
            from whichever brain is healthy now, not wait out the other one's timeout */
@@ -6202,7 +6203,7 @@ if (IS_MAIN) {
      spoken question should not pay a 2–15s model-discovery round trip */
   setTimeout(() => {
     geminiModels().catch(() => {});
-    try { Promise.resolve(groqModels()).catch(() => {}); } catch (e) {}
+    try { Promise.resolve(groqModels()).catch(() => {}); } catch (e) { dbg("server.js:6206", e); }
   }, 2500);
   /* KRATOS AUTOPILOT — the squad's own clock. The daily cycle budget inside the
      engine decides whether a tick actually works, so this timer is cheap. */
