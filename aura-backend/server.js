@@ -5835,6 +5835,9 @@ app.post("/v1/chat/stream", async (req, res) => {
   }
 
   let sawLimit = false, served = false, delivered = false, staleQ = false, lastChatErr = "";
+  /* a draft dropped by the guard before any token reached the screen: it is the
+     lesson if a later lane answers this turn */
+  let droppedBad = "";
   const pushErr = s => { lastChatErr = (lastChatErr ? lastChatErr + " | " : "") + s; if (lastChatErr.length > 420) lastChatErr = "…" + lastChatErr.slice(-410); };
   if (body.lane === "code") {
     /* CODE LANE over stream — Mistral/Codestral first, shared bank on any miss */
@@ -5906,8 +5909,10 @@ app.post("/v1/chat/stream", async (req, res) => {
                  follow-up question ended as a finished turn with nothing in it. With
                  no text, fall out of the lane and let the next model / reserve answer. */
               /* a short answer never reaches the 90-character head gate, so it is still
-                 sitting in `head` here — flush it before the turn can end */
+                 sitting in `head` here — check it before the turn can end. A 37-char
+                 "Main hoon Nemotron…" used to pass this flush untouched. */
               if (headOpen && head) {
+                if (needsRewrite(__askQ, head)) { derailed = true; break; }
                 if (staleExcuse(head)) { derailed = true; staleSeen = true; break; }
                 headOpen = false; send({ delta: head }); delivered = true;
               }
@@ -5937,7 +5942,9 @@ app.post("/v1/chat/stream", async (req, res) => {
         }
         if (derailed) {
           /* the opening was a model introduction, the wrong script, or a training-cutoff
-             excuse — this model's draft is dropped unsent and the next lane gets it */
+             excuse — this model's draft is dropped unsent and the next lane gets it.
+             The whole draft is kept so the repair can use it as the bad half of the lesson. */
+          if (!staleSeen && !droppedBad) droppedBad = String(full || head || "").trim();
           pushErr(model + (staleSeen ? " stale cutoff excuse" : " derailed answer"));
           if (staleSeen) staleQ = true;
           served = false;
@@ -5959,6 +5966,22 @@ app.post("/v1/chat/stream", async (req, res) => {
      model frame and [DONE] with zero deltas — the visitor watched a finished turn
      with no text in it. Falls through to the other lanes whenever nothing was
      actually delivered, not only when no upstream call succeeded. */
+  /* A GUARDED DRAFT IS REWRITTEN HERE (10 Dec 2026): the stream lane used to drop a
+     derailed draft and let the reserve answer it, so the proxy lane learned from the
+     mistake and this lane did not. Nothing was sent, so the fix is the answer and the
+     pair becomes a lesson. */
+  if (!delivered && droppedBad) {
+    const fixed = await rewriteAnswer(messages, droppedBad, req);
+    if (fixed && !needsRewrite(lastUserMsg(messages), fixed)) {
+      if (LESSONS) LESSONS.remember({ ask: lastUserMsg(messages), bad: droppedBad, good: fixed });
+      send({ model: "rewrite" });
+      send({ delta: fixed });
+      delivered = true;
+      if (!makerHere) countAnswer(req);
+      finish();
+      return;
+    }
+  }
   /* A CUTOFF EXCUSE EARNS A LIVE LOOK (4 Nov 2026) before any other fallback: when
      every model answered with a training-date apology, the question is searched and
      rewritten from today's evidence instead of being shown as an excuse. */

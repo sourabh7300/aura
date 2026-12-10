@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 90 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 91 checks passed`: `node --check`
   on every `aura-backend/*.js`, 35 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
@@ -271,6 +271,13 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   `/v1/chat/completions` — the route the page uses — and checks the rewrite, the lesson
   in `/health`, and the correction block in the next prompt. 8 checks, no keys, no
   network. It is standalone (not part of `verify.js`) because it spawns a server.
+- The same loop is tested on the streaming lane: `node aura-backend/stream-route.test.js`.
+  The stub answers Groq with two SSE deltas and `[DONE]`, and a short derailed draft
+  must never reach the page. 9 checks, no keys, no network.
+- That test found the stream lane's own hole: a draft under 90 characters skipped the
+  head gate, so `"Main hoon Nemotron…"` was flushed unchecked, and a dropped draft was
+  never rewritten or stored. The flush now runs `needsRewrite`, and a dropped draft is
+  repaired, shown and remembered, exactly as in the proxy lane.
 - That route test found two real faults the module test could not: the correction note
   was cut by the 6000-char system slice (now a user turn), and `geminiText()` reassigned
   the `const brainLast`, so every successful call threw and the catch hid the answer
