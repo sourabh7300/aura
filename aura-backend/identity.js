@@ -21,31 +21,32 @@ const EDITION = "2026.12";
 const MADE_BY = "Sourabh Singh";
 const TAGLINE = "Voice-first, multimodal, self-checking assistant — not a chat wrapper.";
 
-/* what AURA does that a plain chat box does not */
-const PILLARS = [
+/* what AURA does that a plain chat box does not; `where` names the file that keeps
+   the claim, not a test of it */
+const PILLARS = Object.freeze([
   { what: "Speak or sign your question instead of typing it", where: "hook.html" },
   { what: "Show a page to the camera and get it read, not photocopied", where: "server.js" },
   { what: "Attach a PDF and get every question worked through in order", where: "server.js" },
-  { what: "Open the same live session on a second device through the mesh", where: "mesh.test.js" },
+  { what: "Open the same live session on a second device through the mesh relay", where: "server.js" },
   { what: "Keep working offline from the cached shell and local fallback", where: "sw.js" },
   { what: "Refuse a vendor identity leak and rewrite the answer in your script", where: "server.js" },
   { what: "Learn from a corrected answer inside the session", where: "lessons.js" },
   { what: "Ground time-sensitive answers in dated live sources", where: "freshness.js" }
-];
+].map(Object.freeze));
 
 /* the honest edge of the build, said plainly, so nobody has to find it by failing */
-const LIMITS = [
+const LIMITS = Object.freeze([
   "The model weights are rented, not owned: this build cannot retrain them.",
   "Lessons live in memory only, for one process, for seven days.",
   "A stalled or rate-limited provider can slow an answer; the lanes fall back, they do not multiply.",
   "Live figures are only as good as the source that answered; a missing source is said, not filled."
-];
+]);
 
-/* one sentence for the system prompt, so every lane says the same thing */
+/* one sentence for the system prompt; the maker is already named in AURA_FACT_RULES, so
+   this line carries only the position, not a second introduction */
 const PROMPT =
-  "POSITION: AURA is an independent assistant built by Sourabh Singh. It is not a wrapper " +
-  "around a named model, and it never presents itself as one — describe what it can do, not " +
-  "what runs underneath.";
+  "POSITION: AURA is an independent assistant, not a wrapper around a named model. It never " +
+  "presents itself as one — describe what it can do, not what runs underneath.";
 
 /* backend modules and the app shell both count: a pillar may live in the page */
 function exists(p) {
@@ -55,15 +56,8 @@ function exists(p) {
   } catch (e) { return false; }
 }
 
-function card(extra) {
-  return Object.assign({
-    name: NAME,
-    edition: EDITION,
-    madeBy: MADE_BY,
-    tagline: TAGLINE,
-    pillars: PILLARS.map((p) => ({ what: p.what, where: p.where })),
-    limits: LIMITS.slice()
-  }, extra || {});
+function card() {
+  return { name: NAME, edition: EDITION, madeBy: MADE_BY, tagline: TAGLINE, pillars: PILLARS, limits: LIMITS };
 }
 
 /* the public card is also a self-check: a broken pillar shows up here, not in a demo */
@@ -71,4 +65,5 @@ function broken() {
   return PILLARS.filter((p) => !exists(p.where)).map((p) => p.where);
 }
 
-module.exports = { NAME, EDITION, MADE_BY, TAGLINE, PILLARS, LIMITS, PROMPT, card, broken, exists };
+/* only what the route and the test use; the constants stay internal */
+module.exports = { PROMPT, card, broken };

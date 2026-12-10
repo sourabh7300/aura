@@ -23,6 +23,7 @@ ok("name, edition and maker are set", c.name === "AURA" && !!c.edition && !!c.ma
 ok("a tagline says what it is", typeof c.tagline === "string" && c.tagline.length > 20, c.tagline);
 ok("there are real pillars", c.pillars.length >= 6, c.pillars.length);
 ok("the limits are stated too", c.limits.length >= 3, c.limits.length);
+ok("the card carries no live counter", !("uptimeSec" in c) && !("lessons" in c) && !("node" in c), Object.keys(c));
 
 console.log("\nidentity: every claim is kept by the build");
 const gone = I.broken();

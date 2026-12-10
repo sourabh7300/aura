@@ -2290,15 +2290,11 @@ app.get("/v1/ping", (req, res) => {
 });
 
 /* PUBLIC IDENTITY — what AURA is, in its own words. A judge, a directory or another
-   tool can read this without a key: it carries the build, the pillars and the limits,
-   and no personal data and no vendor name. */
+   tool can read this without a key: the card plus the build that answered. No personal
+   data, no vendor name, and no live counter: uptime and lesson counts belong on
+   /health, and they made this card change on every request. */
 app.get("/v1/identity", (req, res) => {
-  res.json(Object.assign({ ok: true }, IDENTITY.card({
-    build: BUILD,
-    node: process.version,
-    uptimeSec: Math.round(process.uptime()),
-    lessons: LESSONS ? LESSONS.stats() : null
-  })));
+  res.json(Object.assign({ ok: true, build: BUILD }, IDENTITY.card()));
 });
 
 /* ================= ZEUS MESH — video-style multi-device control (Sourabh's design) =================

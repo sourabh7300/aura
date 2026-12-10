@@ -2,8 +2,9 @@
 
    A judge can run this once and read a number. It is a PRODUCT-LAYER benchmark,
    not a model benchmark: it scores the parts this build owns — the identity guard,
-   the script guard, grounding, the evidence gate, the lesson ring and the identity
-   card. It needs no key and no network, so the same cases run on any machine.
+   the script guard, grounding, the evidence gate and the lesson ring. The identity
+   card has its own suite (identity.test.js), so it is not scored twice here. It needs
+   no key and no network, so the same cases run on any machine.
 
    The cases are taken from real failures that reached the live site. A pass means
    that class of failure is still closed. A new case is added only when a real
@@ -20,7 +21,6 @@ const V = require("./versions");
 const FR = require("./freshness");
 const GATE = require("./evidence-gate");
 const L = require("./lessons");
-const ID = require("./identity");
 
 /* the guard lives inside server.js; lift it the same way answer-guard.test.js does */
 const src = fs.readFileSync(path.join(__dirname, "server.js"), "utf8");
@@ -99,18 +99,7 @@ const CASES = [
   ["memory", "the rejected draft is not sent back", () => {
     const b = L.block("tum kaun ho bhai");
     return /RULE:/.test(b) && !/Nemotron/.test(b);
-  }],
-
-  /* F. identity card — the public claims match the build */
-  ["identity card", "every pillar names a file that exists", () => ID.broken().length === 0],
-  ["identity card", "the card names no model or lab", () => {
-    const c = ID.card();
-    const text = [c.name, c.tagline, ID.PROMPT].concat(c.pillars.map(p => p.what), c.limits).join(" ");
-    return !/\b(gpt-?[0-9o][\w.]*|chatgpt|gemini|claude|llama|qwen|mistral|codestral|nemotron|deepseek|phi-?[0-9]|gemma|openai|anthropic|nvidia)\b/i.test(text);
-  }],
-  ["identity card", "the limits are stated", () => ID.card().limits.length >= 3],
-  ["identity card", "the public route is registered and open", () =>
-    /app\.get\("\/v1\/identity"/.test(src) && /req\.path === "\/v1\/identity"/.test(src)]
+  }]
 ];
 
 L.reset();
@@ -132,10 +121,10 @@ const percent = Math.round((pass / total) * 100);
 const grade = percent >= 95 ? "A+" : percent >= 90 ? "A" : percent >= 80 ? "B" : "C";
 
 if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ suite: "aura-product-layer", edition: ID.EDITION, pass, total, percent, grade, floor: FLOOR, areas: byArea }, null, 2));
+  console.log(JSON.stringify({ suite: "aura-product-layer", pass, total, percent, grade, floor: FLOOR, areas: byArea }, null, 2));
 } else {
-  console.log("AURA product-layer benchmark · edition " + ID.EDITION);
-  console.log("(identity, script, grounding, evidence, memory, identity card — no weights)");
+  console.log("AURA product-layer benchmark");
+  console.log("(identity, script, grounding, evidence, memory — no weights)");
   for (const area of Object.keys(byArea)) {
     const a = byArea[area];
     console.log("  " + area.padEnd(13) + a.pass + "/" + a.total + "  " + Math.round((a.pass / a.total) * 100) + "%");

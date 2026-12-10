@@ -19,7 +19,7 @@ Tagline: *Voice-first, multimodal, self-checking assistant — not a chat wrappe
 | Speak or sign the question instead of typing it | `hook.html` |
 | Show a page to the camera and get it read, not photocopied | `server.js` |
 | Attach a PDF and get every question worked through in order | `server.js` |
-| Open the same live session on a second device through the mesh | `mesh.test.js` |
+| Open the same live session on a second device through the mesh relay | `server.js` |
 | Keep working offline from the cached shell and local fallback | `sw.js` |
 | Refuse a vendor identity leak and rewrite in your script | `server.js` |
 | Learn from a corrected answer inside the session | `lessons.js` |
@@ -38,9 +38,9 @@ pillar is removed from the build, the card fails before a judge sees it.
 
 ## The score
 
-`node aura-backend/benchmark.js` runs 29 frozen cases from real failures, across six
-areas: identity, script, grounding, evidence gate, lesson memory and the identity card.
-It needs no key and no network. It prints a score and a grade, and exits 1 below 90%.
+`node aura-backend/benchmark.js` runs 25 frozen cases from real failures, across five
+areas: identity, script, grounding, evidence gate and lesson memory. It needs no key
+and no network. It prints a score and a grade, and exits 1 below 90%.
 A pass means that class of failure is still closed. The score falls when a rule breaks;
 add a case only after a real failure, never to lift the number.
 

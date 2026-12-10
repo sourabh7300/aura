@@ -286,9 +286,9 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
 - The card names no model or lab, and the test rejects one. Keep the limits section; a
   judge trusts a card with edges more than one that claims everything.
 - `/v1/identity` is a public path: no key, no personal data, no lesson text.
-- `aura-backend/benchmark.js` prints one score for the product layer: 29 frozen cases
-  from real failures, in six areas (identity, script, grounding, evidence gate, memory,
-  identity card). No key, no network. It exits 1 below 90%, so it is a regression gate
+- `aura-backend/benchmark.js` prints one score for the product layer: 25 frozen cases
+  from real failures, in five areas (identity, script, grounding, evidence gate, memory).
+  No key, no network. It exits 1 below 90%, so it is a regression gate
   as well as a number. This is not a model benchmark: the weights are rented, so the
   cases test the layer this build owns.
 
