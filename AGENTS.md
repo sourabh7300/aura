@@ -294,7 +294,9 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   judge trusts a card with edges more than one that claims everything.
 - `/v1/identity` is a public path: no key, no personal data, no lesson text.
 - `srcBuild` in `/health` is no longer a hand-written label. `source-stamp.js` hashes the
-  backend sources at boot, so the value follows the bytes. `node aura-backend/check-live-build.js`
+  backend sources at boot, so the value follows the bytes. Line endings are folded
+  (CRLF → LF) before hashing: Windows and git disagree about them, and the live copy is
+  the LF one. Do not hash raw bytes again; publish-all catches it as a false drift. `node aura-backend/check-live-build.js`
   compares that live stamp with this repo and exits 1 on drift; publish-all runs the same
   check after the Render restart. Do not bring back a typed build string.
 - `aura-backend/benchmark.js` prints one score for the product layer: 25 frozen cases
