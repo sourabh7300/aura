@@ -88,15 +88,15 @@ function attachAudioWs(server, deps) {
 
   server.on("upgrade", (req, socket, head) => {
     let pathname = "/";
-    try { pathname = new URL(req.url, "http://x").pathname; } catch (e) { dbg("audio-ws.js:91", e); }
+    try { pathname = new URL(req.url, "http://x").pathname; } catch (e) { dbg(e); }
     if (pathname !== "/ws/audio") return; /* let anything else 404 normally */
-    if (!originOk(req)) { try { socket.write("HTTP/1.1 403 Forbidden\r\n\r\n"); } catch (e) { dbg("audio-ws.js:93", e); } try { socket.destroy(); } catch (e) { dbg("audio-ws.js:93", e); } return; }
+    if (!originOk(req)) { try { socket.write("HTTP/1.1 403 Forbidden\r\n\r\n"); } catch (e) { dbg(e); } try { socket.destroy(); } catch (e) { dbg(e); } return; }
     wss.handleUpgrade(req, socket, head, ws => wss.emit("connection", ws, req));
   });
 
   wss.on("connection", ws => {
     const st = { chunks: [], bytes: 0, rate: 16000, lang: "en", running: false, alive: true, startedAt: 0, history: [] };
-    const send = o => { try { if (ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) { dbg("audio-ws.js:99", e); } };
+    const send = o => { try { if (ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) { dbg(e); } };
     send({ type: "ready", sampleRate: st.rate, maxSeconds: 20 });
 
     const reset = () => { st.chunks = []; st.bytes = 0; st.running = false; };
@@ -141,7 +141,7 @@ function attachAudioWs(server, deps) {
           try {
             const audio = await d.tts(sent.slice(0, 700), st.lang);
             if (audio && audio.buf) send({ type: "audio", mime: audio.type || "audio/mpeg", data: Buffer.from(audio.buf).toString("base64") });
-          } catch (e) { dbg("audio-ws.js:144", e); }
+          } catch (e) { dbg(e); }
         }
         send({ type: "done", totalMs: Date.now() - started });
       } catch (e) {
@@ -175,7 +175,7 @@ function attachAudioWs(server, deps) {
   });
 
   const timer = setInterval(() => {
-    wss.clients.forEach(ws => { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "ping" })); } catch (e) { dbg("audio-ws.js:178", e); } });
+    wss.clients.forEach(ws => { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "ping" })); } catch (e) { dbg(e); } });
   }, 25_000);
   if (timer.unref) timer.unref();
 

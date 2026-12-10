@@ -246,7 +246,7 @@ function createRag(opts) {
     const b = await warm(owner);
     const had = b.files.delete(id);
     const doc = fileDoc(owner, id);
-    if (doc) { try { await doc.delete(); } catch (e) { dbg("rag.js:249", e); } }
+    if (doc) { try { await doc.delete(); } catch (e) { dbg(e); } }
     return had;
   }
 
@@ -258,7 +258,7 @@ function createRag(opts) {
       try {
         const snap = await inst.collection("aura_rag").doc(ownerKey(owner)).collection("files").listDocuments();
         await Promise.all(snap.map(d => d.delete().catch(() => {})));
-      } catch (e) { dbg("rag.js:261", e); }
+      } catch (e) { dbg(e); }
     }
     return true;
   }

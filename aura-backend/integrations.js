@@ -48,7 +48,7 @@ function key() {
   try {
     const raw = fs.readFileSync(KEYFILE, "utf8").trim();
     if (/^[0-9a-f]{64}$/i.test(raw)) return Buffer.from(raw, "hex");
-  } catch (e) { dbg("integrations.js:51", e); }
+  } catch (e) { dbg(e); }
   const fresh = crypto.randomBytes(32);
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });

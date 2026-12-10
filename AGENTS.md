@@ -305,16 +305,17 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 
-- `aura-backend/debug.js` exports `dbg(place, error)`. Under `AURA_DEBUG` it prints one
-  line, `[caught] file.js:line — message`, and it redacts `key=` values and key-shaped
+- `aura-backend/debug.js` exports `dbg(error)`. Under `AURA_DEBUG` it prints one line,
+  `[caught] file.js:line — message`, and it redacts `key=` values and key-shaped
   strings, because an error can carry a request URL. Without `AURA_DEBUG` it prints
-  nothing, so a normal run stays quiet.
+  nothing, so a normal run stays quiet; any value, including `0`, counts as off.
 - Every empty catch in the backend modules now calls it: 114 places. A new empty catch
   is a review defect. The Gemini text lane returned nothing for months because one
   empty catch dropped the answer's error, so this is not cosmetic.
-- The label is the file and the catch line, so a boot log names the exact place. The
-  browser code inside `admin-ui.js` has its own empty promise catch; it cannot use this
-  helper (no `process` in the page), so it stays as it is.
+- The place is read from the stack at runtime, so it is always right. Do not pass a
+  typed file or line: that label goes wrong on the next edit above it. The browser code
+  inside `admin-ui.js` has its own empty promise catch; it cannot use this helper (no
+  `process` in the page), so it stays as it is.
 
 ## Security and privacy
 

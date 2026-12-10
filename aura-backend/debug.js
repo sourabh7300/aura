@@ -5,8 +5,9 @@
    helper gives every empty catch a voice, but only under AURA_DEBUG, so a normal
    run stays quiet and a bad one is explainable.
 
-   Error text can carry a request URL with an API key in it, so the line redacts
-   key-shaped strings before it prints.
+   The place is read from the stack, not typed into each call: a hand-written
+   "server.js:230" goes wrong on the next edit above it. Error text can carry a
+   request URL with an API key in it, so key-shaped strings are redacted first.
    ============================================================================ */
 "use strict";
 
@@ -19,13 +20,23 @@ function redact(text) {
     .replace(KEYISH, "[redacted]");
 }
 
-function dbg(where, e) {
-  if (process.env.AURA_DEBUG !== "1" && !process.env.AURA_DEBUG) return;
-  const detail = e && typeof e === "object"
-    ? (typeof e.message === "string" && e.message ? e.message : String(e))
-    : String(e == null ? "no detail" : e);
+/* the first frame outside this file, as file.js:line */
+function place() {
+  const stack = String(new Error().stack || "").split("\n");
+  for (let i = 1; i < stack.length; i++) {
+    const m = stack[i].match(/\(?([^()\s]+):(\d+):\d+\)?$/);
+    if (!m || /[\\/]debug\.js$/.test(m[1])) continue;
+    return m[1].split(/[\\/]/).pop() + ":" + m[2];
+  }
+  return "?";
+}
+
+function dbg(e) {
+  const flag = process.env.AURA_DEBUG;
+  if (!flag || flag === "0") return;
+  const detail = (e && (e.message || e)) || "no detail";
   try {
-    console.log("[caught] " + redact(where) + " — " + redact(detail).replace(/\s+/g, " ").slice(0, 200));
+    console.log("[caught] " + place() + " — " + redact(detail).replace(/\s+/g, " ").slice(0, 200));
   } catch (err) { /* logging must never break the caller */ }
 }
 

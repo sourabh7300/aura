@@ -21,15 +21,17 @@ function capture(fn) {
 
 const before = process.env.AURA_DEBUG;
 delete process.env.AURA_DEBUG;
-ok("silent without AURA_DEBUG", capture(() => D.dbg("server.js:1", new Error("boom"))).length === 0);
+ok("silent when AURA_DEBUG is unset", capture(() => D.dbg(new Error("boom"))).length === 0);
+process.env.AURA_DEBUG = "0";
+ok("silent when AURA_DEBUG is 0", capture(() => D.dbg(new Error("boom"))).length === 0);
 
 process.env.AURA_DEBUG = "1";
-const lines = capture(() => D.dbg("server.js:229", new Error("fetch failed")));
+const lines = capture(() => D.dbg(new Error("fetch failed")));
 ok("one line with AURA_DEBUG", lines.length === 1, lines);
-ok("the line names the place and the cause", /\[caught\] server\.js:229 — fetch failed/.test(lines[0] || ""), lines[0]);
-ok("a thrown string is logged too", /boom/.test(capture(() => D.dbg("x", "boom"))[0] || ""));
-ok("no error object is not a crash", /no detail/.test(capture(() => D.dbg("x", null))[0] || ""));
-ok("a very long message is cut", capture(() => D.dbg("x", new Error("a".repeat(500))))[0].length < 260);
+ok("the line names the place and the cause", /\[caught\] debug\.test\.js:\d+ — fetch failed/.test(lines[0] || ""), lines[0]);
+ok("a thrown string is logged too", /boom/.test(capture(() => D.dbg("boom"))[0] || ""));
+ok("no error object is not a crash", /no detail/.test(capture(() => D.dbg(null))[0] || ""));
+ok("a very long message is cut", capture(() => D.dbg(new Error("a".repeat(500))))[0].length < 260);
 
 console.log("\nredaction: a key never reaches the log");
 const u = D.redact("https://api.example.com?key=AIzaSyD-1234567890&q=1");

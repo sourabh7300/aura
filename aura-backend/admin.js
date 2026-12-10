@@ -442,7 +442,7 @@ function create(opts) {
   /* a plain GET on an API path should read as an API answer, not the page */
   router.all("/api/admin/*", (req, res) => res.status(404).json({ error: "No such control-room route." }));
 
-  const sweep = setInterval(() => { try { sessions.get("__sweep__"); } catch (e) { dbg("admin.js:445", e); } }, 10 * 60 * 1000);
+  const sweep = setInterval(() => { try { sessions.get("__sweep__"); } catch (e) { dbg(e); } }, 10 * 60 * 1000);
   if (sweep && typeof sweep.unref === "function") sweep.unref();
 
   return { router, config: cfg, sessions, throttle, audit: auditLog };

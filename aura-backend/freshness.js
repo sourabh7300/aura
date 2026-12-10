@@ -102,7 +102,7 @@ function officialVersion(url, body) {
         const ver = String(lts.version || "").replace(/^v/, "");
         return { raw: ver, excerpt: "Node.js " + ver + " ('" + lts.lts + "') is the Active LTS release, published " + (lts.date || "recently") + "." };
       }
-    } catch (e) { dbg("freshness.js:105", e); }
+    } catch (e) { dbg(e); }
     return null;
   }
   const text = b.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
