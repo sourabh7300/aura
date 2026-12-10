@@ -19,17 +19,46 @@ function capture(fn) {
   return lines;
 }
 
-console.log("count: every caught error is counted, printed or not");
-const n0 = D.stats().caught;
-ok("stats is a bare count", JSON.stringify(D.stats()) === JSON.stringify({ caught: n0 }), D.stats());
+console.log("count: a best-effort miss is not a defect");
+const miss = [
+  "ENOENT: no such file or directory, scandir 'C:\\Python'",
+  "offline stub: https://news.google.com/rss/search?q=x",
+  "fetch failed",
+  "TypeError: fetch failed",
+  "Unexpected token < in JSON at position 0",
+  "The operation was aborted",
+  "HTTP 429",
+  "rate limit reached"
+];
+const defects = [
+  "TypeError: Assignment to constant variable.",
+  "Cannot read properties of undefined (reading 'parts')",
+  "x is not a function",
+  "ReferenceError: dbg is not defined",
+  "undefined is not iterable"
+];
+ok("every expected miss is not a defect", miss.every(m => D.isUnexpected(m) === false), miss.filter(m => D.isUnexpected(m)));
+ok("every defect is not a miss", defects.every(m => D.isUnexpected(m) === true), defects.filter(m => !D.isUnexpected(m)));
+
+console.log("\ncount: caught rises always, unexpected only on a defect");
+const n0 = D.stats().caught, u0 = D.stats().unexpected;
+ok("stats are two counts", JSON.stringify(D.stats()) === JSON.stringify({ caught: n0, unexpected: u0 }), D.stats());
+D.dbg(new Error("ENOENT: no such file"));
+let s = D.stats();
+ok("an expected miss joins caught only", s.caught === n0 + 1 && s.unexpected === u0, s);
+D.dbg(new Error("Assignment to constant variable."));
+s = D.stats();
+ok("a defect raises unexpected too", s.caught === n0 + 2 && s.unexpected === u0 + 1, s);
 
 const before = process.env.AURA_DEBUG;
 delete process.env.AURA_DEBUG;
+let c = D.stats().caught;
 ok("silent when AURA_DEBUG is unset", capture(() => D.dbg(new Error("boom"))).length === 0);
-ok("a silent catch still counts", D.stats().caught === n0 + 1, D.stats());
+ok("a silent catch still counts", D.stats().caught === c + 1, D.stats());
 process.env.AURA_DEBUG = "0";
+c = D.stats().caught;
 ok("silent when AURA_DEBUG is 0", capture(() => D.dbg(new Error("boom"))).length === 0);
-ok("a 0 flag still counts", D.stats().caught === n0 + 2, D.stats());
+ok("a 0 flag still counts", D.stats().caught === c + 1, D.stats());
 
 process.env.AURA_DEBUG = "1";
 const lines = capture(() => D.dbg(new Error("fetch failed")));

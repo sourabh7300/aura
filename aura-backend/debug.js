@@ -31,14 +31,26 @@ function place() {
   return "?";
 }
 
-/* every caught error is counted, even when the line is not printed: /health then
-   shows that something failed without exposing what or where */
-let caught = 0;
+/* A best-effort miss is not a fault. A missing Python folder, an offline search
+   lane or a provider that refuses one key happens on every boot and would make a
+   raw count climb forever. So two things are counted: every call (caught), and the
+   ones that look like a defect in our own code (unexpected). /health shows both;
+   the second is the number worth reading. */
+let caught = 0, expected = 0;
+const MISS = /(\bENOENT\b|\bENOTDIR\b|\bEACCES\b|\bECONN|\bENETUNREACH\b|\bEAI_AGAIN\b|aborted|abort error|socket hang up|fetch failed|network|offline stub|Unexpected token|not valid JSON|JSON parse|\bHTTP [45]\d\d\b|rate.?limit|\b(?:401|403|404|429)\b)/i;
+const DEFECT = /(TypeError|ReferenceError|RangeError|SyntaxError|is not a function|is not defined|Cannot read|Cannot set propert|Assignment to constant|not iterable|out of range)/;
 
-function stats() { return { caught }; }
+/* a defect-shaped message that is not one of the known expected misses */
+function isUnexpected(e) {
+  const msg = String((e && (e.message || e)) || "").replace(/\s+/g, " ");
+  return DEFECT.test(msg) && !MISS.test(msg);
+}
+
+function stats() { return { caught, unexpected: caught - expected }; }
 
 function dbg(e) {
   caught++;
+  if (!isUnexpected(e)) expected++;
   const flag = process.env.AURA_DEBUG;
   if (!flag || flag === "0") return;
   const detail = (e && (e.message || e)) || "no detail";
@@ -47,4 +59,4 @@ function dbg(e) {
   } catch (err) { /* logging must never break the caller */ }
 }
 
-module.exports = { dbg, redact, stats };
+module.exports = { dbg, redact, stats, isUnexpected };

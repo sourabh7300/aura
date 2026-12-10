@@ -312,9 +312,13 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
 - Every empty catch in the backend modules now calls it: 114 places. A new empty catch
   is a review defect. The Gemini text lane returned nothing for months because one
   empty catch dropped the answer's error, so this is not cosmetic.
-- `GET /health` shows `errors: { caught: n }`. The count rises even with AURA_DEBUG off,
-  so a quiet failure is still visible. It is a bare count: no message, no file, no user
-  text. Read the same number as a rate, not a verdict — one failed search is normal.
+- `GET /health` shows `errors: { caught, unexpected }`. Counts only — no message, no
+  file, no user text. `caught` rises on every caught error; `unexpected` rises only when
+  the message looks like a defect in our own code (a `TypeError`, `is not a function`,
+  `Cannot read`). Known best-effort misses (ENOENT, network, abort, JSON, 401/403/404/429)
+  stay out of `unexpected`, so a normal boot shows several caught and zero unexpected.
+  Read `unexpected` as the fault number. A new expected case belongs in the MISS list
+  with a test, not by lowering the bar.
 - The place is read from the stack at runtime, so it is always right. Do not pass a
   typed file or line: that label goes wrong on the next edit above it. The browser code
   inside `admin-ui.js` has its own empty promise catch; it cannot use this helper (no
