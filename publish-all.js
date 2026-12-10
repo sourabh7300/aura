@@ -228,6 +228,16 @@ async function backend() {
   if (!restarted) bad("backend restart", "no restart seen in ~4 min — check the Render dashboard");
   else if (!mirrored) ok("backend unchanged", "no redeploy needed");
 
+  /* the restart proves new code booted; the stamp proves it is THIS code */
+  try {
+    const want = require(path.join(ROOT, "aura-backend", "source-stamp.js")).stamp();
+    const got = JSON.parse(await fetchText(BACKEND + "/health")).srcBuild;
+    if (got === want) ok("live build matches repo", want);
+    else bad("live build", "repo " + want + " · live " + (got || "no stamp — the host runs an older build"));
+  } catch (e) {
+    bad("live build check", String((e && e.message) || e).slice(0, 160));
+  }
+
   /* the actual promise: every own origin gets a CORS preflight */
   for (const origin of CORS_PROBES) {
     let passed = false;

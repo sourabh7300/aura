@@ -92,11 +92,11 @@ const KEY_POOL = [...new Set([
 /* BUILD MARKER — one request tells you which build the host is really serving.
    If /health does not show this string, the deploy did NOT land (stale build). */
 const BUILD = process.env.AURA_BUILD || "squad-v47";
-/* WHAT THIS FILE IS — a dashboard env var can hold any value (or an old one may be
-   left behind), which makes /health look stale even when the new code IS serving.
-   srcBuild is compiled into the source itself, so no env var can fake it: if /health
-   shows srcBuild = the value below, THIS code is live. */
-const SRC_BUILD = "squad-v37";
+/* WHAT THIS FILE IS — a hand-written marker goes stale the moment a file is edited,
+   and a dashboard env var can hold any value. So srcBuild is a SHA-256 of the
+   backend sources, computed here at boot: it follows the bytes, and
+   check-live-build.js compares it with the repo. A mismatch names a stale deploy. */
+const SRC_BUILD = (() => { try { return require("./source-stamp").stamp(); } catch (e) { return "unknown"; } })();
 const SECRET = process.env.SECRET || "";        // optional shared secret
 const REQUIRE_SECRET = process.env.REQUIRE_SECRET === "1";
 /* AUTOPILOT tick key — GitHub Actions presents this so the squad keeps working

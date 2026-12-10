@@ -39,8 +39,8 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 83 checks passed`: `node --check`
-  on every `aura-backend/*.js`, 33 suites (`aura`, `offline`, `squad`, `voice-mode`,
+5. `node verify.js` — the deploy gate. Must print `all 87 checks passed`: `node --check`
+  on every `aura-backend/*.js`, 34 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
@@ -286,6 +286,10 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
 - The card names no model or lab, and the test rejects one. Keep the limits section; a
   judge trusts a card with edges more than one that claims everything.
 - `/v1/identity` is a public path: no key, no personal data, no lesson text.
+- `srcBuild` in `/health` is no longer a hand-written label. `source-stamp.js` hashes the
+  backend sources at boot, so the value follows the bytes. `node aura-backend/check-live-build.js`
+  compares that live stamp with this repo and exits 1 on drift; publish-all runs the same
+  check after the Render restart. Do not bring back a typed build string.
 - `aura-backend/benchmark.js` prints one score for the product layer: 25 frozen cases
   from real failures, in five areas (identity, script, grounding, evidence gate, memory).
   No key, no network. It exits 1 below 90%, so it is a regression gate
