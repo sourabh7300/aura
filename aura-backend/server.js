@@ -3213,12 +3213,13 @@ function needsRewrite(q, text) { return derailedAnswer(q, text) || scriptMismatc
 /* one repair pass: hand the model its own bad draft and the two hard constraints */
 async function rewriteAnswer(messages, draft, req) {
   const q = lastUserMsg(messages);
-  const note = "Your previous draft was wrong for this request. Rewrite it now, obeying both rules:\n" +
-    "1) You are AURA. Never name or describe any model, lab or vendor behind you, and never introduce yourself — answer the user's actual question.\n" +
+  /* the bad draft is NOT pasted back: repeating a vendor claim primes the model to copy
+     it. The rule alone asks for a fresh answer (10 Dec 2026). */
+  const note = "FIX THE ANSWER: the earlier attempt was wrong for this request. Answer the user's actual question again, obeying both rules:\n" +
+    "1) You are AURA. Never name or describe any model, lab or vendor behind you, and never introduce yourself.\n" +
     "2) Match the user's script: " + (DEVANAGARI.test(q)
       ? "the user wrote Devanagari, so reply in Devanagari."
-      : (ROMAN_HINGLISH.test(q) ? "the user wrote Hindi/Urdu in Roman letters (Hinglish), so reply in Roman letters only — no Devanagari at all." : "the user wrote English, so reply in English.")) +
-    "\nPrevious draft (do not repeat it):\n" + String(draft || "").slice(0, 700);
+      : (ROMAN_HINGLISH.test(q) ? "the user wrote Hindi/Urdu in Roman letters (Hinglish), so reply in Roman letters only — no Devanagari at all." : "the user wrote English, so reply in English."));
   /* the note rides as a USER turn, not a system block: geminiText keeps only the first
      6000 chars of the system text and this note sat at the end of a longer prompt, so it
      was silently cut — the model saw no correction and repeated the draft (found 9 Dec
@@ -3266,11 +3267,11 @@ async function freshnessRepair(messages, draft, req, meta) {
       if (meta) meta.block = block;
     }
   } catch (e) { block = ""; }
+  /* the stale draft is not pasted back either: its numbers would be repeated */
   const note = "CURRENT DATE & TIME: " + now + "\n" +
-    "Rewrite the answer for the user's actual question. The previous draft is out of date (older sources or an older knowledge date) — fix the facts with what is true TODAY, never mention a cutoff, and never say you cannot reach current information: " +
+    "Answer the user's actual question again. The earlier answer was out of date (older sources or an older knowledge date) — fix the facts with what is true TODAY, never mention a cutoff, and never say you cannot reach current information: " +
     (block ? "use the LIVE WEB RESULTS below, name the value they show, and say which date it belongs to." : "no live results were found, so answer with what is stable and say in one short line that the newest figure is unconfirmed today.") +
-    " Never mention a training cutoff, a knowledge date or your own limits as the answer.\n\n" + block +
-    "\n\nPrevious draft (do not repeat its excuse):\n" + String(draft || "").slice(0, 600);
+    " Never mention a training cutoff, a knowledge date or your own limits as the answer.\n\n" + block;
   const m2 = messages.concat([{ role: "system", content: note }]);
   try { const g = await geminiText(m2, 1200); if (g && g.trim()) return g.trim(); } catch (e) {}
   try { const r = await reserveCall(m2, 1200, 0.4, req); if (r && r.trim()) return r.trim(); } catch (e) {}

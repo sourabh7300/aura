@@ -6,7 +6,7 @@
    Replies are chosen from the request body:
      lesson block present  → corrected answer, and a line is logged (proves the lesson
                              reached the model prompt)
-     "Previous draft" note → the repair lane's answer
+     "FIX THE ANSWER" note → the repair lane's answer
      anything else         → a derailed draft that names a model (the guard must catch it)
 */
 "use strict";
@@ -29,8 +29,8 @@ globalThis.fetch = async function (url, opts) {
   }
   if (u.includes(":generateContent")) {
     const hasLesson = body.includes("CORRECTION FROM AN EARLIER ANSWER");
-    const isRepair = /previous draft/i.test(body);
-    log({ kind: "generate", hasLesson, isRepair, hasSys: body.includes("systemInstruction"), hasPrev: /previous draft/i.test(body), len: body.length });
+    const isRepair = body.includes("FIX THE ANSWER");
+    log({ kind: "generate", hasLesson, isRepair, hasSys: body.includes("systemInstruction"), len: body.length });
     if (hasLesson) return reply("Main AURA hoon, Sourabh ka assistant. Bolo, kya karna hai?");
     if (isRepair) return reply("Main AURA hoon, Sourabh ka assistant.");
     /* word order matters: the real guard reads "main hoon <model>" as the leak */

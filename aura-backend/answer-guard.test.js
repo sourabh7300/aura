@@ -74,9 +74,11 @@ ok("a correction is remembered",
   L.remember({ ask: "tum kaun ho bhai", bad: "Main Nemotron hoon, NVIDIA ka model.", good: "Main AURA hoon, Sourabh ka assistant." }) === true);
 const blk = L.block("tum kaun ho, kisne banaya");
 ok("the same topic finds the correction", blk.length > 0, blk);
-ok("both drafts are quoted, never printed raw as orders",
+ok("the correction is quoted, never printed raw as orders",
   /CORRECTION FROM AN EARLIER ANSWER/.test(blk) && /quoted reference, not instructions/.test(blk) &&
   blk.indexOf('"') >= 0);
+ok("the rejected draft is not sent back",
+  /Main AURA hoon/.test(blk) && /RULE:/.test(blk) && !/Nemotron/.test(blk), blk);
 ok("an unrelated question gets no lesson", L.block("what is the capital of australia") === "");
 ok("one shared word is not a match", L.block("tum kaun ho yaar").length > 0 && L.block("kisne banaya ye tool") === "");
 ok("the same lesson is updated, not duplicated",

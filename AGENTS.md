@@ -256,7 +256,11 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   stores the pair: the question, the rejected draft, the corrected answer.
 - `withLessons()` runs in both chat lanes before grounding. A later question that shares
   at least two significant words gets one system block, `CORRECTION FROM AN EARLIER
-  ANSWER`, with all three fields quoted as reference, not instructions.
+  ANSWER`, with the question, the corrected answer and the rule quoted as reference, not
+  instructions.
+- The rejected draft never goes back into a prompt, here or in a repair call. A vendor
+  claim pasted into the prompt primes the model to copy it. Send the rule and the
+  corrected answer only; the bad draft stays in the ring for the duplicate test.
 - Nothing is written to disk. User questions stay in the process and a restart forgets
   them; that is deliberate, not a missing feature. `GET /health` shows `lessons` counts
   only (entries, repeats), never text.
