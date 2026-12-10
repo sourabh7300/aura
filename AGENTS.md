@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 76 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 78 checks passed`: `node --check`
   on every `aura-backend/*.js`, 31 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
@@ -262,6 +262,15 @@ passes (`1`); a press three seconds old is refused (`false`, `0`).
   only (entries, repeats), never text.
 - Do not widen the match below two words: one shared word pulled the wrong correction
   into unrelated questions. Do not store raw text in the health payload or in git.
+- Test the path, not only the module: `node aura-backend/lessons-route.test.js` boots the
+  real server with an offline fetch stub (`lessons-route.stub.js`), posts to
+  `/v1/chat/completions` — the route the page uses — and checks the rewrite, the lesson
+  in `/health`, and the correction block in the next prompt. 8 checks, no keys, no
+  network. It is standalone (not part of `verify.js`) because it spawns a server.
+- That route test found two real faults the module test could not: the correction note
+  was cut by the 6000-char system slice (now a user turn), and `geminiText()` reassigned
+  the `const brainLast`, so every successful call threw and the catch hid the answer
+  (now `Object.assign`).
 
 ## Security and privacy
 

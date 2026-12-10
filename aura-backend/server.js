@@ -3219,7 +3219,11 @@ async function rewriteAnswer(messages, draft, req) {
       ? "the user wrote Devanagari, so reply in Devanagari."
       : (ROMAN_HINGLISH.test(q) ? "the user wrote Hindi/Urdu in Roman letters (Hinglish), so reply in Roman letters only — no Devanagari at all." : "the user wrote English, so reply in English.")) +
     "\nPrevious draft (do not repeat it):\n" + String(draft || "").slice(0, 700);
-  const m2 = messages.concat([{ role: "system", content: note }]);
+  /* the note rides as a USER turn, not a system block: geminiText keeps only the first
+     6000 chars of the system text and this note sat at the end of a longer prompt, so it
+     was silently cut — the model saw no correction and repeated the draft (found 9 Dec
+     2026 by the route test, not by the module test) */
+  const m2 = messages.concat([{ role: "user", content: note }]);
   try { const g = await geminiText(m2, 1200); if (g && g.trim()) return g.trim(); } catch (e) {}
   try { const r = await reserveCall(m2, 1200, 0.4, req); if (r && r.trim()) return r.trim(); } catch (e) {}
   return "";
@@ -4869,7 +4873,10 @@ async function geminiText(messages, maxTok) {
       const j = await r.json();
       const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
         .filter(p => p && !p.thought).map(p => p.text || "").join("").trim();
-      if (t) { brainLast = { at: Date.now(), ok: true, via: "gemini", model, status: 200, note: "voice" }; return t; }
+      /* brainLast is const: reassigning it threw after every successful call and the
+         catch swallowed the result, so this lane never returned text (found by the
+         route test 10 Dec 2026) */
+      if (t) { Object.assign(brainLast, { at: Date.now(), ok: true, via: "gemini", model, status: 200, note: "voice" }); return t; }
     } catch (e) {}
   }
   return null;
