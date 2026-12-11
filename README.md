@@ -1,20 +1,32 @@
-[![LIVE DEMO](https://img.shields.io/badge/▶_LIVE_DEMO-verified_working-00d4aa?style=for-the-badge&logo=vercel&logoColor=white)](https://sourabh7300.github.io/aura/aura.html)
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Working-00d4aa?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sourabh7300.github.io/aura/aura.html)
+[![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
 
-**🧬 AURA — Adaptive Universal Reasoning Assistant** — ✅ verified live (2026-09-26): returns HTTP 200, fully functional.
-
----
 # AURA — Adaptive Universal Reasoning Assistant
 
-A holographic AI assistant built as a single self-contained file with zero frameworks:
-hand-rolled 3D particle core, voice I/O, and a multi-brain cloud architecture.
+**A voice-first, open-access AI assistant with live web research, document RAG, vision, memory, and a holographic interface.**
 
-| Live | URL |
+AURA turns a browser into an intelligent workspace: ask questions in English or Hinglish, speak naturally, upload PDFs, generate images, inspect live sources, and automate complex tasks through the KRATOS Squad.
+
+## Try it now
+
+| Mode | Link |
 |---|---|
-| **Standalone** | https://sourabh7300.github.io/aura/ |
-| **In the portfolio** | https://sourabh7300.github.io/aura.html |
+| **Recommended demo** | [Open AURA](https://sourabh7300.github.io/aura/aura.html) |
+| **Standalone demo** | [Open standalone](https://sourabh7300.github.io/aura/) |
+| **Source preview** | [Read `aura.html`](aura.html) |
+
+> No API key is needed from visitors. Bring your own hosted backend credentials for private deployment.
+
+## 30-second demo
+
+1. Open the live demo.
+2. Ask: `Mujhe photosynthesis simple Hinglish me samjhao`.
+3. Upload a PDF and ask a question with page citations.
+4. Enable voice mode and continue the conversation hands-free.
+5. Ask for live weather, news, or scores for grounded same-day results.
 
 ## What AURA can do
-
 - 🤖 **Agent mode** — plans, searches the live web, reads sources, self-corrects, answers with citations
 - 🧠 **Thinking brain** — evidence-gathering + reasoning with numbered sources on every fact
 - 🎙 **Live voice mode (ChatGPT-style)** — one tap on **🎙 VOICE MODE** and you just talk: continuous listening, the answer comes in the language you spoke (Hindi / Hinglish / English), speak over her to interrupt, and the ear reopens itself after every stream timeout
