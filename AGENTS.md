@@ -39,13 +39,13 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 97 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 103 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
    `tavily-keys`, `autonomy-cycle`, `evidence-gate`, `integrations`, `quantum-lane`,
-   `control-room`, `bot-desk`, `security`, `keyreport`, `versions`, `origins`) and
-   `build · standalone copy`.
+   `control-room`, `bot-desk`, `security`, `keyreport`, `versions`, `origins`, `study`)
+   and `build · standalone copy`.
 
 ### The control room's Bots tab
 
@@ -181,6 +181,18 @@ Spanish answer was read by an English voice.
   (`localStorage.aura_voice_lang`, set through `AURA_VOICE.setLang("ta")`), then English.
 - A language with no installed voice keeps its own tag and gets no wrong mouth: `pick()`
   returns null instead of an English voice for a non-English language.
+- Hinglish needs two Latin markers, not three ("bhai yeh theek hai" has two), and the
+  Hindi marker list carries the short glue words (`ki ke ka ko pe bhi yeh woh`) that make
+  a real Hinglish line count. Other languages keep the three-word bar, because one of
+  their common words (`hay`, `est`) also appears in English.
+- `pick()` asks the accent tag list (`pref`) before the voice names, so an installed
+  `en-IN` voice (Heera) beats an `en-US` one (Zira) that Windows happens to list first.
+  A female voice of the same tag wins. The name list is now only the fallback for tags
+  that do not match.
+- `pick()` prefers a female voice of the language over a male one that is listed first:
+  on a plain Windows box David, Mark, Zira are in install order, and AURA used to answer
+  as a man. `nearest()` gives Hinglish an `en-IN` voice when the device has one and the
+  line is Roman letters; Devanagari keeps its own tag and waits for a Hindi voice.
 - `parts()` cuts at sentence ends, not every 220 characters, so the read has a natural
   fall. `rateFor()` uses the language's own rate plus `aura_voice_rate` when set.
 
@@ -206,11 +218,42 @@ Owner report: "ek time ke baad reply dena band kar deti hai". Three causes, thre
 1. `POST /v1/chat/completions` holds a 50s guard (180s when the request streams). It
    closes the turn with `504` and a readable line, and the patched `res.json` drops any
    later write, so a half-finished answer cannot collide with it.
+   `chat-deadline.test.js` drives this for real: a stub upstream that never answers,
+   then checks the client gets one complete `504` JSON body, the socket closes, and the
+   server still answers `/health` and the next turn. `CHAT_DEADLINE_MS` /
+   `CHAT_STREAM_DEADLINE_MS` shorten the timer so the same path runs in ~4s
+   (`CHAT_DEADLINE_MS=1500 node chat-deadline.test.js`); leave them unset in production.
 2. The page gives a text turn 26s per attempt (70s for a file) instead of 45s, so the
    retry lands while the visitor is still waiting. A `504` shows a plain retry line, not
    "engine unreachable".
 3. `history` keeps 16 turns and is also capped at 9000 characters, so turn twenty does
    not send a 60 KB body that the provider answers in 30s+.
+
+## Study polls: ask, time, grade, explain (11 Dec 2026)
+
+Owner ask: AURA should run its own polls, take a learner deep into a topic, use them for
+practice, and explain every small step when the learner is stuck.
+
+- `aura-backend/study.js` is pure (no network). It reads "quiz me on X, college level"
+  into a topic and a level (`school` 90s, `college` 75s, `PhD` 120s), checks the model's
+  JSON poll (four different options, one answer index, a real explanation), and opens it
+  with a timer for the level.
+- The model writes the question; the answer key stays here. A reply of `1-4` / `A-D` is
+  graded against the stored key, never by a model. `grade()` records the seconds taken
+  and marks an answer past the timer as late; the key never reaches the page text.
+- `hint` gives one nudge (max two) without naming the option. `samjhao` gives a slow
+  step-by-step explanation of the open poll or the last answer. `easy` opens the same
+  topic one level down. `aur ek` / `ek aur` asks another on the same topic.
+- After the answer the page offers all three: "samjhao", "easy", "aur ek". A right
+  answer clears the misses on that topic; `weak()` feeds the missed topics into the next
+  poll prompt, so practice follows the learner.
+- The page paints the same text as a card (`studyPaint` in `aura.html`): level chip,
+  live timer bar, one row per option (click sends `2`), and the follow-up chips. The
+  server text stays the source, so history and every other client still read it. A
+  click never reveals the key; the server grades.
+- Memory is in the process only (no disk), like `lessons.js`. `/health` shows no study
+  text. `node aura-backend/study.test.js` boots the real route with an offline stub
+  (`study-route.stub.js`) and checks poll, hint, grade, explain, easy and the normal lane.
 
 ## Admin console: removed, do not bring it back
 

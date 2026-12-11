@@ -139,7 +139,7 @@
        a language with no installed voice still gets its own tag, never a wrong one. */
     var LANGS = {
       hi: { label: "Hindi", names: [/microsoft\s+(swara|kalpana|neerja)/i, /\bhindi\b/i, /google\s+hindi/i, /lekha|swara|kalpana/i], pref: ["hi-in", "hi"], rate: 0.93 },
-      en: { label: "English", names: [/microsoft\s+(neerja|heera|aria|jenny|eva|natasha)/i, /google\s+uk\s+english\s+female/i, /samantha|karen|moira|tessa|fiona|serena|victoria|allison|ava/i, /english\s+(india|united kingdom|australia)/i, /female/i, /google\s+us\s+english/i], pref: ["en-in", "en-gb", "en-us", "en-au", "en"], rate: 0.98 },
+      en: { label: "English", names: [/microsoft\s+(neerja|heera|aria|jenny|eva|natasha|zira|hazel|susan|linda|sonia|libby|michelle)/i, /google\s+uk\s+english\s+female/i, /samantha|karen|moira|tessa|fiona|serena|victoria|allison|ava/i, /english\s+(india|united kingdom|australia)/i, /female/i, /google\s+us\s+english/i], pref: ["en-in", "en-gb", "en-us", "en-au", "en"], rate: 0.98 },
       bn: { label: "Bengali", names: [/bengali|bangla/i], pref: ["bn-in", "bn-bd", "bn"], rate: 0.95 },
       ta: { label: "Tamil", names: [/tamil/i], pref: ["ta-in", "ta-lk", "ta"], rate: 0.95 },
       te: { label: "Telugu", names: [/telugu/i], pref: ["te-in", "te"], rate: 0.95 },
@@ -183,7 +183,7 @@
     var WORDS = [
       /* Hinglish is Hindi speech in Latin letters. Two markers are enough, and the words
          are ones English does not use, so an English line never takes the Hindi voice. */
-      ["hi", /\b(hai|hain|kya|kaise|kaisa|nahi|nahin|mujhe|tum|aap|karo|karna|batao|bata|accha|acha|theek|thik|kyun|kyu|kal|aaj|abhi|mera|meri|kitna|kitni|kaun|chahiye|hoga|hogi|raha|rahi|bahut|bohot|kuch|matlab|samjha|samjhao|dekho|bolo|kahan|namaste|shukriya)\b/gi],
+      ["hi", /\b(hai|hain|kya|kaise|kaisa|nahi|nahin|mujhe|tum|aap|karo|karna|batao|bata|accha|acha|theek|thik|kyun|kyu|kal|aaj|abhi|mera|meri|kitna|kitni|kaun|chahiye|hoga|hogi|raha|rahi|bahut|bohot|kuch|matlab|samjha|samjhao|dekho|bolo|kahan|namaste|shukriya|ki|ke|ka|ko|pe|bhi|woh|yeh|gaya|gayi|hone|liye|saath|zyada|thoda|baat|bhai|dost)\b/gi],
       ["es", /\b(el|los|las|que|como|para|pero|esta|esto|muy|gracias|porque|también|tambien|usted|hay)\b/gi],
       ["fr", /\b(les|des|une|vous|nous|avec|pour|dans|est|bonjour|merci|pourquoi|aussi)\b/gi],
       ["de", /\b(der|die|das|und|nicht|ist|ich|sie|mit|für|fur|danke|bitte|warum)\b/gi],
@@ -212,23 +212,60 @@
       for(var i = 0; i < SCRIPTS.length; i++) if(SCRIPTS[i][0].test(t)) return SCRIPTS[i][1];
       for(var w = 0; w < WORDS.length; w++){
         var m = t.match(WORDS[w][1]);
-        if(m && m.length >= 3) return WORDS[w][0];
+        /* HINGLISH IS TWO WORDS (10 Dec 2026): the list asked for three markers, but a
+           normal Hinglish line ("bhai yeh theek hai") carries two, so it fell through to
+           English and an American mouth read the Hindi words. Other languages keep the
+           higher bar: their single common word ("hay", "est") appears in English too. */
+        if(m && m.length >= (WORDS[w][0] === "hi" ? 2 : 3)) return WORDS[w][0];
       }
       return saved() || "en";
     }
+    /* A FEMALE VOICE FIRST (10 Dec 2026): on a plain Windows box the installed list is
+       David, Mark, Zira, and name order is install order, so the prefix pass handed every
+       English answer to a man. A male-only voice is used only when it is all there is. */
+    var MALE = /(david|mark|george|james|ryan|guy|male|prabhat|hemant|ravi)/i;
+    var FEMALE = /(zira|hazel|susan|linda|heera|neerja|kalpana|swara|lekha|aria|jenny|eva|samantha|karen|moira|tessa|fiona|serena|victoria|allison|ava|sonia|libby|michelle|female|woman)/i;
     function pick(lang){
       var list = voices(); if(!list.length) return null;
       var code = base(lang) || "en";
       var rule = LANGS[code] || LANGS.en;
+      /* THE ACCENT TAG DECIDES FIRST (10 Dec 2026): with Zira (en-US) and Heera (en-IN)
+         both installed, the name list returned Zira because Windows listed her first, so
+         an Indian persona answered in an American voice. Each language lists its accent
+         order, and that order is asked first; a female voice of the same tag wins. */
+      for(var p = 0; p < rule.pref.length; p++){
+        var m = null;
+        for(var j = 0; j < list.length; j++){
+          if(String(list[j].lang || "").toLowerCase().indexOf(rule.pref[p]) !== 0) continue;
+          var nm = String(list[j].name || "");
+          if(FEMALE.test(nm) && !MALE.test(nm)) return list[j];
+          if(!m) m = list[j];
+        }
+        if(m) return m;
+      }
+      /* then the voice families the table names, for tags that do not match */
       for(var w = 0; w < rule.names.length; w++){
         for(var i = 0; i < list.length; i++) if(rule.names[w].test(String(list[i].name || ""))) return list[i];
       }
-      for(var p = 0; p < rule.pref.length; p++){
-        for(var j = 0; j < list.length; j++) if(String(list[j].lang || "").toLowerCase().indexOf(rule.pref[p]) === 0) return list[j];
+      for(var f = 0; f < list.length; f++){
+        var fn = String(list[f].name || "");
+        if(FEMALE.test(fn) && !MALE.test(fn) && String(list[f].lang || "").toLowerCase().indexOf(code) === 0) return list[f];
       }
       /* NO WRONG MOUTH: a language with no installed voice keeps its own tag and the
          device default voice, instead of the English voice pretending it is Tamil */
       return code === "en" ? list[0] : null;
+    }
+    /* THE NEAREST INDIAN MOUTH (10 Dec 2026): a device with no Hindi voice used to read
+       Hinglish with whatever the default was, which on Windows is an American man. Hindi
+       words in Roman letters read well in an Indian English voice, so Hinglish takes en-IN
+       when the device has one. Devanagari keeps its own tag: only a Hindi voice can read it. */
+    function nearest(lang, text){
+      if(!lang || lang === "en") return null;
+      var t = String(text || "");
+      if(!/[A-Za-z]/.test(t) || /[\u0900-\u097F]/.test(t)) return null;
+      var list = voices();
+      for(var i = 0; i < list.length; i++) if(/^en[-_]in/i.test(String(list[i].lang || ""))) return list[i];
+      return null;
     }
     /* the tag an utterance must carry: an explicit full tag wins, then the chosen
        voice's own tag, then the first tag this language is published under */
@@ -319,7 +356,7 @@
       try{ if(nativeResume) nativeResume(); }catch(e){}
 
       var lang = langHint(said, o.lang);
-      var v = pick(lang);
+      var v = pick(lang) || nearest(lang, said);
       var list = parts(said, o.max);
       var queue = list.map(function(part, i){
         var u = new SpeechSynthesisUtterance(part);
@@ -413,6 +450,7 @@
       unlock: unlock,
       setLang: setLang,
       langOf: function(text, given){ return langHint(text, given); },
+      nearest: nearest,
       state: function(){
         var code = saved() || "en";
         var v = pick(code);
@@ -1522,6 +1560,9 @@
               messages: list,
               user_state: auraUserState(),
               notes: notePatch,
+              /* STUDY POLLS (11 Dec 2026): the id of the question AURA asked last, so the
+                 server grades the reply against the stored answer key, not a guess */
+              poll_id: window.__auraPollId || "",
               max_tokens: capTok, temperature: 0.45
             }),
             /* a whole worksheet needs real time — 42s cut it off mid-answer and the turn
@@ -1543,6 +1584,11 @@
             throw err;
           }
           var j = await r.json();
+          /* a study poll is graded by the server on the next turn, so its id is kept */
+          try{
+            if(j && j.poll && j.poll.id) window.__auraPollId = j.poll.done ? "" : j.poll.id;
+            else if(j && j.poll === null) window.__auraPollId = "";
+          }catch(e){}
           var t = String((((j.choices || [])[0] || {}).message || {}).content || "").trim();
           if(!t) throw new Error("empty reply");
           return t;
