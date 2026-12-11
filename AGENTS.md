@@ -238,8 +238,10 @@ practice, and explain every small step when the learner is stuck.
   into a topic and a level (`school` 90s, `college` 75s, `PhD` 120s), checks the model's
   JSON poll (four different options, one answer index, a real explanation), and opens it
   with a timer for the level.
-- The model writes the question; the answer key stays here. A reply of `1-4` / `A-D` is
-  graded against the stored key, never by a model. `grade()` records the seconds taken
+- The model writes the question; the answer key stays here. An explanation that argues
+  with itself ("550? Wait — ...") is rejected by `parsePoll` and the retry asks for the
+  clean reason only, so a rambling working-out never reaches a learner. A reply of
+  `1-4` / `A-D` is graded against the stored key, never by a model. `grade()` records the seconds taken
   and marks an answer past the timer as late; the key never reaches the page text.
 - `hint` gives one nudge (max two) without naming the option. `samjhao` gives a slow
   step-by-step explanation of the open poll or the last answer. `easy` opens the same
