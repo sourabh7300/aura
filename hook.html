@@ -3341,6 +3341,9 @@ function makeQR(text) {
              lastElementChild is that bar and rendering into it duplicated the answer */
           var span = last.querySelector(":scope > span") || last.children[1];
           if(!span || !span.textContent) return;
+          /* a rendered card (study poll, hint, result) is not a half-typed answer: writing
+             the raw reply into it wiped the card a second after it appeared (11 Dec) */
+          if(span.querySelector(".study")) return;
           if(!window.__auraLastReply) return;
           var want = String(window.__auraLastReply);
           if(span.__t0 === undefined) span.__t0 = Date.now();

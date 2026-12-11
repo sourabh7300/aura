@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 103 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 104 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, backend `answer-guard`, `freshness`, `search-focus`,
@@ -244,13 +244,24 @@ practice, and explain every small step when the learner is stuck.
 - `hint` gives one nudge (max two) without naming the option. `samjhao` gives a slow
   step-by-step explanation of the open poll or the last answer. `easy` opens the same
   topic one level down. `aur ek` / `ek aur` asks another on the same topic.
+- A confused learner ("samajh nahi aaya", "stuck", "confusing") with a question in
+  hand gets the slow explanation; with nothing in hand, one small poll one level down
+  with a lead line ("Let's make it concrete..."). A learning goal ("practice",
+  "revision", "exam") starts a poll on the named topic. `coachPoll()` holds that rule.
+- The page's reply watcher (`watchReplies` in `hook.html`) must skip a span that holds
+  a `.study` card. It writes the raw reply into the newest bubble, and without the
+  guard it wiped every card a second after it appeared.
 - After the answer the page offers all three: "samjhao", "easy", "aur ek". A right
   answer clears the misses on that topic; `weak()` feeds the missed topics into the next
   poll prompt, so practice follows the learner.
 - The page paints the same text as a card (`studyPaint` in `aura.html`): level chip,
   live timer bar, one row per option (click sends `2`), and the follow-up chips. The
   server text stays the source, so history and every other client still read it. A
-  click never reveals the key; the server grades.
+  click never reveals the key; the server grades. `tools/study-card-check.js` boots
+  headless Chrome over CDP and feeds the exact server text through `addMsg()`: it
+  asserts three cards, four option rows, the timer read from `Time: N seconds`, the
+  click payload, the chips, and that plain text stays plain (20 checks, runs in
+  `verify.js` as `ui · study cards`, prints SKIPPED when no Chrome is installed).
 - Memory is in the process only (no disk), like `lessons.js`. `/health` shows no study
   text. `node aura-backend/study.test.js` boots the real route with an offline stub
   (`study-route.stub.js`) and checks poll, hint, grade, explain, easy and the normal lane.

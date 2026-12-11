@@ -134,9 +134,26 @@ function checkPhone() {
   }];
 }
 
-/* ---------- 4. report ---------- */
+/* ---------- 5. the study cards (skips cleanly when no browser is installed) ---------- */
+function checkStudyCards() {
+  const t0 = Date.now();
+  const script = path.join(ROOT, 'tools', 'study-card-check.js');
+  if (!fs.existsSync(script)) return [{ name: 'ui · study cards', ok: false, ms: 0, detail: 'missing tools/study-card-check.js' }];
+  const r = spawnSync(process.execPath, [script], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  const skipped = /^SKIPPED:/m.test(out);
+  return [{
+    name: 'ui · study cards',
+    ok: skipped || r.status === 0,
+    ms: Date.now() - t0,
+    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'poll, hint and result cards' : 'a study card regressed'),
+    output: out
+  }];
+}
+
+/* ---------- 6. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {
