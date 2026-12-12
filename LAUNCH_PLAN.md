@@ -115,26 +115,10 @@ par hain, isliye tumhe ek baar karni hain:
 > Live: https://sourabh7300.github.io/aura/aura.html
 > Code: https://github.com/sourabh7300/aura
 
-### X thread
-1. `I built a free AI assistant that speaks Hinglish, sees through your camera, and quizzes you while you study.`
-2. `Ask: "quiz me on photosynthesis, college level". You get a 75-second question.`
-3. `Get it wrong? It shows one hint, then the answer as steps. Not a paragraph — steps.`
-4. `Missed step 3? One tap: "Practice missed step". It asks that step again.`
-5. `It also remembers. Next session starts from your weak topics.`
-6. `Free, no sign-up, installs from the browser. Live: sourabh7300.github.io/aura`
+### X thread, LinkedIn, college WhatsApp
 
-### WhatsApp / college group
-> Bhai ek app banaya hai — AI se padhai. Topic bolo, wo timed quiz dega, hint dega,
-> aur galat jawab par step-by-step samjh ayega. Free hai, login nahi chahiye:
-> https://sourabh7300.github.io/aura/aura.html
-
-### LinkedIn
-> I shipped AURA, a free AI assistant that runs in the browser.
-> It speaks English and Hinglish, reads your camera and PDFs, and turns any topic
-> into a timed quiz with hints and step-by-step explanations. If you miss a step,
-> it makes you practise that step.
-> It is a PWA and an Android app, and it works offline after the first visit.
-> Try it: https://sourabh7300.github.io/aura/aura.html
+Final copy is in **`LAUNCH_COPY.md`**, with character counts and UTM links.
+That file is the one to copy from; do not retype from here.
 
 ## 6. Store listing text (Play Store aur Microsoft Store)
 
