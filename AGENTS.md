@@ -253,6 +253,18 @@ practice, and explain every small step when the learner is stuck.
 - The page's reply watcher (`watchReplies` in `hook.html`) must skip a span that holds
   a `.study` card. It writes the raw reply into the newest bubble, and without the
   guard it wiped every card a second after it appeared.
+- A wrong result carries a "Practice missed step" chip. It sends `next step`, and the lane asks
+  one new poll whose prompt holds the missed explanation as `TEST THIS EXACT STEP: ...`,
+  so the question tests the step that was missed (`nextStepAsk()`, short asks only).
+- The explain prompt asks for 3 to 5 steps of one short sentence each, then a
+  "Why the other options are wrong" block with one "Wrong:" line per option (12 Dec:
+  the live model wrote five long paragraphs with bullets inside one step). The page
+  takes every dash form after "Step N", joins the lines under a step into that row, and
+  keeps a closing question or a "Wrong:" line in the tail. Model `**bold**` and `#`
+  marks are stripped on the server for every client.
+- "samjhao" comes back as "Explain · concept" plus numbered steps (the server writes
+  the header, the model writes the steps), so the page paints a step card with one row
+  per step and a "Next question" chip.
 - After the answer the page offers all three: "samjhao", "easy", "aur ek". A right
   answer clears the misses on that topic; `weak()` feeds the missed topics into the next
   poll prompt, so practice follows the learner.
@@ -261,12 +273,43 @@ practice, and explain every small step when the learner is stuck.
   server text stays the source, so history and every other client still read it. A
   click never reveals the key; the server grades. `tools/study-card-check.js` boots
   headless Chrome over CDP and feeds the exact server text through `addMsg()`: it
-  asserts three cards, four option rows, the timer read from `Time: N seconds`, the
-  click payload, the chips, and that plain text stays plain (20 checks, runs in
-  `verify.js` as `ui · study cards`, prints SKIPPED when no Chrome is installed).
-- Memory is in the process only (no disk), like `lessons.js`. `/health` shows no study
-  text. `node aura-backend/study.test.js` boots the real route with an offline stub
+    asserts four cards (poll, hint, explain, result), four option rows, the timer read
+  from `Time: N seconds`, the click payload, the chips, the explain step rows and its
+  "Next question" chip, the wrong card's "Next step" chip, and that plain text stays
+    plain (31 checks, runs in `verify.js` as `ui · study cards`, prints SKIPPED when no Chrome
+  is installed). `--shot screenshots/study-cards.jpg` saves the README picture from the
+  same page: a fresh poll plus the marked result, no tour panel and no picked row.
+- Memory is saved to disk: every graded answer is written to `study-memory.json` (or
+  the path in `AURA_STUDY_FILE`), write-temp-then-rename, mode 0600. The file holds
+  topic, concept, level, right/wrong and time for the last 300 answers within 90 days;
+  no chat text and no answer key. `load()` runs on require, so a restart keeps the
+  missed topics that feed `weak()`. The file is in `.gitignore`. A read-only disk or a
+  bad file never breaks a grade: the process copy still answers. `/health` shows no
+  study text. `node aura-backend/study.test.js` boots the real route with an offline stub
   (`study-route.stub.js`) and checks poll, hint, grade, explain, easy and the normal lane.
+
+## PWA, offline and store packaging (12 Dec 2026)
+
+- The PWA manifest is `manifest.webmanifest`, linked from `aura.html` and `index.html`.
+  It is NOT `manifest.json`: that root file is the Anna AI CLI app manifest (schema 4)
+  and `publish-all.js` checks it, so do not overwrite it. The Anna file stays.
+- Icons live in `assets/icons/` (`icon-192`, `icon-512`, `maskable-192`, `maskable-512`).
+  `tools/make-icons.js` copies the square pair and draws the maskable pair on Chrome's
+  canvas (60% mark, `#05050A` background). `sw.js` and `manifest.webmanifest` point there,
+  and `deploy.js`, `publish-all.js`, `firebase-deploy.js` copy the folder.
+- `sw.js` (v6) caches the shell and keeps the backend NetworkOnly: never serve a chat
+  answer, a vision frame or a voice turn from a cache. Navigations are network-first with
+  `offline.html` as the last resort. Push, notification click and the 4-minute keep-warm
+  ping are kept. `offline.test.js` asserts those markers.
+- `offline.html` and `privacy-policy.html` are public pages in the root. The privacy page
+  is linked from the Settings page (Legal card) and from the intro footer.
+- Capacitor: `package.json`, `capacitor.config.json` (id `io.github.sourabh7300.aura`,
+  `webDir: www`), `tools/build-mobile.js` builds `www/` from the root, and `android/` is
+  the generated platform with CAMERA, RECORD_AUDIO, INTERNET and MODIFY_AUDIO_SETTINGS.
+  `www/`, build output and keystores are gitignored. `STORE_RELEASE_GUIDE.md` holds the
+  PowerShell commands for PWABuilder and the Play `.aab`.
+- `verify.js` has a `pwa · manifest, sw, offline, privacy` check (105 total). It parses
+  the manifest, `node --check`s `sw.js`, and asserts the links and the backend bypass.
 
 ## Admin console: removed, do not bring it back
 

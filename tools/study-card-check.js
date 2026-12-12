@@ -4,6 +4,8 @@
 
      node tools/study-card-check.js            quiet, one line at the end
      node tools/study-card-check.js --verbose  print every measurement
+     node tools/study-card-check.js --shot screenshots/study-cards.png  also save a picture
+       of the poll, result and explain cards for the README (no watermark, no tour panel)
 
    The poll, the hint and the result reach the page as plain text from the server. The page
    turns that text into a card (studyPaint in aura.html). Until now that was checked by
@@ -13,7 +15,8 @@
      - a poll becomes a card with four option rows,
      - the timer is read from "Time: N seconds" and the bar is live,
      - the option click sends the number the server grades,
-     - a hint and a result each become their own card,
+     - a hint, a step-by-step explanation and a result each become their own card,
+     - a wrong result offers the "Next step" chip and it sends one click,
      - plain text stays plain text.
 
    With no browser it prints SKIPPED and exits 0, like phone-check.js, so verify.js can
@@ -28,6 +31,12 @@ const { spawn } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const PAGE = path.join(ROOT, "aura.html");
 const VERBOSE = process.argv.includes("--verbose");
+/* the README image comes from this same page, so the picture can never show a card the
+   check does not cover */
+const SHOT = (() => {
+  const i = process.argv.indexOf("--shot");
+  return i > 0 ? (process.argv[i + 1] || "screenshots/study-cards.png") : "";
+})();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const CHROMES = [
@@ -114,12 +123,16 @@ async function connect(port) {
    server disagree about the shape */
 const POLL = "Study poll · college · light reactions\n\nTime: 75 seconds.\n\nIn photosynthesis, which molecule is split to release the oxygen gas?\n\n1) Carbon dioxide\n2) Water\n3) Glucose\n4) ATP\n\nReply with 1, 2, 3 or 4. Stuck? Reply \"hint\". I grade it and explain the answer.";
 const HINT = "Hint · light reactions\n\nThe question asks: which molecule is split.\n\nLook for the input that is split, not the one that is made. Reply 1-4 when you pick.";
+/* the exact shape a live model returned on 12 Dec: en dash after the number, and a
+   paragraph under the step that belongs to that step */
+const EXPLAIN = "Explain · light reactions\n\nStep 1 – the question is about light reactions.\nThis step sets the frame.\nStep 2 – water is split at photosystem II.\nStep 3 – oxygen leaves as a gas.\n\nDoes this make sense? Tell me which line is unclear.";
 const GOOD = "Correct.\n\nWater is split at photosystem II, and oxygen leaves as a gas.\n\nSolved in 24s of 75s.\nThis topic: 2 right in the last 3.\n\nWant it slower? Reply \"samjhao\". Simpler question? Reply \"easy\". One more? Reply \"aur ek\".";
 const BAD = "Not quite. The answer is 2) Water.\n\nWater is split at photosystem II, and oxygen leaves as a gas.\n\nYou took 96s. The timer was 75s, so this one counts as late.\nYou used 1 hint.\n\nWant it slower? Reply \"samjhao\".";
 
 const RUN = `(async () => {
   const pollText = ${JSON.stringify(POLL)};
   const hintText = ${JSON.stringify(HINT)};
+  const exText = ${JSON.stringify(EXPLAIN)};
   const goodText = ${JSON.stringify(GOOD)};
   const badText = ${JSON.stringify(BAD)};
   document.querySelectorAll('#auraTour,.ov.on').forEach(e => e.remove());
@@ -159,6 +172,23 @@ const RUN = `(async () => {
     chips: hint ? hint.querySelectorAll('.chip').length : 0
   };
 
+  const exEl = addMsg('a', exText);
+  const ex = exEl.querySelector('.study');
+  const exOut = {
+    card: !!ex,
+    head: ex ? ex.querySelector('.lv').textContent : '',
+    concept: ex ? ex.querySelector('.cp').textContent : '',
+    steps: ex ? ex.querySelectorAll('.st').length : 0,
+    first: ex && ex.querySelector('.st') ? ex.querySelector('.st').textContent : '',
+    all: ex ? Array.from(ex.querySelectorAll('.st')).map(s => s.textContent).join(' | ') : '',
+    body: ex && ex.querySelector('.body') ? ex.querySelector('.body').textContent.slice(0, 30) : '',
+    chips: ex ? ex.querySelectorAll('.chip').length : 0
+  };
+  window.__sent = null;
+  if (ex) ex.querySelector('.chip').click();
+  await new Promise(r => setTimeout(r, 1400));
+  exOut.sent = window.__sent;
+
   const goodEl = addMsg('a', goodText);
   const good = goodEl.querySelector('.study');
   const goodOut = {
@@ -176,8 +206,15 @@ const RUN = `(async () => {
     no: !!(bad && bad.classList.contains('no')),
     head: bad ? bad.querySelector('.lv').textContent : '',
     meta: bad ? bad.querySelector('.meta').textContent : '',
-    timer: bad ? bad.querySelector('.tm').textContent : ''
+    timer: bad ? bad.querySelector('.tm').textContent : '',
+    chips: bad ? bad.querySelectorAll('.chip').length : 0,
+    step: !!(bad && bad.querySelector('.chip[data-s="next step"]'))
   };
+  window.__sent = null;
+  const stepChip = bad ? bad.querySelector('.chip[data-s="next step"]') : null;
+  if (stepChip) stepChip.click();
+  await new Promise(r => setTimeout(r, 1400));
+  badOut.sent = window.__sent;
 
   const plainEl = addMsg('a', 'Here is a normal answer with no study text in it.');
   const plainOut = { card: !!plainEl.querySelector('.study') };
@@ -194,7 +231,10 @@ const RUN = `(async () => {
   const older = olderEl.querySelector('.study');
   const olderOut = { card: !!older, locked: older ? older.querySelectorAll('.opt.lock').length : 0, timer: older ? older.querySelector('.tm').textContent : '' };
 
-  return { poll: pollOut, hint: hintOut, good: goodOut, bad: badOut, plain: plainOut, lead: leadOut, older: olderOut };
+  /* the picture is painted again from the same two texts: a fresh poll (no picked row, no
+     click state) and the marked result with its "Next step" chip */
+  window.__shotText = { poll: pollText, bad: badText };
+  return { poll: pollOut, hint: hintOut, explain: exOut, good: goodOut, bad: badOut, plain: plainOut, lead: leadOut, older: olderOut };
 })()`;
 
 (async () => {
@@ -220,6 +260,7 @@ const RUN = `(async () => {
     cdp = await connect(debugPort);
     await cdp.send("Page.enable");
     await cdp.send("Runtime.enable");
+    if (SHOT) await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1180, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.send("Page.navigate", { url: "http://127.0.0.1:" + webPort + "/aura.html" });
     for (let i = 0; i < 90; i++) {
       const st = await cdp.evalJs("document.readyState").catch(() => "");
@@ -228,6 +269,28 @@ const RUN = `(async () => {
     }
     await sleep(800);
     out = await cdp.evalJs(RUN);
+    if (out && SHOT) {
+      /* keep only the three teaching cards: the hint, the plain and the replayed bubbles
+         would push them off the picture */
+      const kept = await cdp.evalJs("(() => {" +
+        "document.querySelectorAll('#msgs .m').forEach(el => el.remove());" +
+        "document.querySelectorAll('#auraTour,.ov.on').forEach(el => el.remove());" +
+        "addMsg('a', window.__shotText.poll, true);" +
+        "addMsg('a', window.__shotText.bad);" +
+        "const w = document.querySelector('#chatw'); if (w) w.classList.add('has');" +
+        "document.querySelectorAll('.coreslot').forEach(el => el.style.display = 'none');" +
+        "const b = document.querySelector('#msgs'); if (b) b.scrollTop = 0;" +
+        "return { cards: document.querySelectorAll('#msgs .study').length, picked: document.querySelectorAll('#msgs .opt.pick').length };" +
+        "})()");
+      if (VERBOSE) console.log("shot page: " + JSON.stringify(kept));
+      await sleep(400);
+      /* a .jpg path is captured as jpeg: the particle core is noisy, and a PNG of it is
+         too heavy for a README */
+      const jpg = /\.jpe?g$/i.test(SHOT);
+      const shot = await cdp.send("Page.captureScreenshot", jpg ? { format: "jpeg", quality: 82 } : { format: "png" });
+      fs.writeFileSync(path.resolve(ROOT, SHOT), Buffer.from(shot.data, "base64"));
+      if (VERBOSE) console.log("shot written: " + SHOT);
+    }
   } catch (e) {
     bootErr = String((e && e.message) || e);
   } finally {
@@ -263,6 +326,13 @@ const RUN = `(async () => {
   check("the hint card is labelled Hint", out.hint.head === "Hint", out.hint.head);
   check("the hint body is kept", out.hint.body.length > 10, out.hint.body);
 
+  check("the explain text becomes a step card", out.explain.card && out.explain.head === "Explain", out.explain);
+  check("the explain card names the concept", out.explain.concept === "light reactions", out.explain);
+  check("each step is its own row", out.explain.steps === 3 && /water is split/.test(out.explain.all || "") && /oxygen leaves/.test(out.explain.all || ""), out.explain);
+check("a step with an en dash and a second line stays one row", /sets the frame/.test(out.explain.first || ""), out.explain.first);
+  check("the closing line sits under the steps", /Does this make sense/.test(out.explain.body || ""), out.explain);
+  check("the explain card offers the next question", out.explain.chips === 1 && out.explain.sent === "aur ek", out.explain);
+
   check("a correct result becomes a card", out.good.card && out.good.ok, out.good);
   check("the correct card says Correct", out.good.head === "Correct", out.good.head);
   check("the correct card carries the score line", /This topic/.test(out.good.meta), out.good.meta);
@@ -270,6 +340,9 @@ const RUN = `(async () => {
 
   check("a wrong result is marked, not green", out.bad.card && out.bad.no && out.bad.head === "Not quite", out.bad);
   check("a late answer says so in the header", /^96s . late$/.test(out.bad.timer), out.bad.timer);
+check("a wrong result offers the missed step", out.bad.chips === 4 && out.bad.step === true, out.bad);
+check("the next step chip sends one click", out.bad.sent === "next step", out.bad.sent);
+check("a correct result has no next step chip", out.good.chips === 3, out.good.chips);
 
   check("plain text stays plain", out.plain.card === false, out.plain);
   check("a lead line sits above the poll card", out.lead.card && /make it concrete/.test(out.lead.lead) && out.lead.opts === 4, out.lead);

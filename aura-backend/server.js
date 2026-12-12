@@ -4579,14 +4579,14 @@ app.post("/api/quantum", async (req, res) => {
    answer key and stores it. A short reply (1-4 or A-D) is graded here, without a model,
    so the marked answer is always the stored one. Returns null for every other question,
    so normal chat is untouched. */
-async function studyPollFromModel(topic, level, req) {
+async function studyPollFromModel(topic, level, req, focus) {
   if (!STUDY) return null;
   /* A college or PhD explanation is long, and a thinking model can spend a small budget
      before it writes the JSON, which cut the answer and lost the poll. The budget is
      larger now, and a short-mode retry follows: one clean poll beats a sad "failed". */
   const mem = STUDY.block();
-  const full = STUDY.prompt(topic, level, mem);
-  const brief = STUDY.prompt(topic, level, mem, true);
+  const full = STUDY.prompt(topic, level, mem, false, focus);
+  const brief = STUDY.prompt(topic, level, mem, true, focus);
   const budget = level === "phd" ? 1800 : 1400;
   const tryOne = (t) => (t ? STUDY.parsePoll(t) : null);
   try { const p = tryOne(await geminiChat(full, budget, 0.4, req)); if (p) return p; } catch (e) { dbg(e); }
@@ -4626,7 +4626,9 @@ async function studyTurn(messages, req, body) {
     const raw = await studyTalk("hint", STUDY.contextOfPoll(live), ask, req, STUDY.hintLine(live));
     /* every hint carries the same header, so the page can paint it as a card: the model
        writes the words, the shape stays ours */
-    const body = String(raw || "").replace(/^Hint\s*[:·-]\s*/i, "");
+    /* a model loves **bold** and "# heading"; the card shows plain words, so the markdown
+       marks are dropped once here for every client (12 Dec, live test) */
+    const body = String(raw || "").replace(/\*\*/g, "").replace(/^#{1,4}\s+/gm, "").replace(/^Hint\s*[:·-]\s*/i, "");
     const text = "Hint · " + (live.poll.concept || live.topic) + "\n\n" + body;
     return { text, poll: { id: live.id, done: false, topic: live.topic, level: live.level }, header: "hint" };
   }
@@ -4640,9 +4642,36 @@ async function studyTurn(messages, req, body) {
     const inside = !STUDY.talkTopic(ask);
     const ctx = live ? STUDY.contextOfPoll(live) : (g && inside ? STUDY.contextOfGrade(g) : null);
     if (ctx) {
-      const text = await studyTalk("explain", ctx, ask, req, STUDY.explainFallback(ctx));
+      /* the same shape as a hint: the model writes the steps, this code writes the header
+         ("Explain · concept") and drops the "here is the reason again" lead, so the page
+         can paint a step card and every client still reads plain text */
+      const raw = await studyTalk("explain", ctx, ask, req, STUDY.explainFallback(ctx));
+      const body = String(raw || "").replace(/\*\*/g, "").replace(/^#{1,4}\s+/gm, "").replace(/^Explain\s*[:·-]\s*/i, "").replace(/^Here is the reason again[^.]*\.\s*/i, "");
+      const text = "Explain · " + (ctx.concept || ctx.topic || "this idea") + "\n\n" + body;
       const poll = live ? { id: live.id, done: false, topic: live.topic, level: live.level } : null;
       return { text, poll, header: "explain" };
+    }
+  }
+  /* NEXT STEP (12 Dec 2026, owner ask: "result ke baad wahi step poochhe jo miss hua") —
+     one question on the exact step the last answer missed, not a fresh question on the
+     topic. The missed explanation is handed to the model as the focus of the poll, so the
+     new question tests that step and its explanation names it. */
+  if (STUDY.nextStepAsk(ask)) {
+    const g = STUDY.doneFor(pid) || STUDY.lastFor(ip);
+    const ctx = g ? STUDY.contextOfGrade(g) : (live ? STUDY.contextOfPoll(live) : null);
+    if (ctx) {
+      const topic = ctx.topic || ctx.concept || STUDY.lastTopic(ip);
+      const level = ctx.level || "college";
+      const focus = (ctx.concept ? ctx.concept + ": " : "") + (ctx.explanation || "");
+      const poll = await studyPollFromModel(topic, level, req, focus);
+      if (poll) {
+        const id = STUDY.openPoll(poll, { topic, level, ip });
+        return {
+          text: "One step back: the exact step the last answer missed.\n\n" + STUDY.formatPoll(poll, level),
+          poll: { id, topic, level, done: false }, header: "poll"
+        };
+      }
+      return { text: STUDY.failLine(topic, level), poll: null, header: "failed" };
     }
   }
   /* CONFUSED — "samajh nahi aaya" is a request for one small question, not a longer

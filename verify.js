@@ -146,14 +146,60 @@ function checkStudyCards() {
     name: 'ui · study cards',
     ok: skipped || r.status === 0,
     ms: Date.now() - t0,
-    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'poll, hint and result cards' : 'a study card regressed'),
+    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'poll, hint, explain and result cards' : 'a study card regressed'),
     output: out
   }];
 }
 
-/* ---------- 6. report ---------- */
+/* ---------- 6. the PWA surface: manifest, service worker, offline page, privacy ---------- */
+function checkPwa() {
+  const t0 = Date.now();
+  const bad = [];
+  let man = null;
+  try { man = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8')); }
+  catch (e) { bad.push('manifest.webmanifest is not JSON: ' + e.message); }
+  if (man) {
+    for (const k of ['name', 'short_name', 'description', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'icons']) {
+      if (!man[k]) bad.push('manifest is missing ' + k);
+    }
+    if (man.display !== 'standalone') bad.push('display is not standalone');
+    if (man.start_url !== './aura.html') bad.push('start_url is ' + man.start_url);
+    const icons = man.icons || [];
+    const want = [['192x192', 'any'], ['512x512', 'any'], ['192x192', 'maskable'], ['512x512', 'maskable']];
+    for (const [size, purpose] of want) {
+      if (!icons.some((i) => i.sizes === size && String(i.purpose || 'any') === purpose)) bad.push('no ' + purpose + ' ' + size + ' icon');
+    }
+    for (const i of icons) {
+      const rel = String(i.src || '').replace(/^\.\//, '');
+      if (rel && !rel.startsWith('data:') && !fs.existsSync(path.join(ROOT, rel))) bad.push('icon file missing: ' + rel);
+    }
+  }
+  const swCheck = spawnSync(process.execPath, ['--check', path.join(ROOT, 'sw.js')], { encoding: 'utf8' });
+  if (swCheck.status !== 0) bad.push('sw.js does not parse');
+  const sw = fs.existsSync(path.join(ROOT, 'sw.js')) ? fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8') : '';
+  if (!/isBackend/.test(sw) || !/NetworkOnly/i.test(sw)) bad.push('sw.js does not bypass the backend cache');
+  if (!/offline\.html/.test(sw)) bad.push('sw.js does not fall back to offline.html');
+  for (const f of ['offline.html', 'privacy-policy.html', 'aura.html', 'index.html', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png']) {
+    if (!fs.existsSync(path.join(ROOT, f))) bad.push('missing ' + f);
+  }
+  const aura = fs.existsSync(path.join(ROOT, 'aura.html')) ? fs.readFileSync(path.join(ROOT, 'aura.html'), 'utf8') : '';
+  if (!/rel="manifest" href="\.\/manifest\.webmanifest"/.test(aura)) bad.push('aura.html does not link the manifest');
+  if (!/privacy-policy\.html/.test(aura)) bad.push('aura.html has no privacy link');
+  const index = fs.existsSync(path.join(ROOT, 'index.html')) ? fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') : '';
+  if (!/rel="manifest" href="manifest\.webmanifest"/.test(index)) bad.push('index.html does not link the manifest');
+  if (!/privacy-policy\.html/.test(index)) bad.push('index.html has no privacy link');
+  return [{
+    name: 'pwa · manifest, sw, offline, privacy',
+    ok: bad.length === 0,
+    ms: Date.now() - t0,
+    detail: bad.length ? bad.slice(0, 3).join(' · ') : 'manifest valid, sw parses, API uncached, both pages linked',
+    output: bad.join('\n')
+  }];
+}
+
+/* ---------- 7. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards()).concat(checkPwa());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

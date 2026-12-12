@@ -28,7 +28,7 @@ const PROJECT = "aura-live-81185";
 const URLS = ["https://aura-live-81185.web.app/", "https://aura-live-81185.web.app/aura.html"];
 
 /* the shell assets aura.html asks for by relative path — a missing one is a 404 offline */
-const ASSETS = ["sw.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-image.png"];
+const ASSETS = ["sw.js", "manifest.webmanifest", "offline.html", "privacy-policy.html", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-image.png"];
 
 const sha = (buf) => crypto.createHash("sha256").update(Buffer.from(String(buf).replace(/\r\n/g, "\n"), "utf8")).digest("hex");
 const plain = (buf) => String(buf).replace(/\r\n/g, "\n");
@@ -51,6 +51,12 @@ function buildOut() {
   for (const f of ASSETS) {
     const p = path.join(ROOT, f);
     if (fs.existsSync(p)) { fs.copyFileSync(p, path.join(OUT, f)); copied.push(f); }
+  }
+  /* the manifest points at assets/icons, so the folder ships with the pages */
+  const iconsSrc = path.join(ROOT, "assets", "icons");
+  if (fs.existsSync(iconsSrc)) {
+    fs.mkdirSync(path.join(OUT, "assets", "icons"), { recursive: true });
+    for (const f of fs.readdirSync(iconsSrc)) { fs.copyFileSync(path.join(iconsSrc, f), path.join(OUT, "assets", "icons", f)); copied.push("assets/icons/" + f); }
   }
   return { src, copied };
 }

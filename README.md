@@ -25,6 +25,20 @@ AURA turns a browser into an intelligent workspace: ask questions in English or 
 3. Upload a PDF and ask a question with page citations.
 4. Enable voice mode and continue the conversation hands-free.
 5. Ask for live weather, news, or scores for grounded same-day results.
+6. Say `quiz me on photosynthesis, college level` and answer the timed question.
+
+## 📝 Study polls — a tutor, not only an answer
+
+Ask `quiz me on photosynthesis, college level` and AURA writes one timed multiple-choice
+question on that topic.
+
+- **Timer per level** — school 90s, college 75s, PhD 120s. The card counts down live.
+- **Hint, not the answer** — asking for a hint names the concept and nudges the step, never the key.
+- **The server grades** — the answer key stays on the backend, so a wrong pick cannot be called right.
+- **Steps, then the miss** — "Explain slowly" walks the idea in numbered rows; "Next step" asks the exact step the last answer missed.
+- **Memory on disk** — missed topics are saved and feed the next question, so a restart does not start cold.
+
+![AURA study poll and a marked result card](screenshots/study-cards.jpg)
 
 ## What AURA can do
 - 🤖 **Agent mode** — plans, searches the live web, reads sources, self-corrects, answers with citations
@@ -32,6 +46,7 @@ AURA turns a browser into an intelligent workspace: ask questions in English or 
 - 🎙 **Live voice mode (ChatGPT-style)** — one tap on **🎙 VOICE MODE** and you just talk: continuous listening, the answer comes in the language you spoke (Hindi / Hinglish / English), speak over her to interrupt, and the ear reopens itself after every stream timeout
 - 🖼 **Vision & imagination** — answers questions about photos and generates images from a description
 - 📚 **Document RAG** — uploads your PDFs and answers with file + page citations
+- 📝 **Study polls** — timed questions on your topic, with a hint, a step-by-step explanation, a "Next step" on the missed step, and missed topics saved
 - 🧵 **Long-term memory** — remembers facts about you across sessions
 - ⏰ **Reminders** — time-based tasks with real browser notifications
 - ⚡ **KRATOS Squad** — the four-bot command chain with a daily shift engine, driven by the

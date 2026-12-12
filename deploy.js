@@ -87,11 +87,17 @@ if (require.main !== module) {
     fs.writeFileSync(path.join(tmp, "aura", "index.html"), auraSrc);
     /* the page registers sw.js and links manifest.webmanifest RELATIVELY, so both
        have to exist next to it — without them offline mode silently 404s. */
-    for (const f of ["sw.js", "manifest.webmanifest"]) {
+    for (const f of ["sw.js", "manifest.webmanifest", "offline.html", "privacy-policy.html"]) {
       const src = path.join(ROOT, f);
       if (fs.existsSync(src)) fs.copyFileSync(src, path.join(tmp, "aura", f));
       else console.log("⚠️  missing " + f + " — the mirrored /aura/ will 404 it");
     }
+    /* the PWA manifest points at assets/icons, so the folder ships with the pages */
+    const iconsSrc = path.join(ROOT, "assets", "icons");
+    if (fs.existsSync(iconsSrc)) {
+      fs.mkdirSync(path.join(tmp, "aura", "assets", "icons"), { recursive: true });
+      for (const f of fs.readdirSync(iconsSrc)) fs.copyFileSync(path.join(iconsSrc, f), path.join(tmp, "aura", "assets", "icons", f));
+    } else console.log("⚠️  assets/icons missing — the install icons will 404");
     fs.mkdirSync(path.join(tmp, "aura-backend"), { recursive: true });
     const copied = [];
     for (const f of backendFiles()) {
