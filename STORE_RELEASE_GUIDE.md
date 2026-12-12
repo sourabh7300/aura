@@ -139,19 +139,27 @@ PWABuilder signs the package for the Store. For a sideload build, run the genera
 
 ### 3.1 One-time setup
 
-Install **Android Studio** (Hedgehog or newer), then set `ANDROID_HOME`:
+Android Studio is not needed. The build on 12 Dec 2026 used a JDK 21 and the Android
+command-line tools only, both in the user folder:
+
+| What | Where |
+|---|---|
+| JDK 21 (Temurin) | `%LOCALAPPDATA%\Android\jdk21` |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` |
+| Installed SDK parts | `platform-tools`, `platforms;android-35`, `build-tools;35.0.0` |
+
+Set both variables for the build shell:
 
 ```powershell
+$env:JAVA_HOME = "$env:LOCALAPPDATA\Android\jdk21"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-[Environment]::SetEnvironmentVariable("ANDROID_HOME", $env:ANDROID_HOME, "User")
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 ```
 
-Java 21 ships with Android Studio. Point `JAVA_HOME` at it:
+`android/local.properties` already points at the SDK (`sdk.dir=`), so Gradle finds it
+even without `ANDROID_HOME`. It is gitignored.
 
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-[Environment]::SetEnvironmentVariable("JAVA_HOME", $env:JAVA_HOME, "User")
-```
+Any other machine needs JDK 17 or newer. Gradle 8.11.1 and AGP 8.7.2 stop on Java 8.
 
 ### 3.2 Sync the web build into Android
 
@@ -164,49 +172,34 @@ node tools/build-mobile.js
 npx cap sync android
 ```
 
-### 3.3 Create the upload keystore (once; keep it safe)
+### 3.3 The upload keystore (already created — back it up)
+
+The key was made on 12 Dec 2026 and rests **outside** the repo, so a clone can never
+carry it:
+
+```
+C:\Users\asus\aura-keys\aura-release.jks     alias: aura, RSA 4096, 10000 days
+```
+
+The four signing values are in `android/keystore.properties`, which git ignores
+(`.gitignore` line `android/keystore.properties`). `android/app/build.gradle` reads
+that file and signs only when it exists; without it the release build is unsigned.
+
+**Copy the `.jks` and `keystore.properties` to two safe places now.** Play needs the
+same key for every future upload of `io.github.sourabh7300.aura`. If the key is lost
+before the first upload, the app id is burned. After the first upload, turn on Play
+App Signing so Google holds a copy too.
+
+On a new machine, make a fresh key with:
 
 ```powershell
-cd android
 & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v `
-  -keystore aura-upload.jks -storetype JKS `
-  -alias aura-upload -keyalg RSA -keysize 2048 -validity 10000 `
+  -keystore "$env:USERPROFILE\aura-keys\aura-release.jks" `
+  -alias aura -keyalg RSA -keysize 4096 -validity 10000 `
   -dname "CN=Sourabh Singh, OU=AURA, O=AURA, L=Jaipur, ST=Rajasthan, C=IN"
 ```
 
-Back up `aura-upload.jks`. Play needs the same key for every future upload.
-
-Create `android/keystore.properties` (already ignored by git) and fill it:
-
-```properties
-storeFile=aura-upload.jks
-storePassword=YOUR_STORE_PASSWORD
-keyAlias=aura-upload
-keyPassword=YOUR_KEY_PASSWORD
-```
-
-Add this block to `android/app/build.gradle` inside the `android { ... }` section:
-
-```groovy
-signingConfigs {
-    release {
-        def props = new Properties()
-        file("../keystore.properties").withInputStream { props.load(it) }
-        storeFile file("../" + props.storeFile)
-        storePassword props.storePassword
-        keyAlias props.keyAlias
-        keyPassword props.keyPassword
-    }
-}
-buildTypes {
-    release {
-        signingConfig signingConfigs.release
-        minifyEnabled false
-    }
-}
-```
-
-Confirm `android/app/build.gradle` has `versionCode 1` and `versionName "1.0.0"`.
+Confirm `android/app/build.gradle` has `versionCode 1` and `versionName "1.0"`.
 Raise both on every Play upload.
 
 ### 3.4 Build the `.aab`
@@ -216,21 +209,37 @@ cd android
 .\gradlew.bat clean bundleRelease
 ```
 
-Output:
+Build time on this machine: 4 min 11 s, output 4.6 MB.
 
 ```
 android\app\build\outputs\bundle\release\app-release.aab
 ```
 
-Check the manifest that shipped inside the bundle:
+Check the signature and the manifest that shipped inside the bundle. `aapt2` cannot
+read an `.aab`, so build a universal APK from it first with `bundletool`:
 
 ```powershell
-& "$env:ANDROID_HOME\build-tools\35.0.0\aapt2.exe" dump permissions `
-  .\app\build\outputs\bundle\release\app-release.aab
+java -jar bundletool.jar build-apks --bundle=app-release.aab `
+  --output=aura.apks --mode=universal `
+  --ks="$env:USERPROFILE\aura-keys\aura-release.jks" --ks-key-alias=aura
+```
+
+Unzip `aura.apks` (it holds `universal.apk`), then:
+
+```powershell
+& "$env:ANDROID_HOME\build-tools\35.0.0\aapt2.exe" dump badging universal.apk | findstr uses-permission
+& "$env:ANDROID_HOME\build-tools\35.0.0\apksigner.bat" verify --print-certs universal.apk
+& "$env:JAVA_HOME\bin\jarsigner.exe" -verify app-release.aab
 ```
 
 You must see `android.permission.CAMERA`, `android.permission.RECORD_AUDIO`,
-`android.permission.INTERNET`, and `android.permission.MODIFY_AUDIO_SETTINGS`.
+`android.permission.INTERNET`, and `android.permission.MODIFY_AUDIO_SETTINGS`, plus
+Capacitor's own `io.github.sourabh7300.aura.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+(it adds that itself; it is not a device permission).
+
+The universal APK from this build is at
+`android/app/build/outputs/apk/universal/aura-universal.apk`. Install it on a phone to
+try the app before you upload the bundle.
 
 ### 3.5 Upload to Play Console
 
@@ -266,7 +275,7 @@ The Windows listing takes the PNGs from the PWABuilder zip.
 
 ## 4. Release checklist
 
-- [ ] `npm run verify` prints `all 105 checks passed`.
+- [ ] `npm run verify` prints `all 106 checks passed`.
 - [ ] `sw.js` cache name bumped when the app shell changes (`aura-shell-v6` → `-v7`).
 - [ ] Live `manifest.webmanifest`, `sw.js`, `offline.html`, `privacy-policy.html` all return 200.
 - [ ] Chrome DevTools → Application: manifest clean, service worker activated, offline reload works.
@@ -277,7 +286,9 @@ The Windows listing takes the PNGs from the PWABuilder zip.
 - [ ] `.aab` built with the upload keystore, `aapt2` shows all four permissions.
 - [ ] Play Data safety form matches `privacy-policy.html`.
 - [ ] PWABuilder package uploaded to Partner Center with the same privacy URL.
-- [ ] Keystore and `keystore.properties` backed up, never committed.
+- [ ] Keystore (`%USERPROFILE%\aura-keys\aura-release.jks`) and `android/keystore.properties` backed up, never committed.
+- [ ] `.aab` signed: `jarsigner -verify app-release.aab` ends with a signer certificate line.
+- [ ] All four permissions present in the universal APK's `aapt2 dump badging`.
 
 ---
 

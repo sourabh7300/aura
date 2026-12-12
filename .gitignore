@@ -8,6 +8,9 @@ android/app/build/
 android/local.properties
 *.jks
 *.keystore
+# release signing values (store path, passwords, alias) — never commit
+android/keystore.properties
+keystore.properties
 *.aab
 *.msix
 *.msixbundle
