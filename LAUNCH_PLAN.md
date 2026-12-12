@@ -39,8 +39,16 @@ par hain, isliye tumhe ek baar karni hain:
    - Social preview: `Settings → Social preview → Upload` → repo ki `og-image.png` file chuno.
 2. **Release banao**: `Releases → Draft a new release` → tag `v1.0.0` → title `AURA 1.0` →
    description me 5 lines (kya hai, kya kar sakta hai, link) → `og-image.png` attach karo.
-3. **Google Search Console** (`search.google.com/search-console`): site add karo,
-   `sitemap.xml` submit karo. Isse AURA Google me aata hai.
+3. **Google Search Console** (`search.google.com/search-console`): site add karo
+   (`https://sourabh7300.github.io/`), phir `sitemap.xml` submit karo.
+   Verification ke liye Search Console **HTML file** method chuno. Wo jo file naam deta hai
+   (`google....html`), usse publish karo:
+
+   ```
+   node tools/add-google-verify.js <token>
+   ```
+
+   Ye file root par banti hai, dono repo me jaati hai, aur live URL 200 aane tak check karti hai.
 4. **Bing Webmaster Tools**: wahi sitemap submit karo (DuckDuckGo Bing se aata hai).
 5. **Product Hunt account** banao. Launch ke din se 7 din pehle profile ready rakhna.
 6. **Play Console + Microsoft Partner Center**: `STORE_RELEASE_GUIDE.md` follow karo.

@@ -103,8 +103,19 @@ jobs:
           cp robots.txt site/aura/robots.txt
           cp sitemap.xml site/sitemap.xml
           cp sitemap.xml site/aura/sitemap.xml
+          # Search Console owner files must sit at the site root, name and text unchanged
+          for f in google*.html; do
+            [ -e "$f" ] || continue
+            cp "$f" "site/$f"
+            cp "$f" "site/aura/$f"
+          done
+          # only add owner files that exist; an empty glob would fail the git add
+          GSC=""
+          for f in google*.html; do [ -e "$f" ] && GSC="$GSC $f"; done
           cd site
-          if git diff --quiet; then
+          # untracked files (a new owner file, a new icon) are not in git diff, so ask
+          # git status instead — otherwise the step says "in sync" and publishes nothing
+          if [ -z "$(git status --porcelain)" ]; then
             echo "::notice title=Portfolio already in sync::nothing to mirror"
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -115,7 +126,7 @@ jobs:
             icon-192.png icon-512.png apple-touch-icon.png \
             aura/icon-192.png aura/icon-512.png aura/apple-touch-icon.png \
             assets/icons aura/assets/icons screenshots/study-cards.jpg aura/screenshots/study-cards.jpg \
-            og-image.png aura/og-image.png robots.txt sitemap.xml aura/robots.txt aura/sitemap.xml
+            og-image.png aura/og-image.png robots.txt sitemap.xml aura/robots.txt aura/sitemap.xml $GSC
           git commit -m "Mirror AURA build $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:main
           echo "mirrored aura.html + sw.js + manifest into the portfolio repo"

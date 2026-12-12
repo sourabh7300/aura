@@ -94,7 +94,9 @@ if (require.main !== module) {
     }
     /* search and share files: robots.txt and sitemap.xml sit at the site root, the
        share card next to both pages so og:image never 404s */
-    const seo = ["robots.txt", "sitemap.xml", "og-image.png"].filter(f => fs.existsSync(path.join(ROOT, f)));
+    const seo = ["robots.txt", "sitemap.xml", "og-image.png"]
+      .concat(fs.readdirSync(ROOT).filter(f => /^google[A-Za-z0-9_-]+\.html$/.test(f)))   /* Search Console owner files */
+      .filter(f => fs.existsSync(path.join(ROOT, f)));
     for (const f of seo) {
       fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
       fs.copyFileSync(path.join(ROOT, f), path.join(tmp, "aura", f));

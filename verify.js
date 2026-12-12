@@ -224,6 +224,11 @@ function checkDiscovery() {
     if (buf.readUInt32BE(16) !== 1200 || buf.readUInt32BE(20) !== 630) bad.push('og-image.png is not 1200x630');
   }
   if (!fs.existsSync(path.join(ROOT, 'robots.txt'))) bad.push('robots.txt is missing');
+  /* a Search Console owner file must carry exactly its own name, or Google rejects it */
+  for (const f of fs.readdirSync(ROOT).filter((n) => /^google[A-Za-z0-9_-]+\.html$/.test(n))) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8').trim();
+    if (text !== 'google-site-verification: ' + f) bad.push(f + ' has the wrong verification text');
+  }
   const map = read('sitemap.xml');
   if (!map) bad.push('sitemap.xml is missing');
   else if (!/aura\.html/.test(map)) bad.push('sitemap.xml does not list aura.html');

@@ -125,6 +125,8 @@ async function pages() {
     .filter(f => fs.existsSync(path.join(ROOT, f)));
   if (fs.existsSync(path.join(ROOT, "assets", "icons"))) fresh.push("assets/icons");
   if (fs.existsSync(path.join(ROOT, "assets", "og"))) fresh.push("assets/og");
+  /* Search Console owner files are named by Google, so they are never in a fixed list */
+  for (const f of fs.readdirSync(ROOT)) if (/^google[A-Za-z0-9_-]+\.html$/.test(f)) fresh.push(f);
   if (fresh.length) sh("git add " + fresh.join(" "), ROOT);
   let committed = false;
   if (staged(ROOT)) {
