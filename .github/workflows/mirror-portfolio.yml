@@ -100,6 +100,7 @@ jobs:
           cp og-image.png site/og-image.png
           cp og-image.png site/aura/og-image.png
           cp robots.txt site/robots.txt
+          cp robots.txt site/aura/robots.txt
           cp sitemap.xml site/sitemap.xml
           cp sitemap.xml site/aura/sitemap.xml
           cd site
@@ -114,7 +115,7 @@ jobs:
             icon-192.png icon-512.png apple-touch-icon.png \
             aura/icon-192.png aura/icon-512.png aura/apple-touch-icon.png \
             assets/icons aura/assets/icons screenshots/study-cards.jpg aura/screenshots/study-cards.jpg \
-            og-image.png aura/og-image.png robots.txt sitemap.xml aura/sitemap.xml
+            og-image.png aura/og-image.png robots.txt sitemap.xml aura/robots.txt aura/sitemap.xml
           git commit -m "Mirror AURA build $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:main
           echo "mirrored aura.html + sw.js + manifest into the portfolio repo"
