@@ -121,8 +121,10 @@ async function pages() {
   sh("git add -u", ROOT);
   /* new install-app files are untracked until the first push, and `git add -u`
      ignores untracked paths */
-  const fresh = ["manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png"]
+  const fresh = ["manifest.webmanifest", "sw.js", "offline.html", "privacy-policy.html", "robots.txt", "sitemap.xml", "og-image.png", "icon-192.png", "icon-512.png"]
     .filter(f => fs.existsSync(path.join(ROOT, f)));
+  if (fs.existsSync(path.join(ROOT, "assets", "icons"))) fresh.push("assets/icons");
+  if (fs.existsSync(path.join(ROOT, "assets", "og"))) fresh.push("assets/og");
   if (fresh.length) sh("git add " + fresh.join(" "), ROOT);
   let committed = false;
   if (staged(ROOT)) {

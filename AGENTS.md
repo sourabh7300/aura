@@ -306,10 +306,23 @@ practice, and explain every small step when the learner is stuck.
 - Capacitor: `package.json`, `capacitor.config.json` (id `io.github.sourabh7300.aura`,
   `webDir: www`), `tools/build-mobile.js` builds `www/` from the root, and `android/` is
   the generated platform with CAMERA, RECORD_AUDIO, INTERNET and MODIFY_AUDIO_SETTINGS.
-  `www/`, build output and keystores are gitignored. `STORE_RELEASE_GUIDE.md` holds the
-  PowerShell commands for PWABuilder and the Play `.aab`.
-- `verify.js` has a `pwa · manifest, sw, offline, privacy` check (105 total). It parses
+  `www/`, build output and keystores are gitignored. `STORE_RELEASE_GUIDE.md` holds   the PowerShell commands for PWABuilder and the Play `.aab`, plus the listing text in
+  `LAUNCH_PLAN.md` (section 6).
+- `verify.js` has a `pwa · manifest, sw, offline, privacy` check. It parses
   the manifest, `node --check`s `sw.js`, and asserts the links and the backend bypass.
+
+## Discovery: search tags, share card, launch plan (12 Dec 2026)
+
+- `aura.html` and `index.html` carry a real title, description, canonical, Open Graph,
+  Twitter card and a JSON-LD `SoftwareApplication` block. Both point at `og-image.png`.
+- `og-image.png` (1200x630) is drawn from `tools/og-card.html` by `node tools/make-og.js`
+  (headless Chrome; prints SKIPPED with no Chrome). Edit the card, rerun, commit both.
+- `robots.txt` and `sitemap.xml` live in the root and are mirrored to the site root by
+  `deploy.js` and by the mirror workflow. The sitemap lists the app, `/aura/` and the policy.
+- `verify.js` has a `discovery · search and share tags` check (106 total). It asserts the
+  tags on both pages, the 1200x630 image, and that robots and sitemap exist.
+- `LAUNCH_PLAN.md` holds the growth plan: owner checklist (topics, release, Search Console,
+  stores), 4-week channel plan, copy-paste posts, store listing text and weekly numbers.
 
 ## Admin console: removed, do not bring it back
 

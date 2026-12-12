@@ -96,6 +96,12 @@ jobs:
           cp assets/icons/*.png site/aura/assets/icons/
           cp screenshots/study-cards.jpg site/screenshots/
           cp screenshots/study-cards.jpg site/aura/screenshots/
+          # search and share: the card Google and social feeds read, plus robots and sitemap
+          cp og-image.png site/og-image.png
+          cp og-image.png site/aura/og-image.png
+          cp robots.txt site/robots.txt
+          cp sitemap.xml site/sitemap.xml
+          cp sitemap.xml site/aura/sitemap.xml
           cd site
           if git diff --quiet; then
             echo "::notice title=Portfolio already in sync::nothing to mirror"
@@ -107,7 +113,8 @@ jobs:
             sw.js manifest.webmanifest offline.html privacy-policy.html \
             icon-192.png icon-512.png apple-touch-icon.png \
             aura/icon-192.png aura/icon-512.png aura/apple-touch-icon.png \
-            assets/icons aura/assets/icons screenshots/study-cards.jpg aura/screenshots/study-cards.jpg
+            assets/icons aura/assets/icons screenshots/study-cards.jpg aura/screenshots/study-cards.jpg \
+            og-image.png aura/og-image.png robots.txt sitemap.xml aura/sitemap.xml
           git commit -m "Mirror AURA build $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:main
           echo "mirrored aura.html + sw.js + manifest into the portfolio repo"
@@ -129,7 +136,8 @@ jobs:
               [ "$live" = "$want" ] || { echo "[$i] $target still serves ${live:0:12}"; fail=1; }
             done
             for asset in icon-192.png icon-512.png apple-touch-icon.png manifest.webmanifest \
-              offline.html privacy-policy.html assets/icons/icon-192.png assets/icons/maskable-512.png; do
+              offline.html privacy-policy.html assets/icons/icon-192.png assets/icons/maskable-512.png \
+              og-image.png robots.txt sitemap.xml; do
               code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 "https://sourabh7300.github.io/aura/$asset?cb=$(date -u +%s%N)")
               [ "$code" = "200" ] || { echo "[$i] aura/$asset → HTTP $code"; fail=1; }
             done

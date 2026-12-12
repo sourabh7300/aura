@@ -197,9 +197,48 @@ function checkPwa() {
   }];
 }
 
+/* ---------- 6b. discovery: search and share tags ---------- */
+function checkDiscovery() {
+  const t0 = Date.now();
+  const bad = [];
+  const read = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), "utf8") : "");
+  const aura = read("aura.html");
+  const index = read("index.html");
+  for (const [name, html] of [["aura.html", aura], ["index.html", index]]) {
+    const need = [
+      ['name="description"', 'description'],
+      ['rel="canonical"', 'canonical'],
+      ['property="og:title"', 'og:title'],
+      ['property="og:description"', 'og:description'],
+      ['property="og:image"', 'og:image'],
+      ['name="twitter:card"', 'twitter:card']
+    ];
+    for (const [needle, label] of need) if (!html.includes(needle)) bad.push(name + ' has no ' + label);
+  }
+  if (!/application\/ld\+json/.test(aura)) bad.push('aura.html has no JSON-LD block');
+  if (!/og-image\.png/.test(aura)) bad.push('aura.html does not point at og-image.png');
+  const og = path.join(ROOT, 'og-image.png');
+  if (!fs.existsSync(og)) bad.push('og-image.png is missing');
+  else {
+    const buf = fs.readFileSync(og);
+    if (buf.readUInt32BE(16) !== 1200 || buf.readUInt32BE(20) !== 630) bad.push('og-image.png is not 1200x630');
+  }
+  if (!fs.existsSync(path.join(ROOT, 'robots.txt'))) bad.push('robots.txt is missing');
+  const map = read('sitemap.xml');
+  if (!map) bad.push('sitemap.xml is missing');
+  else if (!/aura\.html/.test(map)) bad.push('sitemap.xml does not list aura.html');
+  return [{
+    name: 'discovery · search and share tags',
+    ok: bad.length === 0,
+    ms: Date.now() - t0,
+    detail: bad.length ? bad.slice(0, 3).join(' · ') : 'description, canonical, OG, JSON-LD, robots, sitemap',
+    output: bad.join('\n')
+  }];
+}
+
 /* ---------- 7. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards()).concat(checkPwa());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards()).concat(checkPwa()).concat(checkDiscovery());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

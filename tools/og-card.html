@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AURA share card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #ece9e6;
+    background:
+      radial-gradient(760px 520px at 8% 12%, rgba(0, 240, 255, .22), transparent 62%),
+      radial-gradient(620px 460px at 82% 92%, rgba(122, 92, 255, .26), transparent 64%),
+      #05050a;
+    display: flex; align-items: center; gap: 46px;
+    padding: 0 56px;
+  }
+  .left { width: 560px; }
+  .wordmark {
+    font-size: 118px; font-weight: 700; letter-spacing: 18px; line-height: .92;
+    background: linear-gradient(180deg, #ffffff 0%, #b9f4ff 52%, #3fd2ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 26px rgba(0, 240, 255, .38));
+  }
+  .tag { margin-top: 16px; font-size: 31px; line-height: 1.28; color: #d9f7ff; font-weight: 600; }
+  .sub { margin-top: 10px; font-size: 21px; color: #8f8c89; line-height: 1.35; }
+  .chips { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    font-size: 18px; padding: 9px 15px; border-radius: 999px;
+    color: #a9f0ff; border: 1px solid rgba(63, 210, 255, .42);
+    background: rgba(63, 210, 255, .09);
+  }
+  .url { margin-top: 26px; font-size: 19px; color: #7a5cff; letter-spacing: .4px; }
+  .shot {
+    width: 512px; border-radius: 22px; overflow: hidden;
+    border: 1px solid rgba(63, 210, 255, .5);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 26px 70px rgba(0, 240, 255, .2);
+    background: #0b0b12;
+  }
+  .shot img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="wordmark">AURA</div>
+    <div class="tag">Talk to it. Show it. Study with it.</div>
+    <div class="sub">Free AI assistant — Hinglish answers, camera vision, PDF chat and timed quizzes.</div>
+    <div class="chips">
+      <div class="chip">Voice + Hinglish</div>
+      <div class="chip">Camera vision</div>
+      <div class="chip">Study polls with steps</div>
+    </div>
+    <div class="url">sourabh7300.github.io/aura</div>
+  </div>
+  <div class="shot"><img src="../screenshots/study-cards.jpg" alt="AURA study poll and result card"></div>
+</body>
+</html>

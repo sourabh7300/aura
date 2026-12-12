@@ -8,7 +8,7 @@ while ((m = re.exec(html)) !== null) {
   const attrs = m[1] || '';
   const code = m[2];
   if (/src\s*=/.test(attrs)) continue;      // external script, nothing to parse
-  if (/type\s*=\s*["'](?:module|application\/json)/.test(attrs)) continue;
+  if (/type\s*=\s*["'](?:module|application\/json|application\/ld\+json)/.test(attrs)) continue; // data blocks, not JS
   i++;
   try { new vm.Script(code, { filename: 'aura.html#script' + i }); }
   catch (e) { bad++; console.log('SYNTAX ERROR in script block ' + i + ': ' + e.message); }

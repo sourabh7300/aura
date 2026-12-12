@@ -92,6 +92,13 @@ if (require.main !== module) {
       if (fs.existsSync(src)) fs.copyFileSync(src, path.join(tmp, "aura", f));
       else console.log("⚠️  missing " + f + " — the mirrored /aura/ will 404 it");
     }
+    /* search and share files: robots.txt and sitemap.xml sit at the site root, the
+       share card next to both pages so og:image never 404s */
+    const seo = ["robots.txt", "sitemap.xml", "og-image.png"].filter(f => fs.existsSync(path.join(ROOT, f)));
+    for (const f of seo) {
+      fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+      fs.copyFileSync(path.join(ROOT, f), path.join(tmp, "aura", f));
+    }
     /* the PWA manifest points at assets/icons, so the folder ships with the pages */
     const iconsSrc = path.join(ROOT, "assets", "icons");
     if (fs.existsSync(iconsSrc)) {
@@ -109,7 +116,7 @@ if (require.main !== module) {
       if (/\.js$/.test(f) && !backendFiles().includes(f)) { fs.unlinkSync(path.join(tmp, "aura-backend", f)); copied.push("-" + f); }
     }
     console.log("mirrored backend: " + copied.join(", "));
-    run("git add aura.html aura aura-backend", tmp);
+    run("git add aura.html aura aura-backend " + seo.join(" "), tmp);
     if (DRY) { console.log("[dry-run] staged in " + tmp + " — inspect with: git -C \"" + tmp + "\" status --short"); console.log("[dry-run] would: commit + push origin HEAD:main (portfolio)"); }
     else {
       try {
