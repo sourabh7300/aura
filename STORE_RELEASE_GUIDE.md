@@ -102,6 +102,11 @@ https://sourabh7300.github.io/aura/privacy-policy.html
 
 ## 2. Microsoft Store — `.msixbundle` with PWABuilder
 
+Fee: **none**. Microsoft removed the individual registration fee. Start at
+`https://storedeveloper.microsoft.com/` — that is the only entry point that shows the
+free flow; Partner Center, Visual Studio or an old bookmark can still ask for the old
+fee. The listing text, screenshots and forms answers are in `MS_STORE_LISTING.md`.
+
 1. Open `https://www.pwabuilder.com/` and enter `https://sourabh7300.github.io/aura/`.
 2. Wait for the report, then choose **Package for Stores** → **Windows**.
 3. Settings:
