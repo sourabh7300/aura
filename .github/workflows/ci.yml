@@ -11,9 +11,10 @@ jobs:
         # hook.html and pages-block.html are SOURCE fragments: tools/inject.js and
         # tools/splice-pages.js build the real page out of them, so neither is a page.
         # Tracking pages-block.html made this step fail on every push.
+        # google*.html is a Search Console owner file: plain text, not a page.
         run: |
           fail=0
-          for f in $(git ls-files '*.html' | grep -v -e '^hook\.html$' -e '^pages-block\.html$'); do
+          for f in $(git ls-files '*.html' | grep -v -e '^hook\.html$' -e '^pages-block\.html$' -e '^google[A-Za-z0-9_-]*\.html$'); do
             grep -qi '</html>' "$f" || { echo "✗ $f missing </html>"; fail=1; }
           done
           exit $fail
