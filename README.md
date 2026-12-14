@@ -46,6 +46,7 @@ question on that topic.
 - 🎙 **Live voice mode (ChatGPT-style)** — one tap on **🎙 VOICE MODE** and you just talk: continuous listening, the answer comes in the language you spoke (Hindi / Hinglish / English), speak over her to interrupt, and the ear reopens itself after every stream timeout
 - 🖼 **Vision & imagination** — answers questions about photos and generates images from a description
 - 📚 **Document RAG** — uploads your PDFs and answers with file + page citations
+- 📊 **Spreadsheet lane** — `.xlsx`, `.csv` and `.tsv` arrive as a table with columns, whole-file totals, means, min/max and category counts computed on the device, so an answer about a company sheet quotes real figures instead of guessing
 - 📝 **Study polls** — timed questions on your topic, with a hint, a step-by-step explanation, a "Next step" on the missed step, and missed topics saved
 - 🧵 **Long-term memory** — remembers facts about you across sessions
 - ⏰ **Reminders** — time-based tasks with real browser notifications

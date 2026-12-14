@@ -18,13 +18,43 @@ Everything else is in this file.
 | 1 | `https://storedeveloper.microsoft.com/` | "Get started for free" → **Individual developer** |
 | 2 | same page | Sign in with a Microsoft account (Outlook/Hotmail — a Gmail address does not work) |
 | 3 | same page | Government ID photo + selfie, then profile details. No fee. |
-| 4 | `https://www.pwabuilder.com/` | Enter `https://sourabh7300.github.io/aura/` → Package for Stores → Windows → Store package |
-| 5 | `https://partner.microsoft.com/dashboard` | Apps and games → New product → MSIX or PWA app → upload the `.msixbundle` from the zip |
+| 4 | `https://partner.microsoft.com/dashboard` | Apps and games → New product → **MSIX or PWA app** → reserve the name `AURA Assistant` → open **Product identity** |
+| 5 | `https://www.pwabuilder.com/` | Enter `https://sourabh7300.github.io/aura/` → Package for Stores → Windows → Store package. Use the three values from step 4. |
+| 5b | Partner Center | Upload the `.msixbundle` from the zip |
 | 6 | Partner Center listing forms | Paste the text from section 3 below |
 | 7 | Partner Center | Submit for certification. Review usually takes 1–3 working days. |
 
 The zip from PWABuilder holds `AURA.msixbundle` (upload this), `AURA.classic.appx`,
 the icon set, and a `PWA` folder. Do not rename the bundle.
+
+**Order matters.** Reserve the name in Partner Center first, then build the package.
+The bundle must carry the identity of the reserved product, or the upload fails with
+"package identity does not match". Copy these three values from the Partner Center
+**Product identity** page (`App management → Product identity`):
+
+| Partner Center field | PWABuilder field | Example |
+|---|---|---|
+| Package/Identity/Name | Package ID | `1234ABCD.SourabhSingh.AURA` |
+| Package/Identity/Publisher | Publisher CN (advanced) | `CN=1A2B3C4D-...` |
+| Package/Properties/PublisherDisplayName | Publisher display name | `Sourabh Singh` |
+
+Version: `1.0.0.0` for the first upload. Every later upload needs a higher number.
+
+### Reserved identity — filled in (13 Dec 2026)
+
+| Partner Center field | Value |
+|---|---|
+| Product name | `AURA Assistant` |
+| Package/Identity/Name | `AURABySourabhSingh.AURAAssistant` |
+| Package/Identity/Publisher | `CN=8D3D44C6-166D-490C-BBCE-8F2FFC5C78E8` |
+| Package/Properties/PublisherDisplayName | `AURA by Sourabh Singh` |
+| Store ID | `9MTCTX1DBQ4H` |
+| Store link | `https://apps.microsoft.com/detail/9MTCTX1DBQ4H` |
+
+The PWABuilder Windows form has these boxes: **Package ID**, **Publisher ID**,
+**Publisher display name**, **App name**, **App version**, **Classic app version**.
+App name must be the reserved name `AURA Assistant`, or the upload is rejected with
+"manifest uses a display name that you have not reserved".
 
 ---
 
@@ -46,11 +76,14 @@ and `study-poll-phone.png` both pass. Use PNG, not JPG, where you have a choice.
 
 ## 3. Listing text — copy these blocks
 
-**App name** (the name reserved in Partner Center; it must match the bundle)
+**App name** (reserved in Partner Center on 13 Dec 2026; it must match the bundle)
 
 ```
-AURA
+AURA Assistant
 ```
+
+`AURA` alone was already taken, so the reserved product name is `AURA Assistant`.
+The app keeps the name AURA inside the app; the Store label is `AURA Assistant`.
 
 **Short description** (270 characters max — this one is 168)
 

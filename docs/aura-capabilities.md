@@ -18,6 +18,7 @@ tool, a hand, a loop that closes — not a screen that exists.
 | Workspace: Code Sandbox, keyboard, camera tools | `+` menu | bridge-gated for local files |
 | Offline: cached shell + local model fallback | `sw.js`, `offline.test.js` | — |
 | Mesh: pair a second device | `mesh` module + backend relay | join guard + budget tested |
+| Read a spreadsheet as a table: `.xlsx`, `.csv`, `.tsv` with real totals | `hook.html` → data lane | statistics computed on-device; `tools/data-lane-check.js` |
 
 ## The gap this change closed
 
@@ -75,6 +76,61 @@ is live or off, and an off row names the variable that is missing.
   `caps 5/7 · needs TAVILY_KEY`. A missing endpoint is not an error: the row falls back
   to the health line alone.
 - `docs/aura-roadmap.md` holds the plan this phase came from.
+
+## Company data: a spreadsheet is a table, not a paragraph (14 Dec 2026)
+
+An `.xlsx` used to fall through to `readAsText`, so the model received ZIP bytes and
+every total was a guess. A `.csv` arrived as raw rows, so a 4,000-row sheet was a wall
+no model could add up. Both now go through one digest (`hook.html`, the block marked
+`AURA DATA LANE`):
+
+- **No new library.** An `.xlsx` is a ZIP of XML, and the page already unpacks a
+  `.docx`. `zipIndex` + `zipEntryText` read `xl/workbook.xml`, the rels map and each
+  `xl/worksheets/sheetN.xml`; shared strings, inline strings and numbers are decoded.
+- **Statistics computed here, over every row.** Each column reports numeric count, sum,
+  mean, min, max, distinct count, blanks, and either every value with its count (12 or
+  fewer) or the top three. `₹99.50` and `12%` count as numbers; `North` does not.
+- **The sample is labelled a sample.** The first 40 rows ship as `a | b | c`, and the
+  digest says how many rows are not listed and that the statistics still cover them. The
+  model is told to name the column it quotes and to say when a figure is not there.
+- **The header is found, not assumed.** The first of the top ten rows with two or more
+  filled cells becomes the header, so a title line or a blank spacer row does not become
+  a column, and a two-column sheet is not padded with 22 empty placeholders.
+- **The old `.xls` binary is refused with a way out** (`Save As → .xlsx or .csv`),
+  instead of being decoded into noise.
+- **Check:** `node tools/data-lane-check.js` — builds a real deflate-compressed ZIP in
+  Node, runs the shipped reader on it, and asserts the sums (`10+20+30 = 60`), the
+  header, the category counts and the CSV quote rules. It is suite `data-lane` in
+  `verify.js`, so the deploy gate keeps it green.
+
+**Group totals.** For up to two low-cardinality text columns crossed with up to three
+numeric columns, the digest carries the sum and the row count per group, sorted, top
+eight: `group totals — Region × Revenue: North 6600 (3 rows) · South 5400 (2 rows)`.
+That is the question a company sheet is asked most, and it is answered from every row,
+not from the 40-row sample.
+
+**Laptop first.** A heavy job is a desk job. `DESKTOP` (`min-width: 1024px`) raises the
+attachment limit from 12 MB to 60 MB and adds the **Open table** button; a phone keeps
+the small path, so the phone layout and the Android build are untouched.
+
+**Full table viewer (desktop).** The whole table in one overlay: filter any row, sort by
+clicking a column (numbers sort as numbers, not as text), `Show 300 more` pages in, and
+`Export filtered CSV` writes exactly the rows on screen. 300 rows paint at a time, so a
+large file opens at once instead of freezing the page. Escape or a click outside closes
+it. It never uploads anything.
+
+Honest limits: formulas ship as their stored result, not recalculated; the first four
+sheets are read; columns past 24 are not listed; and a file over 12 MB is still refused
+by the attachment picker on a phone.
+
+### The table is shown back, and handed out (14 Dec 2026)
+
+A total you cannot see is a total you cannot trust. When a table is staged, the
+composer draws a card under the file chip: `TABLE READ · 5 rows · 5 columns · sheet Q1
+Sales`, the first six rows as a real `<table>`, `+N more rows — all of them are in the
+totals`, and two hands — **Download CSV** (UTF-8 with a BOM, quotes only where needed,
+so Excel opens it in one click) and **Copy table** (tab separated for a sheet). The rows
+are kept on the attachment for this, and nothing leaves the device.
 
 ## Next, in order
 

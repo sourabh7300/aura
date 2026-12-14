@@ -112,6 +112,37 @@
     [].forEach.call(page.querySelectorAll("[id^=auraSetSec-]"), function(c){
       if(c.children.length < 2) c.remove();
     });
+    privacyCard(page);
+  }
+  /* "What do you keep about me" needs a door in the app, not a URL someone has to know.
+     The card lists nothing itself; it opens the panel that counts every record and owns
+     the erase. Kept out of the loose-row packer by being a card2 of its own. */
+  function privacyCard(page){
+    var grid = settingsGrid(page);
+    if(!grid || grid.querySelector("#auraSetSec-your-data")) return;
+    var card = document.createElement("div");
+    card.className = "card2";
+    card.id = "auraSetSec-your-data";
+    var h = document.createElement("h4");
+    h.textContent = "Your data";
+    card.appendChild(h);
+    var p = document.createElement("p");
+    p.textContent = "Chats, attachments and notes stay in this browser. See every record, or erase all of it in two presses.";
+    p.style.cssText = "margin:6px 0 10px;font-size:12px;line-height:1.55;color:rgba(200,220,235,.72)";
+    card.appendChild(p);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Open privacy panel";
+    b.style.cssText = "padding:8px 13px;border-radius:10px;cursor:pointer;font:600 12px/1 system-ui,sans-serif;" +
+      "color:#d6ecff;background:rgba(0,162,255,.16);border:1px solid rgba(120,215,255,.28)";
+    b.onclick = function(){
+      try{
+        if(typeof window.__auraPrivacyPanel === "function") window.__auraPrivacyPanel();
+        else toast("The privacy panel is not loaded yet");
+      }catch(e){}
+    };
+    card.appendChild(b);
+    grid.appendChild(card);
   }
   var packT = null;
   function queuePack(){ clearTimeout(packT); packT = setTimeout(packSettings, 150); }

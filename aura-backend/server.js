@@ -2333,6 +2333,31 @@ app.get("/v1/capabilities", (req, res) => {
   res.json(Object.assign({ ok: true, build: BUILD, srcBuild: SRC_BUILD, at: new Date().toISOString() }, card));
 });
 
+/* IS THE ENGINE WE NAME STILL THE ONE WE CAN USE? (14 Dec 2026) — public, names only.
+   A model id rots silently: the provider retires it, the call 404s, and the answer falls
+   to something nobody chose. /health shows the model that answered the last call, which
+   is not the same thing as "every id we ship still exists". This route compares the ids
+   in the code with the list the account actually offers (both probes are already cached
+   by groqModels() / geminiModels()) and names the retired ones. No key, no user text. */
+app.get("/v1/models", async (req, res) => {
+  let R = null;
+  try { R = require("./roster"); } catch (e) { dbg(e); }
+  const out = { ok: true, build: BUILD, at: new Date().toISOString(), lanes: {} };
+  const lane = async (name, configured, probe) => {
+    let live = [];
+    try { live = await probe(); } catch (e) { live = []; }
+    try {
+      out.lanes[name] = R ? R.compare(configured, live) : { checked: false, retired: [], configured: [] };
+    } catch (e) {
+      dbg(e);
+      out.lanes[name] = { checked: false, retired: [], configured: [] };
+    }
+  };
+  await lane("answer", PUBLIC_MODELS, groqModels);
+  await lane("vision", VISION_MODELS, geminiModels);
+  res.json(out);
+});
+
 /* THE SPONSOR CARD — the numbers, and the command that proves each one. Public and
    keyless on purpose: a sponsor should not need an account to check a claim. The
    benchmark runs here from frozen cases, so the score cannot be typed by hand. */

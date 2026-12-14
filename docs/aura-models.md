@@ -1,0 +1,77 @@
+# AURA — models, keys and stale knowledge
+
+Short answer to "update all the keys and engines": **the weights are rented, so nothing is
+trained here.** What can go stale is the *name* of a model, the *key* behind it, and the
+*live data* an answer is built from. Each one has a check.
+
+## 1. What "training" means here
+
+AURA does not own a model. It calls a hosted one. So "train it on current knowledge" is
+three separate jobs, and only one of them is real:
+
+| The ask | What is actually possible | Where it lives |
+|---|---|---|
+| "Teach it today's news" | a live search before the answer, with the date in the prompt | `server.js` `/v1/websearch`, `hook.html` (Tavily lane) |
+| "Stop it saying it has a cutoff" | a hard rule in every system prompt, plus a fresh date line | `TIME_PROTO`, `todayLine()` in `hook.html` |
+| "Retrain the model itself" | not possible without a training budget and the weights | — |
+
+## 2. Model names rot — the roster check (built 14 Dec 2026)
+
+Google retired `gemini-2.5-flash` for new keys and told callers to move to
+`gemini-3.8-flash`. Groq retired every id in one shipped list, and each call started
+returning 404, so answers fell to a 550B model nobody chose. A name in the source is a
+promise the provider can break.
+
+The backend already asks each provider what the key can use, once an hour
+(`groqModels()`, `geminiModels()`), and walks the discovered list first. What was missing
+was a way to *see* the drift.
+
+- `aura-backend/roster.js` — pure comparison. Three states, never two: live, **retired**,
+  and **not checked** (an empty probe must not slander a working model).
+- `GET /v1/models` — public, names only. Compares `PUBLIC_MODELS` and `VISION_MODELS` with
+  the account's own list and names the retired ids.
+- `aura-backend/roster.test.js` — 15 checks, no network, no key. Suite `backend · roster`
+  in `verify.js`.
+
+```bash
+curl -s https://aura-backend-jomj.onrender.com/v1/models | head -c 600
+node aura-backend/roster.test.js
+```
+
+Reading the answer: `"checked": false` means the probe did not run in that process (cold
+start, or a missing key) — not that everything is dead. `"retired": []` with
+`"checked": true` is the green line you want.
+
+## 3. Key health
+
+`/health` reports `keysTotal`, `keysLive` and `keyHealth {ok, weak, cooling, dead}`, all
+counts. A key that answers `401` is dropped from the pool until it cools; the next call
+uses the next key. `keyreport.js` owns the selection so the control room and the real
+rotation cannot disagree.
+
+**Measured 14 Dec 2026:** 3 keys, 3 live, 0 dead; `search: "tavily"`; vision models
+`gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`;
+`/v1/capabilities` 7/7 live.
+
+**One real gap:** the Claude reserve key is not scoped to a workspace, so that lane
+answers `invalid_request_error` and stays off (`claude.workspace: false`). Either add a
+workspace id on that key or remove the key; a lane that cannot answer should not be
+counted as a reserve.
+
+## 4. How to keep it current
+
+1. When an answer looks old, check `/v1/models` first: a retired id explains it faster
+   than a prompt does.
+2. Change a model list with `MODELS`, `PUBLIC_MODELS` and `VISION_MODEL` in the host's
+   environment, not in the file. The file's list is a seed, not the truth.
+3. Never test a model change with a real key in the page. `verify.js` runs the roster and
+   the capabilities suites; `roster.test.js` needs no key at all.
+4. If a lane is off, `/v1/capabilities` names the missing variable. Fix the variable, not
+   the message.
+
+## 5. What is not built
+
+- No automatic alert when a model is retired; the route has to be read.
+- `FALLBACK_MODELS` in `claude.js` is still a hand-written list, and it cannot be checked
+  from here while the key is unscoped.
+- The page does not show the roster; only `/v1/models` and the console do.
