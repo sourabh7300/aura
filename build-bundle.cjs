@@ -12,6 +12,14 @@ let jc = 0, sc = 0;
 // 1. FIRST extract inline <script> blocks (skipping regex literals inside JS)
 h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (m, attrs, code) => {
   if (/\bsrc\s*=/i.test(attrs) || !code.trim()) return m;
+  /* A <script type="application/ld+json"> block holds JSON, not JS. It used to be
+     extracted to bundle/aura-j-N.js and then failed `new vm.Script(...)` with
+     "Unexpected token ':'", which took the whole Anna bundle down. */
+  const typeMatch = /\btype\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i.exec(attrs);
+  if (typeMatch) {
+    const type = typeMatch[1].replace(/^["']|["']$/g, "").toLowerCase();
+    if (!/javascript|ecmascript/.test(type)) return m;
+  }
   /* Fix the reference's singular/plural tool id mismatch. Built from parts so the
      half-word never appears literally in this file (the Anna manifest linter reads
      it as a misspelled tool id and fails validation). */
