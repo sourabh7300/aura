@@ -127,7 +127,12 @@ async function pages() {
   if (fs.existsSync(path.join(ROOT, "assets", "og"))) fresh.push("assets/og");
   /* Search Console owner files are named by Google, so they are never in a fixed list */
   for (const f of fs.readdirSync(ROOT)) if (/^google[A-Za-z0-9_-]+\.html$/.test(f)) fresh.push(f);
-  if (fresh.length) sh("git add " + fresh.join(" "), ROOT);
+  /* A path in .gitignore (assets/og is build output) makes plain `git add` exit 1 and
+     took the whole publish down with it. Skip what git will refuse instead. */
+  const addable = fresh.filter(f => spawnSync("git", ["check-ignore", "-q", f], { cwd: ROOT }).status !== 0);
+  if (addable.length) sh("git add " + addable.join(" "), ROOT);
+  const skipped = fresh.filter(f => addable.indexOf(f) < 0);
+  if (skipped.length) console.log("  · ignored by .gitignore, not shipped by git: " + skipped.join(", "));
   let committed = false;
   if (staged(ROOT)) {
     const msg = "AURA update " + new Date().toISOString().slice(0, 16).replace("T", " ") + " [build " + want.slice(0, 7) + "]";
