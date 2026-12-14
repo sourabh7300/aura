@@ -4,9 +4,9 @@
 
 # AURA — Adaptive Universal Reasoning Assistant
 
-**A voice-first, open-access AI assistant with live web research, document RAG, vision, memory, and a holographic interface.**
+**A laptop workspace that reads real files, shows the numbers, and proves where they came from — with live web research, vision, memory and a voice lane in English or Hinglish.**
 
-AURA turns a browser into an intelligent workspace: ask questions in English or Hinglish, speak naturally, upload PDFs, generate images, inspect live sources, and automate complex tasks through the KRATOS Squad.
+AURA turns a browser into an intelligent workspace: attach an Excel or CSV file and it computes whole-file totals on the device, filter and export the full table, keep every stored item visible and erasable in one panel, and check that every model id it names is still live on the account behind it. Then ask in English or Hinglish, speak naturally, upload PDFs, generate images, and automate complex tasks through the KRATOS Squad.
 
 ## Try it now
 
@@ -18,35 +18,92 @@ AURA turns a browser into an intelligent workspace: ask questions in English or 
 
 > No API key is needed from visitors. Bring your own hosted backend credentials for private deployment.
 
-## 30-second demo
+## 🚀 30-second demo — the laptop features first
 
-1. Open the live demo.
-2. Ask: `Mujhe photosynthesis simple Hinglish me samjhao`.
-3. Upload a PDF and ask a question with page citations.
-4. Enable voice mode and continue the conversation hands-free.
-5. Ask for live weather, news, or scores for grounded same-day results.
-6. Say `quiz me on photosynthesis, college level` and answer the timed question.
+AURA is not a chat window. It is a workspace that reads a real company file, shows the
+numbers, and can prove where every number came from.
 
-## 📝 Study polls — a tutor, not only an answer
+1. Open the live demo on a laptop.
+2. Click `+` and attach an `.xlsx` or `.csv` file. AURA shows a preview table and a
+   whole-file digest: sums, means, min, max, distinct values, blank cells, top values, and
+   group totals.
+3. Ask: `North region me total revenue kitna hai?` The answer quotes the real figure, not
+   a guess.
+4. Click **Open table** for the full page: filter any column, sort any column, page through
+   every row, and export what is filtered as CSV.
+5. Open **Settings → Your data** to see how many items are stored on this device, and to
+   erase them in one place.
+6. Ask for live weather, news, or scores, and the answer is grounded in same-day sources.
 
-Ask `quiz me on photosynthesis, college level` and AURA writes one timed multiple-choice
-question on that topic.
+## 📊 The spreadsheet lane — real data work on the device
 
-- **Timer per level** — school 90s, college 75s, PhD 120s. The card counts down live.
-- **Hint, not the answer** — asking for a hint names the concept and nudges the step, never the key.
-- **The server grades** — the answer key stays on the backend, so a wrong pick cannot be called right.
-- **Steps, then the miss** — "Explain slowly" walks the idea in numbered rows; "Next step" asks the exact step the last answer missed.
-- **Memory on disk** — missed topics are saved and feed the next question, so a restart does not start cold.
+Most assistants take a file, turn it into text, and lose the numbers. This lane keeps
+the grid.
 
-![AURA study poll and a marked result card](screenshots/study-cards.jpg)
+| It does | Detail |
+|---|---|
+| **Reads real formats** | `.xlsx`, `.xlsm`, `.csv`, `.tsv`. The ZIP and XML are parsed in the page itself, so no library is downloaded and the work runs offline. An old binary `.xls` is refused with a plain reason instead of a wrong answer. |
+| **Computes before it answers** | Sum, mean, min, max, distinct, blank count and the most common values for each column, plus group totals for up to two text columns across three numeric columns. The answer reads these figures, so a figure cannot be invented. |
+| **Finds the header itself** | The header row is detected, so a title row or a blank row above the table does not shift every column. |
+| **Shows the grid** | A 6×6 preview sits in the chat card. **Open table** gives the full viewer: filter, sort, page, and **Export filtered CSV**. |
+| **Keeps a measured limit** | 60 MB per file on a laptop, 12 MB on a phone. The digest that reaches the model is capped at 14,000 characters, so a 100 MB file cannot flood the prompt. |
+
+Proof, not a promise: `tools/data-lane-check.js` builds a real `.xlsx` in memory (ZIP +
+CRC32), reads it back, and checks the digest. It runs in `verify.js` as part of the
+`data-lane` suite. Measured on a live file: `North (2), South (2)`, sum `9000`. A 40-row
+CSV in the viewer sorted ascending to `600`, descending to `5280`, and filtered to
+`South` gave exactly 10 rows.
+
+## 🔐 Privacy — one panel, real counts
+
+Settings → **Your data** opens a panel built from what is actually stored in this
+browser: one row per store (`aura_*`, `az.*`, caches, session storage), each with a real
+item count, plus the two-press erase. The first press arms the button for 4 seconds; the
+second press clears the stores, drops the caches and reloads. No timer can erase your
+data on its own.
+
+- The file you attach is read in the page. It is not uploaded to a bucket.
+- The digest that goes to the model is text only, capped at 14,000 characters.
+- Server-side delete is separate and needs a signed-in session.
+- The full rules are in [`docs/aura-data-security.md`](docs/aura-data-security.md).
+
+## 🔁 Model names, keys and live data — three things that go stale
+
+A hard-coded model id rots in silence: the provider retires it, the call 404s, and the
+answer falls to a model nobody chose. So the drift is now a public row.
+
+```bash
+curl -s https://aura-backend-jomj.onrender.com/v1/models
+```
+
+`GET /v1/models` asks each provider what the key can use, compares that list with the ids
+we ship, and names the retired ones. Three states, never two: live, **retired**, and
+**not checked** (a failed probe must not slander a working model).
+
+The first live run paid for itself. It found three dead ids in the shipped chains:
+`meta-llama/llama-4-scout-17b-16e-instruct`, `gemini-2.5-flash` and `gemini-2.0-flash`.
+They are gone, and both lanes now answer `"retired": []` with `"checked": true`.
+
+- `aura-backend/roster.js` — the comparison, pure and keyless. `roster.test.js` holds 15
+  checks and runs in `verify.js`.
+- `GET /v1/capabilities` — seven capabilities, each live only from a real signal, with the
+  env var name it needs. Counts only, never a key.
+- `GET /health` — key bank with counts (`keysTotal`, `keysLive`, `dead`), search lane, vision,
+  crash count, and the source stamp of the running build.
+- Read [`docs/aura-models.md`](docs/aura-models.md) for the whole picture, including what
+  cannot be done: the weights are rented, so "train it on today's knowledge" is a live
+  search plus a date line, not a training run.
+
 
 ## What AURA can do
+- 📊 **Spreadsheet lane** — `.xlsx`, `.csv` and `.tsv` arrive as a table with columns, whole-file totals, means, min/max and category counts computed on the device, so an answer about a company sheet quotes real figures instead of guessing. Full viewer with filter, sort, paging and CSV export
+- 🔐 **Privacy panel** — one screen that lists what this browser stores, with real counts and a two-press erase (see [`docs/aura-data-security.md`](docs/aura-data-security.md))
+- 🔁 **Model roster check** — `GET /v1/models` names every shipped model id the account no longer offers, so a retired model cannot fail in silence
 - 🤖 **Agent mode** — plans, searches the live web, reads sources, self-corrects, answers with citations
 - 🧠 **Thinking brain** — evidence-gathering + reasoning with numbered sources on every fact
 - 🎙 **Live voice mode (ChatGPT-style)** — one tap on **🎙 VOICE MODE** and you just talk: continuous listening, the answer comes in the language you spoke (Hindi / Hinglish / English), speak over her to interrupt, and the ear reopens itself after every stream timeout
 - 🖼 **Vision & imagination** — answers questions about photos and generates images from a description
 - 📚 **Document RAG** — uploads your PDFs and answers with file + page citations
-- 📊 **Spreadsheet lane** — `.xlsx`, `.csv` and `.tsv` arrive as a table with columns, whole-file totals, means, min/max and category counts computed on the device, so an answer about a company sheet quotes real figures instead of guessing
 - 📝 **Study polls** — timed questions on your topic, with a hint, a step-by-step explanation, a "Next step" on the missed step, and missed topics saved
 - 🧵 **Long-term memory** — remembers facts about you across sessions
 - ⏰ **Reminders** — time-based tasks with real browser notifications
@@ -255,6 +312,10 @@ deployment kit. Everything needed to run and deploy is inside this repository.
 |---|---|
 | `aura.html` | The whole assistant — UI, brains, KRATOS squad, daily shift |
 | `aura-backend/` | Secure AI-key proxy (Render) — chat, websearch, staff brain, mesh |
+| `aura-backend/roster.js` | Model drift check — compares the shipped ids with the account's own list (`GET /v1/models`) |
+| `tools/data-lane-check.js` | Builds a real `.xlsx` in memory and reads it back — the spreadsheet lane's test, no browser, no key |
+| `docs/aura-data-security.md` | What stays on the device, what is sent as text, and how erase works |
+| `docs/aura-models.md` | Model names, keys and live data — the three things that go stale, and the check for each |
 | `aura-backend/autonomy.js` | The 24/7 autopilot engine — mission roadmap, sweep, ship gates, auto-ship, auto-revert, reports |
 | `.github/workflows/squad-autopilot.yml` | Cron poke so a cycle still runs when the backend is asleep |
 | `extension/` | MV3 companion extension — live badge, notifications, keep-warm |
