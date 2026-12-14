@@ -42,6 +42,23 @@ Reading the answer: `"checked": false` means the probe did not run in that proce
 start, or a missing key) — not that everything is dead. `"retired": []` with
 `"checked": true` is the green line you want.
 
+**First live run (14 Dec 2026, after the route went out).** It found two real dead ids,
+so it was worth building:
+
+- answer lane: `meta-llama/llama-4-scout-17b-16e-instruct` was retired, and it sat in the
+  middle of the default chain. The live ids are `openai/gpt-oss-120b`,
+  `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`.
+- vision lane: `gemini-2.5-flash` and `gemini-2.0-flash` were retired. The account
+  offers `gemini-3.8-flash` and `gemini-3.6-flash`.
+
+Those three ids were removed from `PUBLIC_MODELS`, `MODELS`, `VISION_MODELS` and the
+Gemini chain in `audio-ws.js`, then published again. The live answer after that is
+`"retired": []` on both lanes with `"checked": true`.
+
+`tools/model-roster.js` sends `anthropic-workspace-id` when `ANTHROPIC_WORKSPACE_ID` is
+set in `.env`, and now prints the fix line when the key is unscoped instead of only the
+provider error.
+
 ## 3. Key health
 
 `/health` reports `keysTotal`, `keysLive` and `keyHealth {ok, weak, cooling, dead}`, all
@@ -73,5 +90,9 @@ counted as a reserve.
 
 - No automatic alert when a model is retired; the route has to be read.
 - `FALLBACK_MODELS` in `claude.js` is still a hand-written list, and it cannot be checked
-  from here while the key is unscoped.
+  from here while the key is unscoped. Two of its three ids (`claude-3-7-sonnet-latest`,
+  `claude-3-5-sonnet-latest`) are old names; the first entry `claude-sonnet-4-5` is the
+  one to keep.
+- Groq offers no vision model to this key any more, so `alt.groq` in the vision retry is
+  a dead branch. It costs one refused call, not an answer.
 - The page does not show the roster; only `/v1/models` and the console do.
