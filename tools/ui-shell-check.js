@@ -190,6 +190,24 @@ const STEP1 = `(async () => {
     out.closeButtonWorks = !(ov && ov.classList.contains('on'));
   }
 
+  /* What's new notes open from About and close with the Close button */
+  const wnBtn = document.getElementById('auraWhatsNew');
+  out.wnButton = !!wnBtn;
+  if (wnBtn) {
+    wnBtn.click();
+    await wait(200);
+    const wn = document.getElementById('auraWhatsOv');
+    out.wnOpen = !!(wn && wn.classList.contains('on'));
+    out.wnRows = wn ? wn.querySelectorAll('[data-wn]').length : 0;
+    const wc = document.getElementById('auraWnClose');
+    if (wc) wc.click();
+    await wait(150);
+    out.wnClosed = !(wn && wn.classList.contains('on'));
+  }
+  /* the vector logo is wired as the favicon */
+  const brandLink = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+  out.brandHref = brandLink ? brandLink.getAttribute('href') : '';
+
   /* 4. command palette lists the shortcut list */
   try {
     if (typeof window.cmOpen === 'function') {
@@ -267,6 +285,8 @@ const STEP1 = `(async () => {
   check("About shows the version and the live build", /Version 1\.0\.1\.0/.test(out.aboutText || "") && !!out.build && out.aboutText.indexOf(out.build) >= 0, { text: (out.aboutText || "").slice(0, 80), build: out.build });
   check("About links the Store, GitHub and the policy", /9MTCTX1DBQ4H/.test(out.storeHref || "") && /github\.com\/sourabh7300\/aura/.test(out.githubHref || "") && /privacy-policy/.test(out.privacyHref || ""), { store: out.storeHref, gh: out.githubHref });
   check("the Keyboard card opens the list", out.scButton && out.openFromSettings && out.closeButton && out.closeButtonWorks, { open: out.openFromSettings, close: out.closeButtonWorks });
+  check("About opens the What's new notes", out.wnButton === true && out.wnOpen === true && out.wnRows >= 5 && out.wnClosed === true, { btn: out.wnButton, open: out.wnOpen, rows: out.wnRows, closed: out.wnClosed });
+  check("the SVG brand mark is the favicon", /aura-mark\.svg/.test(out.brandHref || ""), out.brandHref);
   check("the command palette lists both entries", out.paletteHasShortcuts === true && out.paletteHasAbout === true, { sc: out.paletteHasShortcuts, about: out.paletteHasAbout });
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " shell UI checks passed"));

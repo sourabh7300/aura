@@ -3,6 +3,8 @@
 [![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
 
+<p align="center"><img src="assets/brand/aura-mark.svg" alt="AURA logo" width="92"></p>
+
 # AURA — Adaptive Universal Reasoning Assistant
 
 **A laptop workspace that reads real files, shows the numbers, and proves where they came from — with live web research, vision, memory and a voice lane in English or Hinglish.**

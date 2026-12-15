@@ -91,9 +91,11 @@ jobs:
           done
           # the maskable icon pair and the manifest screenshot live under assets/
           [ -d assets/icons ] || { echo "::error::assets/icons missing from the repo"; exit 1; }
-          mkdir -p site/assets/icons site/aura/assets/icons site/screenshots site/aura/screenshots
+          mkdir -p site/assets/icons site/aura/assets/icons site/assets/brand site/aura/assets/brand site/screenshots site/aura/screenshots
           cp assets/icons/*.png site/assets/icons/
           cp assets/icons/*.png site/aura/assets/icons/
+          cp assets/brand/* site/assets/brand/
+          cp assets/brand/* site/aura/assets/brand/
           cp screenshots/study-cards.jpg site/screenshots/
           cp screenshots/study-cards.jpg site/aura/screenshots/
           # search and share: the card Google and social feeds read, plus robots and sitemap
@@ -125,7 +127,7 @@ jobs:
             sw.js manifest.webmanifest offline.html privacy-policy.html \
             icon-192.png icon-512.png apple-touch-icon.png \
             aura/icon-192.png aura/icon-512.png aura/apple-touch-icon.png \
-            assets/icons aura/assets/icons screenshots/study-cards.jpg aura/screenshots/study-cards.jpg \
+            assets/icons aura/assets/icons assets/brand aura/assets/brand screenshots/study-cards.jpg aura/screenshots/study-cards.jpg \
             og-image.png aura/og-image.png robots.txt sitemap.xml aura/robots.txt aura/sitemap.xml $GSC
           git commit -m "Mirror AURA build $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:main

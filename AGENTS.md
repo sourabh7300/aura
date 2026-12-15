@@ -292,10 +292,10 @@ practice, and explain every small step when the learner is stuck.
 - Desktop shell polish (15 Dec 2026): Chats has ONE search box (`#chq`, wired to
   `renderChats`); the injected `#auraChatFind` twin was removed from `hook.html`.
   `?` opens a keyboard shortcut list (`#auraShortcutsOv`), Esc closes it, typing `?` in a
-  field is ignored. Settings has a **Keyboard** card and an **About AURA** card (version,
-  live build tag, Store, GitHub, privacy links); the command palette lists both. Test:
-  `tools/ui-shell-check.js` (14 checks, runs in `verify.js` as `ui · shortcuts and about`,
-  prints SKIPPED when no Chrome is installed).
+  field is ignored.   Settings has a **Keyboard** card and an **About AURA** card (version,
+  live build tag, Store, GitHub, privacy links, **What's new** notes in `#auraWhatsOv`); the
+  command palette lists both. Test: `tools/ui-shell-check.js` (16 checks, runs in
+  `verify.js` as `ui · shortcuts and about`, prints SKIPPED when no Chrome is installed).
 - Memory is saved to disk: every graded answer is written to `study-memory.json` (or
   the path in `AURA_STUDY_FILE`), write-temp-then-rename, mode 0600. The file holds
   topic, concept, level, right/wrong and time for the last 300 answers within 90 days;
@@ -310,10 +310,18 @@ practice, and explain every small step when the learner is stuck.
 - The PWA manifest is `manifest.webmanifest`, linked from `aura.html` and `index.html`.
   It is NOT `manifest.json`: that root file is the Anna AI CLI app manifest (schema 4)
   and `publish-all.js` checks it, so do not overwrite it. The Anna file stays.
-- Icons live in `assets/icons/` (`icon-192`, `icon-512`, `maskable-192`, `maskable-512`).
-  `tools/make-icons.js` copies the square pair and draws the maskable pair on Chrome's
-  canvas (60% mark, `#05050A` background). `sw.js` and `manifest.webmanifest` point there,
-  and `deploy.js`, `publish-all.js`, `firebase-deploy.js` copy the folder.
+- The brand mark is `assets/brand/aura-mark.svg` (15 Dec 2026): the eight-spoke aura
+  burst inside an orbit ring, cyan `#3fd0ff` to violet `#7b5cff` on midnight `#04040a`.
+  `docs/aura-brand.md` holds the colours and file list. It is the favicon on both pages,
+  the mark on `tools/og-card.html`, and the source for every PNG icon.
+- Icons live in `assets/icons/` (`icon-192`, `icon-512`, `maskable-192`, `maskable-512`),
+  with root copies `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` (180px).
+  `tools/make-icons.js` rasterises the SVG on Chrome's canvas at 192, 512 and 180; the
+  mark already sits inside the maskable 40% safe zone, so any and maskable share one art.
+  `sw.js` and `manifest.webmanifest` point there, and `deploy.js`, `publish-all.js`,
+  `firebase-deploy.js`, the mirror workflow and the verify gate all carry `assets/brand`
+  and `assets/icons`. Run `node tools/make-icons.js` after editing the SVG;
+  `node tools/make-og.js` after editing `tools/og-card.html`.
 - `sw.js` (v6) caches the shell and keeps the backend NetworkOnly: never serve a chat
   answer, a vision frame or a voice turn from a cache. Navigations are network-first with
   `offline.html` as the last resort. Push, notification click and the 4-minute keep-warm

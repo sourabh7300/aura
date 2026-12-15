@@ -58,6 +58,11 @@ function buildOut() {
     fs.mkdirSync(path.join(OUT, "assets", "icons"), { recursive: true });
     for (const f of fs.readdirSync(iconsSrc)) { fs.copyFileSync(path.join(iconsSrc, f), path.join(OUT, "assets", "icons", f)); copied.push("assets/icons/" + f); }
   }
+  const brandSrc = path.join(ROOT, "assets", "brand");
+  if (fs.existsSync(brandSrc)) {
+    fs.mkdirSync(path.join(OUT, "assets", "brand"), { recursive: true });
+    for (const f of fs.readdirSync(brandSrc)) { fs.copyFileSync(path.join(brandSrc, f), path.join(OUT, "assets", "brand", f)); copied.push("assets/brand/" + f); }
+  }
   return { src, copied };
 }
 

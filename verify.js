@@ -215,8 +215,12 @@ function checkPwa() {
   const sw = fs.existsSync(path.join(ROOT, 'sw.js')) ? fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8') : '';
   if (!/isBackend/.test(sw) || !/NetworkOnly/i.test(sw)) bad.push('sw.js does not bypass the backend cache');
   if (!/offline\.html/.test(sw)) bad.push('sw.js does not fall back to offline.html');
-  for (const f of ['offline.html', 'privacy-policy.html', 'aura.html', 'index.html', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png']) {
+  for (const f of ['offline.html', 'privacy-policy.html', 'aura.html', 'index.html', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'assets/brand/aura-mark.svg']) {
     if (!fs.existsSync(path.join(ROOT, f))) bad.push('missing ' + f);
+  }
+  for (const f of ['aura.html', 'index.html']) {
+    const doc = fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '';
+    if (!/aura-mark\.svg/.test(doc)) bad.push(f + ' has no SVG logo link');
   }
   const aura = fs.existsSync(path.join(ROOT, 'aura.html')) ? fs.readFileSync(path.join(ROOT, 'aura.html'), 'utf8') : '';
   if (!/rel="manifest" href="\.\/manifest\.webmanifest"/.test(aura)) bad.push('aura.html does not link the manifest');

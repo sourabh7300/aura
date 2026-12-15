@@ -14338,6 +14338,39 @@ function makeQR(text) {
     card.querySelector("#auraScOpen").onclick = shortcutsOpen;
     packSettings();
   }
+  /* Release notes, reached from the About card. Static text on purpose: no network, so
+     the panel still opens offline and inside the installed app. */
+  var WHATS_NEW = [
+    ["Spreadsheet lane", "Drop an .xlsx, .csv or .tsv file and AURA computes the totals on the device: sums, means, min, max, group totals. Open table for filter, sort, paging and CSV export."],
+    ["Privacy panel", "Settings \u2192 Your data lists every record this browser holds and erases it in two presses. No timer wipes anything on its own."],
+    ["Live model check", "GET /v1/models names only live models; a retired id shows up as retired instead of becoming a failed answer."],
+    ["Desktop shell", "? opens the keyboard shortcut list, Ctrl K opens the palette, and Settings has Keyboard and About cards."],
+    ["New brand mark", "One eight-spoke aura burst on midnight, used in the app icon, the favicon and the share card."]
+  ];
+  var wnOv = null;
+  function whatsNewClose(){ if(wnOv) wnOv.classList.remove("on"); }
+  function whatsNewOpen(){
+    if(!wnOv){
+      wnOv = document.createElement("div");
+      wnOv.className = "ov"; wnOv.id = "auraWhatsOv";
+      wnOv.innerHTML = '<div class="mod pn" role="dialog" aria-modal="true" aria-label="What is new" style="width:min(560px,94vw);padding:20px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px">' +
+          '<h3 style="font:500 24px var(--fs);margin:0">What&#39;s new</h3>' +
+          '<button class="b" type="button" id="auraWnClose">Close</button>' +
+        '</div>' +
+        '<p style="color:var(--dim);font-size:12.5px;margin:0 0 12px">AURA Assistant 1.0.1.0</p>' +
+        WHATS_NEW.map(function(r){
+          return '<div data-wn="1" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.08)">' +
+            '<b style="display:block;color:#eaf4ff;font:600 13px Inter,system-ui,sans-serif;margin-bottom:3px">' + esc(r[0]) + '</b>' +
+            '<span style="color:#b7c9d8;font-size:12.5px;line-height:1.55">' + esc(r[1]) + '</span></div>';
+        }).join("") + '</div>';
+      document.body.appendChild(wnOv);
+      wnOv.querySelector("#auraWnClose").onclick = whatsNewClose;
+      wnOv.addEventListener("click", function(e){ if(e.target === wnOv) whatsNewClose(); });
+    }
+    wnOv.classList.add("on");
+    setTimeout(function(){ var b = wnOv.querySelector("#auraWnClose"); if(b) try{ b.focus(); }catch(e){} }, 30);
+  }
   /* A professional app says what version it is and where it lives. */
   function addAbout(){
     var page = $("#p-set .page");
@@ -14353,12 +14386,15 @@ function makeQR(text) {
       '<p id="auraAboutVer">Version 1.0.1.0' + (build ? ' \u00b7 build ' + esc(build) : '') +
       '. Laptop-first workspace with a spreadsheet lane, live research and one privacy panel.</p></div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">' +
+        '<button class="b" type="button" id="auraWhatsNew">What\u2019s new</button>' +
         '<a class="b" style="' + link + '" href="https://apps.microsoft.com/detail/9MTCTX1DBQ4H" target="_blank" rel="noopener">Microsoft Store</a>' +
         '<a class="b" style="' + link + '" href="https://github.com/sourabh7300/aura" target="_blank" rel="noopener">Source on GitHub</a>' +
         '<a class="b" style="' + link + '" href="privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a>' +
       '</div>';
     var grid = page.querySelector(".g2c");
     if(grid) grid.appendChild(card); else page.appendChild(card);
+    var wnBtn = card.querySelector("#auraWhatsNew");
+    if(wnBtn) wnBtn.onclick = whatsNewOpen;
     packSettings();
   }
 

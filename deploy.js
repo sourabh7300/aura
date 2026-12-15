@@ -107,6 +107,14 @@ if (require.main !== module) {
       fs.mkdirSync(path.join(tmp, "aura", "assets", "icons"), { recursive: true });
       for (const f of fs.readdirSync(iconsSrc)) fs.copyFileSync(path.join(iconsSrc, f), path.join(tmp, "aura", "assets", "icons", f));
     } else console.log("⚠️  assets/icons missing — the install icons will 404");
+    /* the vector logo is linked as the favicon from both pages */
+    const brandSrc = path.join(ROOT, "assets", "brand");
+    if (fs.existsSync(brandSrc)) {
+      for (const dir of ["aura/assets/brand", "assets/brand"]) {
+        fs.mkdirSync(path.join(tmp, dir), { recursive: true });
+        for (const f of fs.readdirSync(brandSrc)) fs.copyFileSync(path.join(brandSrc, f), path.join(tmp, dir, f));
+      }
+    }
     fs.mkdirSync(path.join(tmp, "aura-backend"), { recursive: true });
     const copied = [];
     for (const f of backendFiles()) {
@@ -118,7 +126,7 @@ if (require.main !== module) {
       if (/\.js$/.test(f) && !backendFiles().includes(f)) { fs.unlinkSync(path.join(tmp, "aura-backend", f)); copied.push("-" + f); }
     }
     console.log("mirrored backend: " + copied.join(", "));
-    run("git add aura.html aura aura-backend " + seo.join(" "), tmp);
+    run("git add aura.html aura aura-backend " + (fs.existsSync(path.join(tmp, "assets", "brand")) ? "assets/brand " : "") + seo.join(" "), tmp);
     if (DRY) { console.log("[dry-run] staged in " + tmp + " — inspect with: git -C \"" + tmp + "\" status --short"); console.log("[dry-run] would: commit + push origin HEAD:main (portfolio)"); }
     else {
       try {

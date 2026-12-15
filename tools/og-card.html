@@ -17,8 +17,10 @@
     padding: 0 56px;
   }
   .left { width: 560px; }
+  .brandrow { display: flex; align-items: center; gap: 20px; }
+  .mark { width: 94px; height: 94px; flex: none; border-radius: 22px; box-shadow: 0 0 42px rgba(0, 240, 255, .28); }
   .wordmark {
-    font-size: 118px; font-weight: 700; letter-spacing: 18px; line-height: .92;
+    font-size: 104px; font-weight: 700; letter-spacing: 14px; line-height: .92;
     background: linear-gradient(180deg, #ffffff 0%, #b9f4ff 52%, #3fd2ff 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 26px rgba(0, 240, 255, .38));
@@ -43,7 +45,7 @@
 </head>
 <body>
   <div class="left">
-    <div class="wordmark">AURA</div>
+    <div class="brandrow"><img class="mark" src="../assets/brand/aura-mark.svg" alt=""><div class="wordmark">AURA</div></div>
     <div class="tag">Talk to it. Show it. Study with it.</div>
     <div class="sub">Free AI assistant — Hinglish answers, camera vision, PDF chat and timed quizzes.</div>
     <div class="chips">

@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 /* ============================================================
-   AURA tools/make-icons.js — the PWA icon set, built from the real logo.
+   AURA tools/make-icons.js — the app icon set, drawn from the vector logo.
 
      node tools/make-icons.js
 
-   Writes into assets/icons/:
-     icon-192.png, icon-512.png        the existing square logo, copied as-is
-     maskable-192.png, maskable-512.png  the same mark on the app background with the
-                                        40% safe zone a maskable icon needs
+   Master: assets/brand/aura-mark.svg (the eight-spoke aura burst inside an
+   orbit ring, cyan to violet on midnight). The mark sits inside the maskable
+   40% safe zone, so the same drawing works for "any" and "maskable".
 
-   The maskable pair is drawn by the installed Chrome on a canvas, so the pixels stay
-   crisp and no image library is needed. With no Chrome it prints SKIPPED and leaves
+   Writes:
+     icon-512.png, icon-192.png, apple-touch-icon.png (root, 180px)
+     assets/icons/icon-192.png, icon-512.png
+     assets/icons/maskable-192.png, maskable-512.png
+
+   Rasterised by the installed Chrome on a canvas, so the pixels stay crisp
+   and no image library is needed. With no Chrome it prints SKIPPED and leaves
    the existing files alone.
    ============================================================ */
 "use strict";
@@ -21,6 +25,7 @@ const { spawn } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "assets", "icons");
+const SVG = path.join(ROOT, "assets", "brand", "aura-mark.svg");
 const BG = "#05050A";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROMES = [
@@ -71,18 +76,13 @@ async function connect(port) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const [from, to] of [["icon-192.png", "icon-192.png"], ["icon-512.png", "icon-512.png"]]) {
-    const src = path.join(ROOT, from);
-    const dst = path.join(OUT, to);
-    if (!fs.existsSync(src)) { console.log("SKIPPED: " + from + " missing"); process.exit(0); }
-    if (path.resolve(src) !== path.resolve(dst)) fs.copyFileSync(src, dst);
-  }
+  if (!fs.existsSync(SVG)) { console.log("SKIPPED: assets/brand/aura-mark.svg missing"); process.exit(0); }
 
   const chrome = CHROMES.find((p) => { try { return fs.existsSync(p); } catch (e) { return false; } });
-  if (!chrome) { console.log("copied square icons; SKIPPED maskable (no Chrome found)"); process.exit(0); }
-  if (typeof WebSocket !== "function") { console.log("copied square icons; SKIPPED maskable (Node needs global WebSocket, 22+)"); process.exit(0); }
+  if (!chrome) { console.log("SKIPPED: no Chrome found (set CHROME_PATH)"); process.exit(0); }
+  if (typeof WebSocket !== "function") { console.log("SKIPPED: Node needs global WebSocket (22+)"); process.exit(0); }
 
-  const logo = "data:image/png;base64," + fs.readFileSync(path.join(ROOT, "icon-512.png")).toString("base64");
+  const logo = "data:image/svg+xml;base64," + fs.readFileSync(SVG).toString("base64");
   const page = "<!doctype html><meta charset=utf-8><body style=\"margin:0;background:" + BG + "\"><canvas id=c></canvas>";
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "aura-icons-"));
   const child = spawn(chrome, [
@@ -108,22 +108,30 @@ async function connect(port) {
         const x = c.getContext('2d');
         x.fillStyle = ${JSON.stringify(BG)};
         x.fillRect(0, 0, size, size);
-        /* 60% of the canvas: the mark sits inside the 40% safe zone of a maskable icon */
-        const box = Math.round(size * 0.6);
-        const at = Math.round((size - box) / 2);
+        x.imageSmoothingEnabled = true;
         x.imageSmoothingQuality = 'high';
-        x.drawImage(img, at, at, box, box);
+        x.drawImage(img, 0, 0, size, size);
         return c.toDataURL('image/png');
       };
-      return { m192: draw(192), m512: draw(512) };
+      return { s180: draw(180), s192: draw(192), s512: draw(512) };
     })()`);
 
-    for (const [key, file] of [["m192", "maskable-192.png"], ["m512", "maskable-512.png"]]) {
-      const b64 = String(out[key] || "").replace(/^data:image\/png;base64,/, "");
-      if (!b64) throw new Error("empty canvas for " + file);
-      fs.writeFileSync(path.join(OUT, file), Buffer.from(b64, "base64"));
-    }
-    console.log("icons written: assets/icons/icon-192.png, icon-512.png, maskable-192.png, maskable-512.png");
+    const b64 = (key) => String(out[key] || "").replace(/^data:image\/png;base64,/, "");
+    const write = (rel, key) => {
+      const data = b64(key);
+      if (!data) throw new Error("empty canvas for " + rel);
+      const buf = Buffer.from(data, "base64");
+      fs.writeFileSync(path.join(ROOT, rel), buf);
+    };
+    /* the same art everywhere: any, maskable, apple-touch */
+    write("assets/icons/icon-192.png", "s192");
+    write("assets/icons/icon-512.png", "s512");
+    write("assets/icons/maskable-192.png", "s192");
+    write("assets/icons/maskable-512.png", "s512");
+    write("icon-192.png", "s192");
+    write("icon-512.png", "s512");
+    write("apple-touch-icon.png", "s180");
+    console.log("icons written: root icon-192/512 + apple-touch-icon + assets/icons (any + maskable)");
   } catch (e) {
     console.log("FAILED: " + (e && e.message));
     process.exitCode = 1;
