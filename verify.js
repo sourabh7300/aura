@@ -170,6 +170,23 @@ function checkDataLaneUi() {
   }];
 }
 
+/* ---------- 5c. the desktop shell: one chat search, shortcut list, About card (skips without Chrome) ---------- */
+function checkUiShell() {
+  const t0 = Date.now();
+  const script = path.join(ROOT, 'tools', 'ui-shell-check.js');
+  if (!fs.existsSync(script)) return [{ name: 'ui · shortcuts and about', ok: false, ms: 0, detail: 'missing tools/ui-shell-check.js' }];
+  const r = spawnSync(process.execPath, [script], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  const skipped = /^SKIPPED:/m.test(out);
+  return [{
+    name: 'ui · shortcuts and about',
+    ok: skipped || r.status === 0,
+    ms: Date.now() - t0,
+    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'chat search, shortcuts, about card, palette' : 'a shell control regressed'),
+    output: out
+  }];
+}
+
 /* ---------- 6. the PWA surface: manifest, service worker, offline page, privacy ---------- */
 function checkPwa() {
   const t0 = Date.now();
@@ -262,7 +279,7 @@ function checkDiscovery() {
 
 /* ---------- 7. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkPwa()).concat(checkDiscovery());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkPwa()).concat(checkDiscovery());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

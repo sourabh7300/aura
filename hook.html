@@ -4150,51 +4150,6 @@ function makeQR(text) {
     })();
   }catch(e){}
 
-  /* ---------------- search inside saved chats ----------------
-     The list grows with every conversation and there was no way to find one again. */
-  try{
-    (function chatFilter(){
-      var list = document.getElementById('chlist');
-      if(!list || document.getElementById('auraChatFind')) return;
-      var box = document.createElement('div');
-      box.style.cssText = 'padding:0 0 10px';
-      var inpF = document.createElement('input');
-      inpF.id = 'auraChatFind';
-      inpF.type = 'search';
-      inpF.placeholder = 'Search your chats…';
-      inpF.setAttribute('autocomplete', 'off');
-      inpF.style.cssText = 'width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);' +
-        'background:rgba(255,255,255,.04);color:#e8eef2;font:13px Inter,system-ui,sans-serif;outline:none';
-      box.appendChild(inpF);
-      list.parentNode.insertBefore(box, list);
-      function apply(){
-        var q = inpF.value.trim().toLowerCase();
-        var rows = list.children, shown = 0;
-        for(var i = 0; i < rows.length; i++){
-          var r = rows[i];
-          if(!r || r.tagName === 'P') continue;
-          var hit = !q || (r.innerText || '').toLowerCase().indexOf(q) >= 0;
-          r.style.display = hit ? '' : 'none';
-          if(hit) shown++;
-        }
-        var none = document.getElementById('auraChatNone');
-        if(!shown && q){
-          if(!none){
-            none = document.createElement('p');
-            none.id = 'auraChatNone';
-            none.style.cssText = 'color:var(--dim);padding:10px 2px;font-size:13px';
-            none.textContent = 'No chats found';
-            list.appendChild(none);
-          }
-        }else if(none){ none.remove(); }
-      }
-      inpF.addEventListener('input', apply);
-      document.addEventListener('click', function(e){
-        if(e.target && e.target.closest && e.target.closest('#tabs button')) setTimeout(apply, 200);
-      }, true);
-    })();
-  }catch(e){}
-
   /* ---------------- chat actions: copy, speak, code copy ----------------
      A finished answer was a dead block of text: no way to take the code out, no way to
      hear it again, and no guarantee the newest message was even in view. These are
@@ -14319,6 +14274,94 @@ function makeQR(text) {
     });
   }
 
+  /* ---------------- 5. KEYBOARD SHORTCUTS ----------------
+     A desktop app needs one place that lists every real shortcut. `?` opens it
+     anywhere outside a text field; Settings gets a card that opens the same panel. */
+  var SHORTCUTS = [
+    ["Ctrl / \u2318 + K", "Open the command palette"],
+    ["/", "Jump to the message box"],
+    ["Enter", "Send the message"],
+    ["Ctrl / \u2318 + Space", "Talk to AURA hands-free"],
+    ["Alt + 1", "Switch to AURA mode"],
+    ["Alt + 2", "Switch to ZEUS mode"],
+    ["Esc", "Close the open panel"],
+    ["?", "Show this shortcut list"]
+  ];
+  var scOv = null;
+  function shortcutsClose(){ if(scOv) scOv.classList.remove("on"); }
+  function shortcutsOpen(){
+    if(!scOv){
+      scOv = document.createElement("div");
+      scOv.className = "ov"; scOv.id = "auraShortcutsOv";
+      scOv.innerHTML = '<div class="mod pn" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" style="width:min(480px,94vw);padding:20px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">' +
+          '<h3 style="font:500 24px var(--fs);margin:0">Keyboard shortcuts</h3>' +
+          '<button class="b" type="button" id="auraScClose">Close</button>' +
+        '</div>' +
+        '<div>' + SHORTCUTS.map(function(r, i){
+          return '<div data-sc="' + esc(r[0]) + '" style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:' +
+            (i ? '9px' : '0') + ' 0 ' + (i < SHORTCUTS.length - 1 ? '9px' : '0') + ';border-bottom:' +
+            (i < SHORTCUTS.length - 1 ? '1px solid rgba(255,255,255,.08)' : '0') + '">' +
+            '<span style="color:#cfe2f2;font-size:13px">' + esc(r[1]) + '</span>' +
+            '<kbd style="flex:none;padding:4px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.16);' +
+            'background:rgba(255,255,255,.05);font:600 11.5px/1.2 Inter,system-ui,sans-serif;color:#eaf4ff;white-space:nowrap">' + esc(r[0]) + '</kbd></div>';
+        }).join("") + '</div>' +
+        '</div>';
+      document.body.appendChild(scOv);
+      scOv.querySelector("#auraScClose").onclick = shortcutsClose;
+      scOv.addEventListener("click", function(e){ if(e.target === scOv) shortcutsClose(); });
+    }
+    scOv.classList.add("on");
+    setTimeout(function(){ var b = scOv.querySelector("#auraScClose"); if(b) try{ b.focus(); }catch(e){} }, 30);
+  }
+  window.__auraShortcuts = shortcutsOpen;
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && scOv && scOv.classList.contains("on")){ e.stopPropagation(); shortcutsClose(); return; }
+    if(e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey){
+      var t = e.target;
+      if(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
+      e.preventDefault(); shortcutsOpen();
+    }
+  }, true);
+  function addShortcuts(){
+    var page = $("#p-set .page");
+    if(!page) return setTimeout(addShortcuts, 500);
+    if($("#auraScCard")) return;
+    var card = document.createElement("div");
+    card.className = "card2"; card.id = "auraScCard";
+    card.innerHTML = '<h4>Keyboard</h4>' +
+      '<div class="row" style="border:0;padding:12px 0"><div><b>Keyboard shortcuts</b>' +
+      '<p>Ctrl K opens the command palette, / jumps to the message box, ? shows the full list.</p></div>' +
+      '<button class="b" type="button" id="auraScOpen">View shortcuts</button></div>';
+    var grid = page.querySelector(".g2c");
+    if(grid) grid.appendChild(card); else page.appendChild(card);
+    card.querySelector("#auraScOpen").onclick = shortcutsOpen;
+    packSettings();
+  }
+  /* A professional app says what version it is and where it lives. */
+  function addAbout(){
+    var page = $("#p-set .page");
+    if(!page) return setTimeout(addAbout, 500);
+    if($("#auraAboutCard")) return;
+    var build = "";
+    try{ var m = document.querySelector('meta[name="aura-build"]'); build = m ? m.getAttribute("content") : ""; }catch(e){}
+    var link = 'display:inline-flex;align-items:center;text-decoration:none;color:#e8eef2';
+    var card = document.createElement("div");
+    card.className = "card2"; card.id = "auraAboutCard";
+    card.innerHTML = '<h4>About AURA</h4>' +
+      '<div class="row" style="border:0;padding:12px 0"><div><b>AURA Assistant</b>' +
+      '<p id="auraAboutVer">Version 1.0.1.0' + (build ? ' \u00b7 build ' + esc(build) : '') +
+      '. Laptop-first workspace with a spreadsheet lane, live research and one privacy panel.</p></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">' +
+        '<a class="b" style="' + link + '" href="https://apps.microsoft.com/detail/9MTCTX1DBQ4H" target="_blank" rel="noopener">Microsoft Store</a>' +
+        '<a class="b" style="' + link + '" href="https://github.com/sourabh7300/aura" target="_blank" rel="noopener">Source on GitHub</a>' +
+        '<a class="b" style="' + link + '" href="privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a>' +
+      '</div>';
+    var grid = page.querySelector(".g2c");
+    if(grid) grid.appendChild(card); else page.appendChild(card);
+    packSettings();
+  }
+
   /* ---------------- boot ---------------- */
   function start(){
     /* the shell ships an Admin tab for everyone — hide it until the token is accepted */
@@ -14345,6 +14388,8 @@ function makeQR(text) {
     };
     addInt();
     addPrivacy();
+    addShortcuts();
+    addAbout();
     watchAuth();
   }
   /* AURA no longer speaks on its own, so speech only exists after a deliberate press.

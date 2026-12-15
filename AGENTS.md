@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 111 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 112 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, `tools/data-lane-check.js` (the Excel/CSV reader), backend `answer-guard`, `freshness`, `search-focus`,
@@ -289,6 +289,13 @@ practice, and explain every small step when the learner is stuck.
   `--shot-table screenshots/data-lane-table.jpg` save the two README pictures.
   The card's row count is the data rows only (`rows.length - 1`), the same number the
   viewer footer shows.
+- Desktop shell polish (15 Dec 2026): Chats has ONE search box (`#chq`, wired to
+  `renderChats`); the injected `#auraChatFind` twin was removed from `hook.html`.
+  `?` opens a keyboard shortcut list (`#auraShortcutsOv`), Esc closes it, typing `?` in a
+  field is ignored. Settings has a **Keyboard** card and an **About AURA** card (version,
+  live build tag, Store, GitHub, privacy links); the command palette lists both. Test:
+  `tools/ui-shell-check.js` (14 checks, runs in `verify.js` as `ui · shortcuts and about`,
+  prints SKIPPED when no Chrome is installed).
 - Memory is saved to disk: every graded answer is written to `study-memory.json` (or
   the path in `AURA_STUDY_FILE`), write-temp-then-rename, mode 0600. The file holds
   topic, concept, level, right/wrong and time for the last 300 answers within 90 days;
