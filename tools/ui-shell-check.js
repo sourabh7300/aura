@@ -190,6 +190,13 @@ const STEP1 = `(async () => {
     out.closeButtonWorks = !(ov && ov.classList.contains('on'));
   }
 
+  /* Support card: the sponsor lane, in the app */
+  const sup = document.getElementById('auraSupportCard');
+  out.supportCard = !!sup;
+  out.sponsorHref = sup ? ((sup.querySelector('#auraSponsorBtn') || {}).href || '') : '';
+  out.proofHref = sup ? ((sup.querySelector('#auraProofLink') || {}).href || '') : '';
+  out.sheetHref = sup ? ((sup.querySelector('#auraSheetLink') || {}).href || '') : '';
+
   /* What's new notes open from About and close with the Close button */
   const wnBtn = document.getElementById('auraWhatsNew');
   out.wnButton = !!wnBtn;
@@ -285,6 +292,7 @@ const STEP1 = `(async () => {
   check("About shows the version and the live build", /Version 1\.0\.1\.0/.test(out.aboutText || "") && !!out.build && out.aboutText.indexOf(out.build) >= 0, { text: (out.aboutText || "").slice(0, 80), build: out.build });
   check("About links the Store, GitHub and the policy", /9MTCTX1DBQ4H/.test(out.storeHref || "") && /github\.com\/sourabh7300\/aura/.test(out.githubHref || "") && /privacy-policy/.test(out.privacyHref || ""), { store: out.storeHref, gh: out.githubHref });
   check("the Keyboard card opens the list", out.scButton && out.openFromSettings && out.closeButton && out.closeButtonWorks, { open: out.openFromSettings, close: out.closeButtonWorks });
+  check("Settings has the Support AURA card with real links", out.supportCard === true && /github\.com\/sponsors\/sourabh7300/.test(out.sponsorHref || "") && /proof\.html/.test(out.proofHref || "") && /aura-sponsors\.md/.test(out.sheetHref || ""), { sponsor: out.sponsorHref, proof: out.proofHref, sheet: out.sheetHref });
   check("About opens the What's new notes", out.wnButton === true && out.wnOpen === true && out.wnRows >= 5 && out.wnClosed === true, { btn: out.wnButton, open: out.wnOpen, rows: out.wnRows, closed: out.wnClosed });
   check("the SVG brand mark is the favicon", /aura-mark\.svg/.test(out.brandHref || ""), out.brandHref);
   check("the command palette lists both entries", out.paletteHasShortcuts === true && out.paletteHasAbout === true, { sc: out.paletteHasShortcuts, about: out.paletteHasAbout });

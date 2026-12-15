@@ -14371,6 +14371,38 @@ function makeQR(text) {
     wnOv.classList.add("on");
     setTimeout(function(){ var b = wnOv.querySelector("#auraWnClose"); if(b) try{ b.focus(); }catch(e){} }, 30);
   }
+  /* Sponsors: the earning lane. AURA stays ad-free and tracker-free; a sponsor
+     pays for keys, hosting and test devices, and is named here once they agree.
+     Add an entry to SPONSORS when a sponsor says yes, then publish. */
+  var SPONSORS = [
+    /* { name: "Example Co", url: "https://example.com", tier: "Backer" } */
+  ];
+  function addSupport(){
+    var page = $("#p-set .page");
+    if(!page) return setTimeout(addSupport, 500);
+    if($("#auraSupportCard")) return;
+    var link = 'display:inline-flex;align-items:center;text-decoration:none';
+    var backers = SPONSORS.length
+      ? '<div id="auraBackers" style="margin-top:10px;font-size:12px;color:var(--dim)">Backers: ' +
+        SPONSORS.map(function(s){
+          var n = esc(s.name || "Backer");
+          return s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" style="color:#cfe9ff">' + n + '</a>' : n;
+        }).join(" \u00b7 ") + '</div>'
+      : '';
+    var card = document.createElement("div");
+    card.className = "card2"; card.id = "auraSupportCard";
+    card.innerHTML = '<h4>Support AURA</h4>' +
+      '<div class="row" style="border:0;padding:12px 0"><div><b>Sponsor AURA</b>' +
+      '<p>AURA is free, with no ads and no trackers. Sponsors pay for model keys, hosting and test devices. Every claim has a proof page.</p></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">' +
+        '<a class="b pr" id="auraSponsorBtn" style="' + link + '" href="https://github.com/sponsors/sourabh7300" target="_blank" rel="noopener">Sponsor on GitHub</a>' +
+        '<a class="b" id="auraProofLink" style="' + link + ';color:#e8eef2" href="https://aura-live-81185.web.app/proof.html" target="_blank" rel="noopener">Proof page</a>' +
+        '<a class="b" id="auraSheetLink" style="' + link + ';color:#e8eef2" href="https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md" target="_blank" rel="noopener">Sponsor sheet</a>' +
+      '</div>' + backers;
+    var grid = page.querySelector(".g2c");
+    if(grid) grid.appendChild(card); else page.appendChild(card);
+    packSettings();
+  }
   /* A professional app says what version it is and where it lives. */
   function addAbout(){
     var page = $("#p-set .page");
@@ -14426,6 +14458,7 @@ function makeQR(text) {
     addPrivacy();
     addShortcuts();
     addAbout();
+    addSupport();
     watchAuth();
   }
   /* AURA no longer speaks on its own, so speech only exists after a deliberate press.

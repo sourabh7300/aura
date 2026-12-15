@@ -73,3 +73,12 @@ sponsor.
 Open the proof page, run two commands, then write to the address on the GitHub
 profile of `sourabh7300`. A short call is enough: the ask is a monthly budget, and
 in return the sponsor sees the same numbers everyone else sees.
+
+- GitHub Sponsors: <https://github.com/sponsors/sourabh7300>
+- In the app: **Settings → Support AURA** has the same link and names every backer
+  once they agree. `.github/FUNDING.yml` puts GitHub's Sponsor button on the repo.
+- Add a backer in `pages-block.html` (`SPONSORS`) and in **Backers** below, then publish.
+
+## Backers
+
+No backers yet. The first name goes here and in the app.

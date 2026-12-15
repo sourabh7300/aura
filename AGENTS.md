@@ -294,7 +294,7 @@ practice, and explain every small step when the learner is stuck.
   `?` opens a keyboard shortcut list (`#auraShortcutsOv`), Esc closes it, typing `?` in a
   field is ignored.   Settings has a **Keyboard** card and an **About AURA** card (version,
   live build tag, Store, GitHub, privacy links, **What's new** notes in `#auraWhatsOv`); the
-  command palette lists both. Test: `tools/ui-shell-check.js` (16 checks, runs in
+  command palette lists both. Test:   `tools/ui-shell-check.js` (17 checks, runs in
   `verify.js` as `ui · shortcuts and about`, prints SKIPPED when no Chrome is installed).
 - Memory is saved to disk: every graded answer is written to `study-memory.json` (or
   the path in `AURA_STUDY_FILE`), write-temp-then-rename, mode 0600. The file holds
@@ -526,6 +526,12 @@ practice, and explain every small step when the learner is stuck.
   (`id="aura-proof"`) — a 200 that serves the app must not pass.
 - `docs/aura-sponsors.md` is the ask: tiers, what the money buys, and what is not for
   sale. No user data, no ad slot, no badge that lies.
+- Earning lane in the app (15 Dec 2026): Settings → **Support AURA** card
+  (`#auraSupportCard`) links GitHub Sponsors, the proof page and the sponsor sheet, and
+  renders the `SPONSORS` array in `pages-block.html` (add `{name,url,tier}` there when a
+  sponsor agrees, then publish). `.github/FUNDING.yml` turns on GitHub's own Sponsor
+  button. The command palette has a "Support AURA" entry. Still zero third-party ad or
+  tracker code: `privacy-policy.html` and `docs/aura-data-security.md` promise none.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

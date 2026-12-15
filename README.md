@@ -1,6 +1,7 @@
 [![Live Demo](https://img.shields.io/badge/LIVE_DEMO-verified_working-00d4aa?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sourabh7300.github.io/aura/aura.html)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-AURA_Assistant-0078d4?style=for-the-badge&logo=microsoft)](https://apps.microsoft.com/detail/9MTCTX1DBQ4H)
 [![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-AURA-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/sourabh7300)
 [![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
 
 <p align="center"><img src="assets/brand/aura-mark.svg" alt="AURA logo" width="92"></p>
@@ -79,6 +80,19 @@ data on its own.
 - The digest that goes to the model is text only, capped at 14,000 characters.
 - Server-side delete is separate and needs a signed-in session.
 - The full rules are in [`docs/aura-data-security.md`](docs/aura-data-security.md).
+
+## 💜 Support AURA — the sponsor lane
+
+AURA is free and has **no ads, no tracking pixels and no third-party file SDK**. The
+earning lane is sponsorship, not user data.
+
+- **Sponsor on GitHub:** [github.com/sponsors/sourabh7300](https://github.com/sponsors/sourabh7300)
+- **Sponsor sheet** (tiers and what the money buys): [`docs/aura-sponsors.md`](docs/aura-sponsors.md)
+- **Proof page** (live score, capabilities and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
+- **In the app:** Settings → **Support AURA** names the backers and links to the same three places.
+
+Money goes to model keys, hosting and test devices. A sponsor is named in the app and
+on this page only after they agree. No user text, camera frame, audio or badge is for sale.
 
 ## 🔁 Model names, keys and live data — three things that go stale
 
