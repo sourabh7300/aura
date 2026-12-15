@@ -62,6 +62,7 @@ par hain, isliye tumhe ek baar karni hain:
 - [ ] Repo description + topics + social preview (owner)
 - [ ] `v1.0.0` release (owner)
 - [ ] Search Console + Bing sitemap (owner)
+- [x] Microsoft Store listing live: AURA Assistant (`9MTCTX1DBQ4H`)
 - [ ] Play Store internal testing build (owner, guide ready)
 
 ### Hafta 2 — pehle 100 log

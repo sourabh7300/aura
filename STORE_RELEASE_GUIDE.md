@@ -102,6 +102,12 @@ https://sourabh7300.github.io/aura/privacy-policy.html
 
 ## 2. Microsoft Store — `.msixbundle` with PWABuilder
 
+**Status (15 Dec 2026): live.** The listing is published as **AURA Assistant**, Store ID
+`9MTCTX1DBQ4H` — `https://apps.microsoft.com/detail/9MTCTX1DBQ4H`. Publisher: Sourabh
+Singh. Package: `.msixbundle` v1.0.1.0. A newer build needs a new package with a higher
+version (for example `1.0.2.0`), uploaded in Partner Center, then certification again.
+The steps below stay as the record of how the package was made.
+
 Fee: **none**. Microsoft removed the individual registration fee. Start at
 `https://storedeveloper.microsoft.com/` — that is the only entry point that shows the
 free flow; Partner Center, Visual Studio or an old bookmark can still ask for the old

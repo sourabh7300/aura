@@ -59,7 +59,7 @@ the server. A scanned PDF becomes images and those go up the same way. The data 
 | Device / owner id (`aura_owner_v1`) | `localStorage`, 8–64 chars of base62 | this browser only; sent as a header so the backend can scope records |
 | Model, search, Firebase keys | backend environment only | the host; never the page, never git |
 | Admin lane | `ADMIN_PASSWORD_HASH` + Firebase owner token | owner only; a bot button is a normal authenticated write |
-| Store distribution | MSIX bundle from PWABuilder | Microsoft certification |
+| Store distribution | MSIX bundle from PWABuilder, listed on the Microsoft Store as **AURA Assistant** (`9MTCTX1DBQ4H`) | Microsoft hosts the package; the page runs on the same backend rules |
 
 Rules that are enforced, not promised:
 

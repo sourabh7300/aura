@@ -1,5 +1,10 @@
 # AURA — Microsoft Store listing, ready to paste
 
+**Status: live.** Listed as **AURA Assistant**, Store ID `9MTCTX1DBQ4H` —
+`https://apps.microsoft.com/detail/9MTCTX1DBQ4H`. Package v1.0.1.0. This file stays as
+the record of the listing text; a new package version needs the same text plus an
+updated "What's new in this version" line.
+
 Fee: **free**. Microsoft removed the individual registration fee. The page says
 "no registration fees for either account type" and "the $19 registration fee is
 waived in the new flow". Start at `https://storedeveloper.microsoft.com/` — that is

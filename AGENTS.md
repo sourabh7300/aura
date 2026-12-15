@@ -320,6 +320,11 @@ practice, and explain every small step when the learner is stuck.
   `LAUNCH_PLAN.md` (section 6).
 - `verify.js` has a `pwa · manifest, sw, offline, privacy` check. It parses
   the manifest, `node --check`s `sw.js`, and asserts the links and the backend bypass.
+- The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
+  `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
+  README points to this listing. A new package version must be built again with
+  PWABuilder, uploaded in Partner Center, and certified — the live web build does not
+  update the Store package.
 
 ## Discovery: search tags, share card, launch plan (12 Dec 2026)
 

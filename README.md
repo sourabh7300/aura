@@ -1,4 +1,5 @@
 [![Live Demo](https://img.shields.io/badge/LIVE_DEMO-verified_working-00d4aa?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sourabh7300.github.io/aura/aura.html)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-AURA_Assistant-0078d4?style=for-the-badge&logo=microsoft)](https://apps.microsoft.com/detail/9MTCTX1DBQ4H)
 [![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
 
@@ -12,6 +13,7 @@ AURA turns a browser into an intelligent workspace: attach an Excel or CSV file 
 
 | Mode | Link |
 |---|---|
+| **Windows app** | [AURA Assistant on Microsoft Store](https://apps.microsoft.com/detail/9MTCTX1DBQ4H) |
 | **Recommended demo** | [Open AURA](https://sourabh7300.github.io/aura/aura.html) |
 | **Standalone demo** | [Open standalone](https://sourabh7300.github.io/aura/) |
 | **Source preview** | [Read `aura.html`](aura.html) |
