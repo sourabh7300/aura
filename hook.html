@@ -644,8 +644,11 @@
     tag.textContent = "TABLE READ";
     tag.style.cssText = "font-size:11px;letter-spacing:.08em;color:#8fd8ff";
     var sum = document.createElement("span");
-    sum.textContent = rows.length + " rows \u00b7 " + (f.cols || 0) + " columns" +
-      (f.sheet ? " \u00b7 sheet " + f.sheet : "") + (f.cut ? " \u00b7 first " + rows.length + " kept" : "");
+    /* the first row is the header, so the card and the full viewer must count the same
+       rows: a card that said 13 rows for a 12-row sheet read as a lie beside the viewer */
+    var dataRows = Math.max(0, rows.length - 1);
+    sum.textContent = dataRows + " rows \u00b7 " + (f.cols || 0) + " columns" +
+      (f.sheet ? " \u00b7 sheet " + f.sheet : "") + (f.cut ? " \u00b7 first " + dataRows + " kept" : "");
     sum.style.cssText = "font-size:11px;color:rgba(190,215,235,.65)";
     title.appendChild(tag);
     title.appendChild(sum);

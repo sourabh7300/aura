@@ -54,6 +54,15 @@ CRC32), reads it back, and checks the digest. It runs in `verify.js` as part of 
 CSV in the viewer sorted ascending to `600`, descending to `5280`, and filtered to
 `South` gave exactly 10 rows.
 
+`tools/data-lane-ui-check.js` proves the same lane in a real browser: it drops a real
+CSV on the composer, then checks the preview card, **Open table**, the filter, the sort
+and the close (19 checks, runs in `verify.js` as `ui · data lane`, prints SKIPPED when
+no Chrome is installed).
+
+![Spreadsheet preview card in the chat](screenshots/data-lane-card.jpg)
+
+![Full table viewer with sort and filter](screenshots/data-lane-table.jpg)
+
 ## 🔐 Privacy — one panel, real counts
 
 Settings → **Your data** opens a panel built from what is actually stored in this
@@ -314,6 +323,7 @@ deployment kit. Everything needed to run and deploy is inside this repository.
 | `aura-backend/` | Secure AI-key proxy (Render) — chat, websearch, staff brain, mesh |
 | `aura-backend/roster.js` | Model drift check — compares the shipped ids with the account's own list (`GET /v1/models`) |
 | `tools/data-lane-check.js` | Builds a real `.xlsx` in memory and reads it back — the spreadsheet lane's test, no browser, no key |
+| `tools/data-lane-ui-check.js` | Drops a real CSV on the page in headless Chrome and checks the preview card and table viewer |
 | `docs/aura-data-security.md` | What stays on the device, what is sent as text, and how erase works |
 | `docs/aura-models.md` | Model names, keys and live data — the three things that go stale, and the check for each |
 | `aura-backend/autonomy.js` | The 24/7 autopilot engine — mission roadmap, sweep, ship gates, auto-ship, auto-revert, reports |

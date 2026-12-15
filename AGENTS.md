@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 110 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 111 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, `tools/data-lane-check.js` (the Excel/CSV reader), backend `answer-guard`, `freshness`, `search-focus`,
@@ -280,6 +280,15 @@ practice, and explain every small step when the learner is stuck.
     plain (31 checks, runs in `verify.js` as `ui · study cards`, prints SKIPPED when no Chrome
   is installed). `--shot screenshots/study-cards.jpg` saves the README picture from the
   same page: a fresh poll plus the marked result, no tour panel and no picked row.
+- The spreadsheet lane has the same pair of checks. `tools/data-lane-check.js` proves the
+  parser with no browser. `tools/data-lane-ui-check.js` boots headless Chrome over CDP,
+  drops a real CSV on `#card` through the page's own drop handler, and checks the preview
+  card, the whole-file figures, **Open table**, the filter, the sort and the close
+  (19 checks, runs in `verify.js` as `ui · data lane`, prints SKIPPED when no Chrome is
+  installed). `--shot screenshots/data-lane-card.jpg` and
+  `--shot-table screenshots/data-lane-table.jpg` save the two README pictures.
+  The card's row count is the data rows only (`rows.length - 1`), the same number the
+  viewer footer shows.
 - Memory is saved to disk: every graded answer is written to `study-memory.json` (or
   the path in `AURA_STUDY_FILE`), write-temp-then-rename, mode 0600. The file holds
   topic, concept, level, right/wrong and time for the last 300 answers within 90 days;
