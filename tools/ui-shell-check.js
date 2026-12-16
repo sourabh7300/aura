@@ -211,6 +211,23 @@ const STEP1 = `(async () => {
     await wait(150);
     out.wnClosed = !(wn && wn.classList.contains('on'));
   }
+  /* Security card: opens the panel and lists live checks */
+  const secCard = document.getElementById('auraSecurityCard');
+  out.secCard = !!secCard;
+  const secBtn = document.getElementById('auraSecOpen');
+  if (secBtn) {
+    secBtn.click();
+    await wait(600);
+    const so = document.getElementById('auraSecOv');
+    out.secOpen = !!(so && so.classList.contains('on') && visible(so));
+    out.secRows = so ? so.querySelectorAll('#auraSecChecks [data-sec]').length : 0;
+    out.secMic = !!(so && so.querySelector('#auraSecMic'));
+    out.secExport = !!(so && so.querySelector('#auraSecExport'));
+    const sc2 = document.getElementById('auraSecClose');
+    if (sc2) sc2.click();
+    await wait(150);
+    out.secClosed = !document.getElementById('auraSecOv');
+  }
   /* the vector logo is wired as the favicon */
   const brandLink = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
   out.brandHref = brandLink ? brandLink.getAttribute('href') : '';
@@ -295,6 +312,8 @@ const STEP1 = `(async () => {
   check("Settings has the Support AURA card with real links", out.supportCard === true && /github\.com\/sponsors\/sourabh7300/.test(out.sponsorHref || "") && /proof\.html/.test(out.proofHref || "") && /aura-sponsors\.md/.test(out.sheetHref || ""), { sponsor: out.sponsorHref, proof: out.proofHref, sheet: out.sheetHref });
   check("About opens the What's new notes", out.wnButton === true && out.wnOpen === true && out.wnRows >= 5 && out.wnClosed === true, { btn: out.wnButton, open: out.wnOpen, rows: out.wnRows, closed: out.wnClosed });
   check("the SVG brand mark is the favicon", /aura-mark\.svg/.test(out.brandHref || ""), out.brandHref);
+  check("Settings has the Security card with a live panel", out.secCard === true && out.secOpen === true && out.secRows >= 6 && out.secMic === true && out.secExport === true, { card: out.secCard, open: out.secOpen, rows: out.secRows });
+  check("the Security panel closes cleanly", out.secClosed === true, out.secClosed);
   check("the command palette lists both entries", out.paletteHasShortcuts === true && out.paletteHasAbout === true, { sc: out.paletteHasShortcuts, about: out.paletteHasAbout });
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " shell UI checks passed"));

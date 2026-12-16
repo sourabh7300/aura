@@ -294,8 +294,26 @@ practice, and explain every small step when the learner is stuck.
   `?` opens a keyboard shortcut list (`#auraShortcutsOv`), Esc closes it, typing `?` in a
   field is ignored.   Settings has a **Keyboard** card and an **About AURA** card (version,
   live build tag, Store, GitHub, privacy links, **What's new** notes in `#auraWhatsOv`); the
-  command palette lists both. Test:   `tools/ui-shell-check.js` (17 checks, runs in
+  command palette lists both. Test:   `tools/ui-shell-check.js` (19 checks, runs in
   `verify.js` as `ui · shortcuts and about`, prints SKIPPED when no Chrome is installed).
+- Voice + security (16 Dec 2026): the mic is ONE lane, `AuraConvo` in `hook.html`
+  (browser AudioContext → 16 kHz PCM → `/ws/audio` → Whisper → answer streamed and spoken).
+  Two bugs made it look deaf: the client opened with `lang: "hi"`, and the server passed
+  that to Whisper as a forced language, so an English sentence came back as Devanagari
+  gibberish (`What is the capital of India` → `वाट इस अपितल अफिडिया`). The socket STT now
+  always lets Whisper auto-detect (`groqStt(wav, "")`), and the answer prompt mirrors the
+  user's language. Speech detection uses an adaptive room-noise floor instead of a fixed
+  0.075 bar, the HUD meter moves every frame, and the echo check compares with the real
+  last reply. The voice sheet (Aura button, Ctrl+Space, tools "Voice mode") and its Talk
+  button now drive `AuraConvo` instead of Chrome's SpeechRecognition; the SR wake-ear
+  stays off while `AuraConvo` exists so two microphones never fight. Live proof:
+  `POST /v1/stt` with a spoken WAV returns the exact sentence via whisper in ~170 ms.
+- Settings → **Security** card (`#auraSecurityCard`) opens `#auraSecOv`: live rows for
+  connection, model keys in the page (pattern scan), ad/tracker scripts, local record
+  count, sign-in, mic/camera permission state and offline cache; actions are Test
+  microphone (4 s recording → `/v1/stt` → shows the heard words), Export my data, Erase
+  local data (two presses), Delete server copy and the privacy policy. Backend headers,
+  origin gate and rate limits are unchanged and covered by `security.test.js`.
 - Memory is saved to disk: every graded answer is written to `study-memory.json` (or
   the path in `AURA_STUDY_FILE`), write-temp-then-rename, mode 0600. The file holds
   topic, concept, level, right/wrong and time for the last 300 answers within 90 days;

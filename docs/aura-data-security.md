@@ -24,7 +24,7 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Notes | `localStorage` `aura_notes_v1` | note search, note follow-up | until erased | Privacy panel, or 2-press Delete on a note |
 | Missed study topics | `localStorage` `aura_topics` | the next quiz starts where you stopped | until erased | Privacy panel → Erase |
 | Settings (voice, colour, sound, backend URL) | `localStorage` `aura_*` | the app remembers your choices | until erased | Privacy panel → Erase |
-| App shell | Cache Storage `aura-shell-v6` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| App shell | Cache Storage `aura-shell-v7` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**
@@ -105,22 +105,37 @@ never survives the load.
 - It works the same on a phone and on a laptop: a privacy control must not be a
   desktop-only luxury.
 
+## 6b. The Security panel (built 16 Dec 2026)
+
+`Settings → Security → Open security panel` (`#auraSecurityCard`, built in
+`pages-block.html`). It shows live rows, not slogans: connection is HTTPS, no model key
+pattern sits in browser storage, no ad or tracker script is loaded, local record count and
+size, sign-in state, microphone and camera permission state, and offline cache count.
+When signed in it reads `GET /v1/privacy` and shows the server copy counts (only the
+verified account can read or delete them).
+
+- **Test microphone** records four seconds in the page and sends it to `POST /v1/stt`
+  (Whisper, auto language), then prints the exact words it heard or the reason it failed
+  (blocked permission, silent device, server unreachable). Nothing is saved.
+- **Export my data** downloads `aura-my-data.json` with every `aura_*` / `az.*` record.
+- **Erase local data** arms on the first press and erases on the second within 4 s.
+- **Delete server copy** calls `POST /v1/privacy/purge` with `{ confirm: "DELETE" }` and
+  only works when signed in.
+
 ## 7. What is still open
 
-1. **A server-side delete.** The device can forget; the backend still logs a request in
-   memory for the life of the process. `POST /v1/privacy/purge` exists for owner-scoped
-   records, and it is not wired to the panel yet.
+1. ~~A server-side delete.~~ Wired in the Security panel (16 Dec 2026); the route needs a
+   signed-in session and a typed confirmation.
 2. **Encryption at rest.** `localStorage` is plain. On a laptop with disk encryption that
    is the OS's job; AURA should say so rather than imply it encrypts.
 3. **Retention limits.** Nothing expires on its own today. A cap (for example, keep the
    last 50 chats) would bound the growth of `az.chats`.
-4. **A signed export.** A "download everything about me as one JSON" button is the other
-   half of the erase button, and it is not built yet.
+4. ~~A signed export.~~ Export my data now downloads one JSON (local records).
 
 ## 8. How to check the claims
 
 ```bash
-node verify.js                       # 107 checks, includes the data lane
+node verify.js                       # 112 checks, includes the data lane
 node tools/data-lane-check.js        # the table reader, browser-free
 node aura-backend/origins.test.js    # which origins may call the backend
 node aura-backend/capabilities.test.js
