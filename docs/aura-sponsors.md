@@ -75,6 +75,7 @@ profile of `sourabh7300`. A short call is enough: the ask is a monthly budget, a
 in return the sponsor sees the same numbers everyone else sees.
 
 - GitHub Sponsors: <https://github.com/sponsors/sourabh7300>
+- Email: <aashoksingh577@gmail.com> (subject: `AURA sponsorship`)
 - In the app: **Settings → Support AURA** has the same link and names every backer
   once they agree. `.github/FUNDING.yml` puts GitHub's Sponsor button on the repo.
 - Add a backer in `pages-block.html` (`SPONSORS`) and in **Backers** below, then publish.
@@ -82,3 +83,62 @@ in return the sponsor sees the same numbers everyone else sees.
 ## Backers
 
 No backers yet. The first name goes here and in the app.
+
+## GitHub Sponsors profile — setup checklist
+
+GitHub's mail of 16 Dec 2026 says the account is in GitHub Sponsors and only the
+profile setup is left. Link: <https://github.com/sponsors/sourabh7300/signup>
+Until the profile is published, `github.com/sponsors/sourabh7300` redirects to the
+gitHub profile. The bank, tax and identity data are entered in GitHub/Stripe only.
+Never put them in this repo or in chat.
+
+Steps on GitHub (owner login):
+
+1. Enable two-factor authentication on the `sourabh7300` account.
+2. Open the signup link and fill the contact email `aashoksingh577@gmail.com`.
+3. Paste the profile text and tiers from the block below.
+4. Connect the payout bank account through Stripe Connect (individual, India).
+   The name and country of the bank account must match the profile.
+5. Submit the W-8BEN tax form. For India, the foreign tax ID is the PAN.
+6. Publish the profile, then check that <https://github.com/sponsors/sourabh7300>
+   opens the sponsors page and not the profile.
+
+### Ready to paste — short bio
+
+Open-source maintainer of AURA, a voice-first multimodal assistant that answers in
+your own language and script. Built by one developer in India, no ads, no trackers.
+
+### Ready to paste — intro
+
+AURA is a voice-first, multimodal assistant. You speak, sign or show a page to the
+camera and it answers in your language. Sponsors pay for model keys, hosting and
+test devices. Every claim has a public proof page:
+<https://aura-live-81185.web.app/proof.html>
+
+What the money buys: a model budget that holds a real load, memory that survives a
+restart, a public demo anyone can open with no key, and accessibility work.
+
+No user text, camera frame or audio is ever for sale. No ads and no tracking pixels.
+
+### Ready to paste — tiers (USD)
+
+| Tier | Monthly | Description |
+|---|---|---|
+| Supporter | $5 | Name in the Backers list once you agree |
+| Backer | $100 | Name plus a monthly one-page report: uptime, score, what shipped |
+| Partner | $500 | A named capability lane, a monthly demo call, a link on the proof page |
+| Founding partner | $2,000 | Public credit on the proof page and in `GET /v1/identity`, roadmap shaped around your use case |
+
+One-time: any amount, same as Supporter.
+
+### The money facts (GitHub docs, checked Dec 2026)
+
+- India is a supported region for receiving GitHub Sponsors payouts.
+- Personal-account sponsorships have no GitHub fee: 100% goes to the developer.
+  Organization sponsorships pay up to 6% (3% card + 3% GitHub).
+- Payouts go through Stripe Connect to the bank account on file.
+- First payout arrives about 60 days after the first sponsorship starts, then
+  monthly (Stripe Connect payouts on the 22nd, dates vary by country).
+- With zero sponsors the balance is $0. Sponsorship is not a salary.
+- The owner pays local income tax on the amount received; GitHub issues no tax
+  form to non-U.S. developers.

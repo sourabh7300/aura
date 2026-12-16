@@ -87,6 +87,7 @@ AURA is free and has **no ads, no tracking pixels and no third-party file SDK**.
 earning lane is sponsorship, not user data.
 
 - **Sponsor on GitHub:** [github.com/sponsors/sourabh7300](https://github.com/sponsors/sourabh7300)
+- **Sponsor by email:** [aashoksingh577@gmail.com](mailto:aashoksingh577@gmail.com?subject=AURA%20sponsorship)
 - **Sponsor sheet** (tiers and what the money buys): [`docs/aura-sponsors.md`](docs/aura-sponsors.md)
 - **Proof page** (live score, capabilities and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
 - **In the app:** Settings → **Support AURA** names the backers and links to the same three places.
