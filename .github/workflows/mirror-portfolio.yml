@@ -19,6 +19,9 @@ on:
       - aura.html
       - sw.js
       - manifest.webmanifest
+      - proof.html
+      - offline.html
+      - privacy-policy.html
   workflow_dispatch:
 
 permissions:
@@ -77,6 +80,8 @@ jobs:
           cp aura.html site/aura/index.html
           # the integrations page is its own document next to the app
           cp integrations.html site/aura/integrations.html
+          # the sponsor proof page rides next to the app
+          [ -f proof.html ] && cp proof.html site/aura/proof.html
           # the PWA shell next to the app: worker, manifest, offline page, policy
           for name in aura.html sw.js manifest.webmanifest offline.html privacy-policy.html; do
             [ -f "$name" ] || { echo "::error::$name missing from the repo"; exit 1; }
@@ -123,7 +128,7 @@ jobs:
             exit 0
           fi
           git add aura.html aura/aura.html aura/index.html aura/integrations.html \
-            aura/sw.js aura/manifest.webmanifest aura/offline.html aura/privacy-policy.html \
+            aura/sw.js aura/manifest.webmanifest aura/offline.html aura/privacy-policy.html aura/proof.html \
             sw.js manifest.webmanifest offline.html privacy-policy.html \
             icon-192.png icon-512.png apple-touch-icon.png \
             aura/icon-192.png aura/icon-512.png aura/apple-touch-icon.png \
@@ -150,7 +155,7 @@ jobs:
               [ "$live" = "$want" ] || { echo "[$i] $target still serves ${live:0:12}"; fail=1; }
             done
             for asset in icon-192.png icon-512.png apple-touch-icon.png manifest.webmanifest \
-              offline.html privacy-policy.html assets/icons/icon-192.png assets/icons/maskable-512.png \
+              offline.html privacy-policy.html proof.html assets/brand/aura-mark.svg assets/icons/icon-192.png assets/icons/maskable-512.png \
               og-image.png robots.txt sitemap.xml; do
               code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 "https://sourabh7300.github.io/aura/$asset?cb=$(date -u +%s%N)")
               [ "$code" = "200" ] || { echo "[$i] aura/$asset → HTTP $code"; fail=1; }

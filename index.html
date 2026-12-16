@@ -1,139 +1,245 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AURA — AI assistant you can talk to, show and study with</title>
-<meta name="description" content="A free AI assistant that answers in English or Hinglish, sees through your camera, reads your PDFs, and turns any topic into a timed quiz with hints and step-by-step explanations.">
-<meta name="robots" content="index,follow"><link rel="canonical" href="https://sourabh7300.github.io/aura/">
-<meta property="og:url" content="https://sourabh7300.github.io/aura/"><meta name="twitter:title" content="AURA — talk to it, show it, study with it">
-<meta name="theme-color" content="#00F0FF"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="assets/brand/aura-mark.svg"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:title" content="AURA — talk to it, show it, study with it"><meta property="og:description" content="A free AI assistant that speaks English and Hinglish, reads your camera and PDFs, and quizzes you on any topic with hints and step-by-step explanations."><meta property="og:image" content="aura/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="aura/og-image.png"><meta name="twitter:description" content="A free AI assistant that speaks English and Hinglish, reads your camera and PDFs, and quizzes you on any topic with hints and step-by-step explanations.">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<title>AURA — the AI workspace that shows its work</title>
+<meta name="description" content="A free AI assistant for your laptop: reads Excel and CSV files on your device, keeps every stored item visible, checks its own model names, and answers in English or Hinglish.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://sourabh7300.github.io/aura/">
+<meta name="theme-color" content="#00F0FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/brand/aura-mark.svg">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:url" content="https://sourabh7300.github.io/aura/">
+<meta property="og:title" content="AURA — the AI workspace that shows its work">
+<meta property="og:description" content="A free AI assistant for your laptop: real spreadsheet work on the device, one privacy panel, a live model check, and answers in English or Hinglish.">
+<meta property="og:image" content="https://sourabh7300.github.io/aura/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AURA — the AI workspace that shows its work">
+<meta name="twitter:description" content="A free AI assistant for your laptop: real spreadsheet work on the device, one privacy panel, a live model check.">
+<meta name="twitter:image" content="https://sourabh7300.github.io/aura/og-image.png">
 <style>
-:root{--bg:#05060b;--g:#e9b949;--g2:#ffd98a;--tl:#6fe8d6;--tx:#f3ead6;--f:'Space Grotesk',system-ui,sans-serif}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx)}
-body{font:300 17px/1.5 var(--f);background:radial-gradient(100% 70% at 70% 30%,#15110a,var(--bg) 62%)}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1}
-#dots{position:fixed;inset:0;z-index:0;background:radial-gradient(rgba(233,185,73,.22) 1px,transparent 1.2px) 0 0/34px 34px;-webkit-mask:radial-gradient(70% 60% at 60% 45%,#000,transparent);mask:radial-gradient(70% 60% at 60% 45%,#000,transparent);opacity:.7}
-#hd{position:fixed;left:6vw;top:50%;transform:translateY(-52%);z-index:5;max-width:48vw}
-.ln{overflow:hidden;line-height:.98}.ln span{display:block;transform:translateY(112%);transition:transform 1.5s cubic-bezier(.2,.8,.2,1)}
-#hd.on .ln span{transform:none}#hd.on .big span{transition-delay:.25s}#hd.off .ln span{transform:translateY(-112%);transition-duration:.9s}
-.ln.sm{font:300 clamp(26px,3.6vw,52px) var(--f)}.ln.big{font:300 clamp(70px,13.5vw,214px)/.98 var(--f);letter-spacing:-.055em;padding-bottom:.06em}
-.big span{background:linear-gradient(95deg,#ffd98a,#e9b949 55%,#ffb25a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#sb{margin-top:20px;max-width:24em;color:#cdbf98;font-size:clamp(15px,1.5vw,19px);opacity:0;transition:opacity 1.6s .9s}#hd.on #sb{opacity:1}#hd.off #sb{opacity:0;transition-delay:0s;transition-duration:.6s}
-#stage{position:fixed;inset:0;z-index:4;perspective:1300px;pointer-events:none}
-#cards{position:absolute;right:6vw;top:50%;width:min(430px,38vw);height:560px;margin-top:-280px;transform-style:preserve-3d}
-.gc2{position:absolute;left:0;right:0;height:172px;padding:18px 22px;border-radius:22px;border:1px solid rgba(233,185,73,.4);background:linear-gradient(150deg,rgba(233,185,73,.16),rgba(233,185,73,.04));backdrop-filter:blur(14px);box-shadow:0 0 60px rgba(233,185,73,.15),inset 0 0 40px rgba(255,255,255,.05);display:flex;flex-direction:column;gap:8px;opacity:0;transform:translate3d(180px,0,-520px) rotateY(-28deg);transition:opacity 1.2s,transform 1.5s cubic-bezier(.2,.8,.2,1)}
-#c1{top:0}#c2{top:194px;transition-delay:.18s}#c3{top:388px;transition-delay:.36s}
-.on3 .gc2{opacity:1;transform:translate3d(0,0,var(--z)) rotateY(-6deg)}#c1{--z:50px}#c2{--z:0px}#c3{--z:-50px}
-.on4 .gc2{opacity:0;transform:translate3d(-520px,0,-300px) scale(.5);transition-delay:0s}
-.gc2 b{font:400 11px 'JetBrains Mono',monospace;letter-spacing:.28em;color:var(--g)}.gc2 p{font-size:14px;color:#cdbf98;margin-top:auto}
-.wv{display:flex;gap:4px;align-items:center;height:50px}.wv i{width:4px;border-radius:4px;background:linear-gradient(var(--g2),var(--g));height:10px;animation:wv 1s ease-in-out infinite alternate}@keyframes wv{to{height:46px}}
-.cl u{display:block;height:8px;border-radius:6px;margin:9px 0;background:var(--c,#e9b949);opacity:.8;transform-origin:left;animation:cw 2.2s ease-in-out infinite alternate}.cl u:nth-child(2){animation-delay:.3s}.cl u:nth-child(3){animation-delay:.6s}.cl u:nth-child(4){animation-delay:.9s}@keyframes cw{from{transform:scaleX(.5)}}
-.mm{display:flex;align-items:center;gap:16px}.mm svg{width:56px;height:56px;transform:rotate(-90deg)}.mm .b{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4}.mm .f{fill:none;stroke:var(--g);stroke-width:4;stroke-linecap:round;stroke-dasharray:113;stroke-dashoffset:113;animation:rg 3s ease-out infinite alternate}@keyframes rg{to{stroke-dashoffset:22}}
-.mm span{font-size:13px;color:#e9dcc0;line-height:1.9}.mm span i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--tl);margin-right:8px}
-#lock{position:fixed;left:0;right:0;bottom:20vh;text-align:center;z-index:6;opacity:0;transition:opacity 1.6s;pointer-events:none}.on4 #lock{opacity:1}
-#lock small{display:block;font:300 clamp(16px,2vw,24px) var(--f);letter-spacing:.7em;padding-left:.7em;color:#ecdcb2}#lock p{margin-top:8px;color:#cdbf98;font-size:clamp(14px,1.5vw,19px);padding:0 6vw}
-#ui{position:fixed;left:0;right:0;bottom:5vh;z-index:30;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity 1.4s;text-align:center}.fin #ui{opacity:1;pointer-events:auto}
-#enter{border:1px solid var(--g);background:rgba(233,185,73,.08);color:var(--g2);padding:14px 36px;border-radius:99px;font:400 16px var(--f);letter-spacing:.05em;cursor:pointer;transition:.3s;backdrop-filter:blur(8px)}#enter:hover,#enter:focus-visible{background:var(--g);color:#1a1202;box-shadow:0 0 40px rgba(233,185,73,.6);outline:0}
-#ui small{font-size:12px;opacity:.55;padding:0 6vw}#ui a,.lnk{color:var(--g);background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline}
-#skip{position:fixed;right:4vw;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:31;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--tx);border-radius:99px;padding:8px 18px;font:400 13px var(--f);cursor:pointer;opacity:.75}.fin #skip{display:none}
-#flash{position:fixed;inset:0;z-index:50;background:#04060d;opacity:0;pointer-events:none;transition:opacity .5s}
-#msg{position:fixed;left:50%;bottom:22vh;transform:translateX(-50%);z-index:51;background:rgba(10,10,14,.92);border:1px solid var(--g);border-radius:12px;padding:12px 18px;font-size:14px;opacity:0;pointer-events:none;transition:.4s;text-align:center;max-width:90vw}
-#gate{position:fixed;inset:0;z-index:60;background:radial-gradient(90% 60% at 50% 45%,#15110a,#05060b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transition:opacity 1s}#gate.gone{opacity:0;pointer-events:none}
-#gate .gd{width:14px;height:14px;border-radius:50%;background:var(--g);box-shadow:0 0 30px 8px rgba(233,185,73,.6);animation:gp 2s ease-in-out infinite}@keyframes gp{50%{transform:scale(1.8);opacity:.6}}
-#gate p{font:300 clamp(18px,2.4vw,28px) var(--f);letter-spacing:.6em;padding-left:.6em;color:#ecdcb2;margin-bottom:8px}
-#gate button{font:400 16px var(--f);cursor:pointer;border-radius:99px;padding:13px 32px;border:1px solid var(--g);background:rgba(233,185,73,.1);color:var(--g2);transition:.3s}#gate button:hover{background:var(--g);color:#1a1202}#gate #gq{border:0;background:none;color:#8d8160;text-decoration:underline;padding:6px}
-#mute{position:fixed;left:4vw;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:31;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--tx);border-radius:99px;padding:8px 16px;font:400 13px var(--f);cursor:pointer;opacity:.75;display:none}.go #mute{display:block}
-.leaving #lock,.leaving #ui,.leaving #hd,.leaving #stage,.leaving #mute,.leaving #skip{opacity:0!important;transition:opacity .6s}
-@media(max-width:768px){#hd{left:6vw;right:6vw;top:auto;bottom:24vh;transform:none;max-width:none}.ln.big{font-size:25vw}#stage{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
-</style></head><body>
-<button id="mute">Sound: on</button>
-<div id="dots"></div><canvas id="gl"></canvas>
-<div id="hd"><div class="ln sm"><span>Meet</span></div><div class="ln big"><span>AURA.</span></div><p id="sb">A voice you can talk to. A mind that codes. A memory that stays.</p></div>
-<div id="stage"><div id="cards">
-<div class="gc2" id="c1"><b>VOICE</b><div class="wv" id="wv"></div><p>Speaks 25 languages. Stops when you cut in.</p></div>
-<div class="gc2" id="c2"><b>CODE</b><div class="cl"><u style="width:70%"></u><u style="width:88%;--c:#6fe8d6"></u><u style="width:52%"></u><u style="width:78%;--c:#6fe8d6"></u></div><p>Writes, runs, fixes and converts.</p></div>
-<div class="gc2" id="c3"><b>MEMORY</b><div class="mm"><svg viewBox="0 0 44 44"><circle class="b" cx="22" cy="22" r="18"/><circle class="f" cx="22" cy="22" r="18"/></svg><span><i></i>Your name<br><i></i>Your projects<br><i></i>Your language</span></div><p>Remembers you on every device.</p></div></div></div>
-<div id="lock"><small>AURA</small><p>A voice you can talk to. A mind that codes. A memory that stays.</p></div>
-<div id="ui"><button id="enter">Enter AURA</button><small>Built by Sourabh Singh, JECRC University · <a href="https://github.com/sourabh7300">github.com/sourabh7300</a> · <a href="privacy-policy.html">Privacy Policy</a> · <button class="lnk" id="replay">Replay</button></small></div>
-<button id="skip">Skip</button><div id="flash"></div><div id="msg">Preview mode: on your live site this opens the AURA app.</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-const APP='aura.html',$=s=>document.querySelector(s),B=document.body,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},rnd=(a,b)=>a+Math.random()*(b-a),cl=x=>Math.max(0,Math.min(1,x)),lp=(a,b,t)=>a+(b-a)*t;
-const mob=innerWidth<768,N=mob?900:42000;/* phones: 900 points, not 18,000 */let t0=performance.now(),mx=0,my=0,st=0,warp=0,warping=0,ent=0,go=0,sound=0,mute=0,cue=0;
-let VIS=false;try{VIS=!!localStorage.getItem('auraVisited')}catch(e){}
-const SP=VIS?.62:1;
-if(VIS){$('.ln.sm span').textContent='Welcome';$('.ln.big span').textContent='back.';$('#gate p')?($('#gate p').textContent='WELCOME BACK'):0}
-for(let i=0;i<22;i++){const e=document.createElement('i');e.style.animationDelay=(-Math.random()).toFixed(2)+'s';e.style.animationDuration=(.6+Math.random()*.7).toFixed(2)+'s';$('#wv').append(e)}
-function sph(r){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u*u),k=r*(.93+Math.random()*.14);return[k*s*Math.cos(t),k*u,k*s*Math.sin(t)]}
-const cubes=[];for(let i=0;i<64;i++)cubes.push({c:[rnd(-7,7),rnd(-3.4,3.4),rnd(-5,3)],s:rnd(.22,.8)});
-function cube(){const q=cubes[Math.floor(Math.random()*64)],p=[rnd(-1,1),rnd(-1,1),rnd(-1,1)],a=Math.floor(Math.random()*3);p[(a+1)%3]=Math.random()<.5?-1:1;if(Math.random()<.8)p[(a+2)%3]=Math.random()<.5?-1:1;return[q.c[0]+p[0]*q.s,q.c[1]+p[1]*q.s,q.c[2]+p[2]*q.s]}
-function brain(){const p=sph(1),sg=Math.random()<.5?-1:1,k=1+.09*Math.sin(6*p[1]+4*p[2])+.05*Math.sin(9*p[0]);return[(p[0]*1.3*k+sg*.7)*1.12,p[1]*1.5*k*1.12,p[2]*1.9*k*1.12]}
-const R=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true});const dpr=Math.min(devicePixelRatio,mob?1.5:2);R.setPixelRatio(dpr);
-$('#gl').style.pointerEvents='none';/* gestures pass straight through to the page */
-const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);C.position.z=12;
-const a=[],b=[],c=[],d=[];for(let i=0;i<N;i++){a.push(...cube());b.push(...brain());c.push(...sph(rnd(7,14)));d.push(Math.random())}
-const g=new THREE.BufferGeometry(),F=x=>new THREE.Float32BufferAttribute(x,3);g.setAttribute('position',F(a));g.setAttribute('t1',F(b));g.setAttribute('sc',F(c));g.setAttribute('sd',new THREE.Float32BufferAttribute(d,1));
-const U={m:{value:0},time:{value:0},intro:{value:0},warp:{value:0},uRep:{value:0},uAsp:{value:1},uM:{value:new THREE.Vector2()},px:{value:(mob?26:21)*dpr}};
-const P=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-vertexShader:`attribute vec3 t1,sc;attribute float sd;uniform float m,time,intro,warp,px,uRep,uAsp;uniform vec2 uM;varying float vY,vD,vS;
-void main(){vec3 p=mix(position,t1,m);p*=1.+.03*sin(time*2.+sd*6.)*m;p+=vec3(sin(time*.5+sd*9.+p.y*2.),cos(time*.4+sd*7.),sin(time*.45+sd*5.))*.045;
-vec3 q=mix(sc,p,intro);float s=(1.-intro)*3.,cs=cos(s),sn=sin(s);q.xz=mat2(cs,-sn,sn,cs)*q.xz;q.z+=warp*16.;
-vec4 mv=modelViewMatrix*vec4(q,1.);vec2 mp=uM*vec2(uAsp,1.)*.41421*(-mv.z);vec2 dd=mv.xy-mp;mv.xy+=normalize(dd+vec2(1e-4))*uRep*smoothstep(1.5,0.,length(dd))*.8;gl_PointSize=px*(1.+step(.96,sd)*1.6)/-mv.z;gl_Position=projectionMatrix*mv;vY=q.y*.3+.5;vD=sd;vS=step(.97,sd);}`,
-fragmentShader:`varying float vY,vD,vS;uniform float intro,m;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;
-vec3 cc=mix(vec3(1.,.72,.22),vec3(.3,.92,.82),step(.62,fract(vD*13.7)));vec3 bc=mix(vec3(1.,.74,.3),vec3(1.,.95,.78),clamp(vY,0.,1.));
-vec3 c=mix(cc,bc,smoothstep(.15,.85,m));c=mix(c,vec3(1.),vS*.8);gl_FragColor=vec4(c,smoothstep(.5,0.,d)*.9*clamp(intro*2.+.1,0.,1.));}`}));
-S.add(P);
-const lp2=[];for(let i=0;i<46;i++){const q=cubes[Math.floor(Math.random()*64)],w=cubes[Math.floor(Math.random()*64)];lp2.push(...q.c,...w.c)}
-const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp2,3));const LN=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xe9b949,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));P.add(LN);
-const rs=()=>{R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()};rs();addEventListener('resize',rs);
-addEventListener('orientationchange',()=>setTimeout(rs,120));
-addEventListener('pageshow',()=>setTimeout(rs,60));
-try{if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(rs,80))}}catch(e){}
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  :root{
+    --bg:#05060c; --card:rgba(17,20,34,.72); --line:rgba(140,190,255,.16);
+    --tx:#eef4fb; --dim:#93a4b8; --cyan:#3fd0ff; --violet:#7b5cff; --mint:#63f0d6;
+    --fs:Georgia,"Times New Roman",serif;
+    --fn:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--tx); font:15px/1.65 var(--fn); min-height:100vh;
+    background-image:
+      radial-gradient(900px 560px at 78% 8%, rgba(123,92,255,.22), transparent 62%),
+      radial-gradient(820px 560px at 12% 22%, rgba(0,200,255,.16), transparent 62%),
+      radial-gradient(700px 500px at 50% 100%, rgba(80,255,220,.08), transparent 60%);
+    background-attachment:fixed;
+  }
+  a{color:inherit}
+  img{display:block}
+  .wrap{width:min(1160px,92vw);margin:0 auto}
+  /* ---------- top bar ---------- */
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:rgba(5,6,12,.72);border-bottom:1px solid rgba(255,255,255,.06)}
+  .bar{display:flex;align-items:center;gap:18px;height:70px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
+  .brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 24px rgba(0,220,255,.3)}
+  .brand b{font:500 23px/1 var(--fs);letter-spacing:.01em}
+  .brand small{display:block;font:500 10px/1 var(--fn);letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+  nav{display:flex;align-items:center;gap:6px}
+  nav a{padding:9px 13px;border-radius:10px;color:#c6d4e3;text-decoration:none;font-size:13.5px;transition:.2s}
+  nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:12px;text-decoration:none;font:600 13.5px/1 var(--fn);border:1px solid var(--line);background:rgba(255,255,255,.05);color:#eaf4ff;transition:.2s;white-space:nowrap}
+  .btn:hover{border-color:rgba(120,220,255,.5);background:rgba(120,220,255,.1);transform:translateY(-1px)}
+  .btn.pr{border:0;background:linear-gradient(135deg,#5fe0ff,#3b8dff 55%,#7b5cff);color:#04101f;box-shadow:0 10px 34px rgba(60,180,255,.32)}
+  .btn.pr:hover{box-shadow:0 14px 44px rgba(90,150,255,.45);background:linear-gradient(135deg,#7de8ff,#4a98ff 55%,#8a6cff)}
+  .headcta{padding:10px 17px}
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center;padding:76px 0 64px}
+  .kicker{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border-radius:999px;border:1px solid rgba(120,220,255,.28);background:rgba(63,208,255,.08);color:#a9ecff;font:600 11.5px/1 var(--fn);letter-spacing:.08em;text-transform:uppercase}
+  .kicker i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+  h1{font:500 clamp(38px,5.2vw,64px)/1.06 var(--fs);letter-spacing:-.015em;margin-top:20px}
+  h1 em{font-style:normal;background:linear-gradient(100deg,#a8f8ff,#3fd0ff 45%,#8a6cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{margin-top:18px;max-width:34em;color:#b9c8d9;font-size:clamp(15px,1.5vw,17.5px)}
+  .lead b{color:#eaf4ff;font-weight:600}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .cta .btn{padding:14px 24px;font-size:14.5px}
+  .trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--dim);font-size:12.8px}
+  .trust span{display:inline-flex;align-items:center;gap:7px}
+  .trust i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  /* ---------- hero visual ---------- */
+  .stage{position:relative;min-height:430px;display:grid;place-items:center}
+  .orb{position:relative;width:min(360px,80%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 42%, rgba(90,220,255,.24), rgba(90,90,255,.1) 46%, transparent 70%);
+  }
+  .orb::before,.orb::after{content:"";position:absolute;inset:8%;border-radius:50%;border:1px solid rgba(110,220,255,.26);animation:spin 22s linear infinite}
+  .orb::after{inset:0;border-color:rgba(123,92,255,.22);animation-duration:34s;animation-direction:reverse;border-style:dashed}
+  .orb img{width:56%;height:56%;border-radius:26%;box-shadow:0 0 70px rgba(63,208,255,.35),0 0 140px rgba(123,92,255,.22);animation:float 6s ease-in-out infinite}
+  .orbit-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#dffaff;box-shadow:0 0 14px #7fe4ff;top:11%;right:23%}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .float{position:absolute;padding:13px 15px;border-radius:16px;border:1px solid var(--line);background:rgba(9,12,24,.86);backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(0,0,0,.45);font-size:12px;line-height:1.45;min-width:150px}
+  .float b{display:block;font:700 10px/1 var(--fn);letter-spacing:.14em;text-transform:uppercase;color:#7fe4ff;margin-bottom:6px}
+  .float small{color:var(--dim);font-size:11.5px}
+  .f1{left:-4%;top:12%}
+  .f2{right:-3%;bottom:12%;animation-delay:1.4s}
+  .float{animation:float 7s ease-in-out infinite}
+  /* ---------- features ---------- */
+  section{padding:34px 0}
+  .head{max-width:660px;margin-bottom:26px}
+  .head span{font:700 11px/1 var(--fn);letter-spacing:.2em;text-transform:uppercase;color:#7fe4ff}
+  .head h2{font:500 clamp(28px,3.4vw,40px)/1.14 var(--fs);letter-spacing:-.01em;margin-top:10px}
+  .head p{color:var(--dim);margin-top:10px;font-size:14.5px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(14px);transition:.25s;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 100% 0, rgba(63,208,255,.1), transparent 65%);opacity:0;transition:.25s}
+  .card:hover{transform:translateY(-3px);border-color:rgba(120,220,255,.34)}
+  .card:hover::before{opacity:1}
+  .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(63,208,255,.1);border:1px solid rgba(120,220,255,.24);margin-bottom:14px}
+  .ico svg{width:19px;height:19px;stroke:#8fe6ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{font:600 15.5px/1.35 var(--fn);margin-bottom:7px}
+  .card p{color:#9fb2c6;font-size:13.2px;line-height:1.6}
+  /* ---------- sponsor strip ---------- */
+  .strip{margin:38px 0 10px;padding:26px 28px;border-radius:24px;border:1px solid rgba(123,92,255,.3);
+    background:linear-gradient(135deg,rgba(63,208,255,.1),rgba(123,92,255,.12));display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .strip h3{font:500 26px/1.2 var(--fs)}
+  .strip p{color:#b5c6d9;font-size:13.5px;margin-top:6px;max-width:46em}
+  .strip .row{display:flex;gap:10px;flex-wrap:wrap}
+  footer{border-top:1px solid rgba(255,255,255,.07);margin-top:34px;padding:26px 0 40px;color:var(--dim);font-size:12.8px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  footer nav{gap:4px}
+  footer a{color:#b9c8d9;text-decoration:none}
+  footer a:hover{color:#fff}
+  @media(max-width:960px){
+    .hero{grid-template-columns:1fr;padding:44px 0 30px;gap:26px}
+    .stage{min-height:340px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    nav.mid{display:none}
+  }
+  @media(max-width:640px){
+    .grid{grid-template-columns:1fr}
+    .bar{height:62px;gap:10px}
+    .brand small{display:none}
+    .headcta{display:none}
+    .f1{left:0;top:2%}
+    .f2{right:0;bottom:2%}
+    .float{min-width:130px;padding:10px 12px}
+    footer{flex-direction:column;align-items:flex-start}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./aura.html" aria-label="AURA home">
+      <img src="assets/brand/aura-mark.svg" alt="AURA logo" width="38" height="38">
+      <span><b>AURA</b><small>Laptop workspace</small></span>
+    </a>
+    <nav class="mid" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#sponsor">Sponsor</a>
+      <a href="https://aura-live-81185.web.app/proof.html" target="_blank" rel="noopener">Proof</a>
+      <a href="https://github.com/sourabh7300/aura" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn pr headcta" href="./aura.html">Open AURA</a>
+  </div>
+</header>
 
-let AC=null,master=null;
-function audioInit(){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);master.gain.linearRampToValueAtTime(.5,AC.currentTime+3);
-[55,82.4,110.2].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=i?'sine':'sawtooth';o.frequency.value=f*(1+i*.002);fl.type='lowpass';fl.frequency.value=380;g.gain.value=i?.12:.05;o.connect(fl);fl.connect(g);g.connect(master);o.start()})}catch(e){AC=null}}
-function whoosh(){if(!sndOn())return;const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(300,AC.currentTime);f.frequency.exponentialRampToValueAtTime(5000,AC.currentTime+1.6);const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.35,AC.currentTime+.8);g.gain.linearRampToValueAtTime(0,AC.currentTime+2);n.connect(f);f.connect(g);g.connect(master);n.start()}
-function chime(){if(!sndOn())return;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+2.3)})}
-function speak(x){try{if(!sound||mute)return;if(!sndOn()){pendingSpeak=x;return}
-if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.rate=.9;u.pitch=.95;speechSynthesis.speak(u)}catch(e){}}
-function begin(snd){sound=snd;if(snd)audioInit();const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),1100)}B.classList.add('go');t0=performance.now();go=1;$('#mute').textContent=snd?'Sound: on':'Sound: off';if(!snd)mute=1}
-/* no permission gate — the intro starts on its own, with sound. The browser still
-   gates audio behind the first gesture, so we unlock it once, silently, and let the
-   one queued line play then. Every cue below fires at most once (cue<n guards). */
-let audioUnlocked=false,pendingSpeak=null;
-/* sound is allowed either after the first gesture, or straight away when the
-   browser already lets the AudioContext run — both count as ready */
-function sndOn(){return !!(AC&&(audioUnlocked||AC.state==='running'))}
-function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;
- try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}
- try{speechSynthesis.resume()}catch(e){}
- if(pendingSpeak){const p=pendingSpeak;pendingSpeak=null;setTimeout(()=>speak(p),260)}
- window.removeEventListener('pointerdown',unlockAudio);window.removeEventListener('keydown',unlockAudio)}
-window.addEventListener('pointerdown',unlockAudio);window.addEventListener('keydown',unlockAudio);
-begin(1);
-$('#mute').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:.5;$('#mute').textContent=mute?'Sound: off':'Sound: on';if(mute)try{speechSynthesis.cancel()}catch(e){}};
-try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
-function finish(){t0=performance.now()-16500*SP}
-$('#enter').onclick=()=>{if(!warping)warping=1};$('#skip').onclick=finish;$('#replay').onclick=()=>location.reload();
-let lastMs=0;
-(function L(ms){requestAnimationFrame(L);if(document.hidden)return;
-if(mob){if(ms-lastMs<33)return;lastMs=ms}/* 30fps ceiling on phones */const t=go?(ms-t0)/1000/SP:-1;
-const m=sm((t-3.6)/1.8),a2=sm((t-4.2)/1.6),a3=sm((t-9)/1.6),a4=sm((t-14)/1.5);
-U.intro.value=1-Math.pow(1-cl((t-.2)/2.4),3);U.m.value=m;U.uM.value.set(mx*2,-my*2);U.uAsp.value=C.aspect;U.uRep.value=sm((t-5)/1.5);U.time.value=ms/1000;LN.material.opacity=.22*(1-m)*cl(t/2);
-let x=mob?0:2.6*a2;x=lp(x,mob?0:-2.5,a3);x=lp(x,0,a4);const y=mob?lp(0,1.7,a2):0;
-P.position.set(x,lp(y,.4,a4),0);P.scale.setScalar((mob?.62:1)*lp(1,1.08,a4));
-P.rotation.y=t*.3*(m>.5?1:.3)+mx*.55;P.rotation.x=my*.25;C.position.z=lp(12,9,sm(t/6))+a4*.6;C.position.x=mx*.8;
-$('#cards').style.transform='rotateY('+(-8-mx*16)+'deg) rotateX('+(my*10)+'deg)';
-if(t>3.4&&cue<1){cue=1;whoosh()}if(t>4.6&&cue<2){cue=2;speak(VIS?'Welcome back.':'Hello. I am AURA.')}if(t>5.2&&cue<3){cue=3;chime()}if(t>8.8&&cue<4){cue=4;whoosh()}if(t>14.2&&cue<5){cue=5;chime()}
-if(t>4.4&&st<1){st=1;$('#hd').classList.add('on')}
-if(t>8.6&&st<2){st=2;$('#hd').classList.add('off');B.classList.add('on3')}
-if(t>13.6&&st<3){st=3;B.classList.add('on4')}
-if(t>15.2){B.classList.add('fin');try{localStorage.setItem('auraVisited','1')}catch(e){}}
-if(warping>0){ent=Math.min(1,ent+.017);const e=sm(ent);P.position.x=lp(P.position.x,-4.4,e);P.position.y=lp(P.position.y,3.0,e);P.scale.setScalar(P.scale.x*(1-.9*e));B.classList.add('leaving');if(ent>=1&&warping==1){warping=2;$('#flash').style.opacity=1;setTimeout(()=>{try{sessionStorage.setItem('auraFromIntro','1')}catch(e){}if(location.hostname.endsWith('github.io'))location.href=APP+'?v='+Date.now();else{$('#msg').style.opacity=1;setTimeout(()=>{$('#msg').style.opacity=0;$('#flash').style.opacity=0;ent=0;warping=0;B.classList.remove('leaving')},3000)}},500)}}
-U.warp.value=warp*warp;R.render(S,C)})(0);
-</script></body></html>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="kicker"><i></i>Free · Web + Windows · No account</span>
+      <h1>The AI workspace that <em>shows its work.</em></h1>
+      <p class="lead">Drop an <b>Excel or CSV</b> file and AURA computes the totals on your device, opens the full table, and quotes the real numbers. Then ask in English or Hinglish — with live search, camera vision, PDF reading and timed study quizzes.</p>
+      <div class="cta">
+        <a class="btn pr" href="./aura.html">Open AURA now</a>
+        <a class="btn" href="https://apps.microsoft.com/detail/9MTCTX1DBQ4H" target="_blank" rel="noopener">Get it on Microsoft Store</a>
+      </div>
+      <div class="trust">
+        <span><i></i>No key needed</span>
+        <span><i></i>No ads, no trackers</span>
+        <span><i></i>Offline shell</span>
+        <span><i></i>Open source</span>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="orb">
+        <img src="assets/brand/aura-mark.svg" alt="">
+        <span class="orbit-dot"></span>
+      </div>
+      <div class="float f1"><b>Spreadsheet</b>North total ₹17,000<br><small>12 rows · 4 columns · on device</small></div>
+      <div class="float f2"><b>Privacy panel</b>Local data, counted<br><small>Erase in two presses</small></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="head">
+      <span>Built for a laptop</span>
+      <h2>Not a chat box. A workspace with receipts.</h2>
+      <p>Each claim below has a command or a browser test in the repo that proves it.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M3 15h18"/></svg></div>
+        <h3>Spreadsheet lane</h3>
+        <p>Reads .xlsx, .xlsm, .csv and .tsv in the page itself. Whole-file sums, means and group totals before it answers. Open table for filter, sort, paging and CSV export.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.8 7.4 7 9 4.2-1.6 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Private by design</h3>
+        <p>Files are read on the device. One privacy panel lists every local record with a real count, and a two-press erase clears it. No ad SDK, no tracking pixel.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="15" r="3"/><path d="m20.2 17.2 1.8 1.8"/></svg></div>
+        <h3>Live model check</h3>
+        <p>A public endpoint compares the shipped model ids with the account's own list. A retired id shows up as retired, so an answer never dies on a dead model name.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg></div>
+        <h3>Study that follows you</h3>
+        <p>Timed polling with a hint, a graded answer and a step-by-step explanation. Missed topics return in the next session, and the server keeps the answer key.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+        <h3>Vision, voice and PDFs</h3>
+        <p>Point the camera at a page, speak in English or Hinglish, or attach a PDF. Live news questions come back with same-day sources instead of a guess.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></div>
+        <h3>Desktop shell</h3>
+        <p>Command palette on Ctrl K, a shortcut list on ?, a code forge with live preview, a system dashboard, and a Settings page with an About and Sponsor card.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="sponsor">
+    <div class="strip">
+      <div>
+        <h3>Free forever. Sponsor the next mile.</h3>
+        <p>AURA has no ads and does not sell data. Sponsors pay for model keys, hosting and test devices. Every number on the proof page can be checked with a command.</p>
+      </div>
+      <div class="row">
+        <a class="btn pr" href="https://github.com/sponsors/sourabh7300" target="_blank" rel="noopener">Sponsor on GitHub</a>
+        <a class="btn" href="https://aura-live-81185.web.app/proof.html" target="_blank" rel="noopener">Proof page</a>
+        <a class="btn" href="https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md" target="_blank" rel="noopener">Sponsor sheet</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Built by Sourabh Singh · <a href="https://github.com/sourabh7300/aura" target="_blank" rel="noopener">github.com/sourabh7300/aura</a></span>
+  <nav aria-label="Footer">
+    <a href="./aura.html">Open app</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="https://aura-live-81185.web.app/proof.html" target="_blank" rel="noopener">Proof</a>
+    <a href="https://apps.microsoft.com/detail/9MTCTX1DBQ4H" target="_blank" rel="noopener">Microsoft Store</a>
+    <a href="https://github.com/sponsors/sourabh7300" target="_blank" rel="noopener">Sponsor</a>
+  </nav>
+</footer>
+</body>
+</html>

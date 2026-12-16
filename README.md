@@ -338,6 +338,12 @@ deployment kit. Everything needed to run and deploy is inside this repository.
 | Path | Purpose |
 |---|---|
 | `aura.html` | The whole assistant — UI, brains, KRATOS squad, daily shift |
+| `index.html` | Brand landing page — hero, features and sponsor strip |
+| `proof.html` | Public proof page — live scorecard from `/v1/scorecard` |
+| `assets/brand/aura-mark.svg` | Master logo — the source for every icon, favicon and share card |
+| `docs/aura-brand.md` | Brand colours and the full logo file list |
+| `docs/aura-sponsors.md` | Sponsor tiers and what the money pays for |
+| `tools/ui-shell-check.js` | Headless Chrome check for shortcuts, About card and brand favicon |
 | `aura-backend/` | Secure AI-key proxy (Render) — chat, websearch, staff brain, mesh |
 | `aura-backend/roster.js` | Model drift check — compares the shipped ids with the account's own list (`GET /v1/models`) |
 | `tools/data-lane-check.js` | Builds a real `.xlsx` in memory and reads it back — the spreadsheet lane's test, no browser, no key |

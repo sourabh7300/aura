@@ -312,8 +312,10 @@ practice, and explain every small step when the learner is stuck.
   and `publish-all.js` checks it, so do not overwrite it. The Anna file stays.
 - The brand mark is `assets/brand/aura-mark.svg` (15 Dec 2026): the eight-spoke aura
   burst inside an orbit ring, cyan `#3fd0ff` to violet `#7b5cff` on midnight `#04040a`.
-  `docs/aura-brand.md` holds the colours and file list. It is the favicon on both pages,
-  the mark on `tools/og-card.html`, and the source for every PNG icon.
+  `docs/aura-brand.md` holds the colours and file list. It is the favicon on every page
+  (`aura.html`, `index.html`, `proof.html`, `privacy-policy.html`, `offline.html`), the
+  mark on `tools/og-card.html`, and the source for every PNG icon. `sw.js` (v7) caches it
+  with the rest of the shell.
 - Icons live in `assets/icons/` (`icon-192`, `icon-512`, `maskable-192`, `maskable-512`),
   with root copies `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` (180px).
   `tools/make-icons.js` rasterises the SVG on Chrome's canvas at 192, 512 and 180; the
@@ -522,7 +524,9 @@ practice, and explain every small step when the learner is stuck.
 - `proof.html` at the repo root is the page a sponsor opens: it reads `/v1/scorecard`,
   `/v1/capabilities` and `/v1/identity` in the browser and says "live score unavailable"
   instead of showing a stale figure. `firebase-deploy.js` copies it to
-  `https://aura-live-81185.web.app/proof.html` and checks its own marker
+  `https://aura-live-81185.web.app/proof.html` and checks its own marker. `deploy.js`
+  copies it to `aura/proof.html` in the portfolio mirror, and the mirror workflow does
+  the same, so `https://sourabh7300.github.io/aura/proof.html` also resolves
   (`id="aura-proof"`) — a 200 that serves the app must not pass.
 - `docs/aura-sponsors.md` is the ask: tiers, what the money buys, and what is not for
   sale. No user data, no ad slot, no badge that lies.

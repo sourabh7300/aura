@@ -87,7 +87,7 @@ if (require.main !== module) {
     fs.writeFileSync(path.join(tmp, "aura", "index.html"), auraSrc);
     /* the page registers sw.js and links manifest.webmanifest RELATIVELY, so both
        have to exist next to it — without them offline mode silently 404s. */
-    for (const f of ["sw.js", "manifest.webmanifest", "offline.html", "privacy-policy.html"]) {
+    for (const f of ["sw.js", "manifest.webmanifest", "offline.html", "privacy-policy.html", "proof.html"]) {
       const src = path.join(ROOT, f);
       if (fs.existsSync(src)) fs.copyFileSync(src, path.join(tmp, "aura", f));
       else console.log("⚠️  missing " + f + " — the mirrored /aura/ will 404 it");
