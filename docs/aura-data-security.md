@@ -24,7 +24,7 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Notes | `localStorage` `aura_notes_v1` | note search, note follow-up | until erased | Privacy panel, or 2-press Delete on a note |
 | Missed study topics | `localStorage` `aura_topics` | the next quiz starts where you stopped | until erased | Privacy panel → Erase |
 | Settings (voice, colour, sound, backend URL) | `localStorage` `aura_*` | the app remembers your choices | until erased | Privacy panel → Erase |
-| App shell | Cache Storage `aura-shell-v7` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| App shell | Cache Storage `aura-shell-v8` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**

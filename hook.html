@@ -10360,13 +10360,19 @@ function makeQR(text) {
   }catch(e){}
 
   /* ---- 2. deep links ---- */
-  var ACTIONS = { vision: 0, voice: 1, code: 2, flows: -1 };
+  var ACTIONS = { vision: 0, voice: 1, code: 2, study: 3, support: 4, share: 5, flows: -1 };
   function wanted(){
     var q = '';
     try{ q = new URL(location.href).searchParams.get('action') || ''; }catch(e){}
     if(!q && location.hash) q = location.hash.replace(/^#\/?/, '');
     return String(q || '').toLowerCase();
   }
+  function openTab(p){
+    var b = document.querySelector('#tabs button[data-p="' + p + '"]');
+    if(!b) return false;
+    try{ b.click(); return true; }catch(e){ return false; }
+  }
+  function composer(){ return document.getElementById('inp'); }
   function runAction(name){
     /* the workflow cards are gone, so a shortcut has to land somewhere real */
     if(name === 'voice' || name === 'flows'){
@@ -10387,6 +10393,54 @@ function makeQR(text) {
       var tab = document.querySelector('#tabs button[data-p="code"]');
       if(!tab) return false;
       try{ tab.click(); return true; }catch(e){ return false; }
+    }
+    if(name === 'study'){
+      /* the manifest Study shortcut used to open the app and stop: land in Chat with
+         the study prompt in the composer so one more tap starts the poll */
+      openTab('chat');
+      var si = composer();
+      if(!si) return false;
+      if(!String(si.value || '').trim()) si.value = 'quiz me on ';
+      try{ si.focus(); }catch(e){}
+      return true;
+    }
+    if(name === 'support'){
+      /* Sponsor lane from the launcher: Settings -> Support AURA card, then highlight it */
+      openTab('set');
+      var n = 0;
+      (function find(){
+        var c = document.getElementById('auraSupportCard');
+        if(c){
+          try{ c.scrollIntoView({ block: 'center' }); }catch(e){}
+          try{
+            c.style.transition = 'box-shadow .3s';
+            c.style.boxShadow = '0 0 0 2px rgba(120,215,255,.55)';
+            setTimeout(function(){ c.style.boxShadow = ''; }, 1800);
+          }catch(e){}
+          return;
+        }
+        if(n++ < 40) setTimeout(find, 150);
+      })();
+      return true;
+    }
+    if(name === 'share'){
+      /* Web Share Target: a text or link shared from another app lands in the composer */
+      var sp = null;
+      try{ sp = new URL(location.href).searchParams; }catch(e){}
+      if(sp){
+        var bits = [];
+        ['title', 'text', 'url'].forEach(function(k){
+          var v = String(sp.get(k) || '').trim();
+          if(v && bits.indexOf(v) < 0) bits.push(v);
+        });
+        openTab('chat');
+        var shi = composer();
+        if(shi && bits.length){
+          shi.value = bits.join('\n').slice(0, 2000);
+          try{ shi.focus(); }catch(e){}
+        }
+      }
+      return true;
     }
     return false;
   }

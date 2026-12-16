@@ -244,6 +244,36 @@ const STEP1 = `(async () => {
     }
   } catch (e) { out.paletteErr = String(e && e.message); }
 
+  /* 5. app launcher actions: Study, Support and Share must land somewhere real */
+  const shell = window.AURA_APP_SHELL;
+  const ci = document.getElementById('inp');
+  out.shellPresent = !!(shell && typeof shell.runAction === 'function' && ci);
+  if (out.shellPresent) {
+    ci.value = '';
+    out.studyAction = shell.runAction('study');
+    await wait(250);
+    const chatOn = !!(document.getElementById('p-chat') && document.getElementById('p-chat').classList.contains('on'));
+    out.studyWired = out.studyAction === true && chatOn && /^quiz me on /.test(ci.value || '');
+    ci.value = '';
+    out.supportAction = shell.runAction('support');
+    await wait(1200);
+    const setOn = !!(document.getElementById('p-set') && document.getElementById('p-set').classList.contains('on'));
+    const supCard = document.getElementById('auraSupportCard');
+    let supVisible = false;
+    if (supCard) {
+      const r = supCard.getBoundingClientRect();
+      supVisible = r.top < innerHeight && r.bottom > 0;
+    }
+    out.supportWired = out.supportAction === true && setOn && supVisible;
+    ci.value = '';
+    try { history.replaceState(null, '', location.pathname + '?action=share&title=Sample&text=Look%20at%20this%20link&url=https://example.com'); } catch (e) {}
+    out.shareAction = shell.runAction('share');
+    await wait(200);
+    out.shareWired = out.shareAction === true && (ci.value || '').indexOf('Look at this link') >= 0 && (ci.value || '').indexOf('https://example.com') >= 0;
+    ci.value = '';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+
   return out;
 })()`;
 
@@ -315,6 +345,9 @@ const STEP1 = `(async () => {
   check("Settings has the Security card with a live panel", out.secCard === true && out.secOpen === true && out.secRows >= 6 && out.secMic === true && out.secExport === true, { card: out.secCard, open: out.secOpen, rows: out.secRows });
   check("the Security panel closes cleanly", out.secClosed === true, out.secClosed);
   check("the command palette lists both entries", out.paletteHasShortcuts === true && out.paletteHasAbout === true, { sc: out.paletteHasShortcuts, about: out.paletteHasAbout });
+  check("the launcher Study shortcut lands in Chat with the study prompt", out.shellPresent === true && out.studyWired === true, { present: out.shellPresent, wired: out.studyWired });
+  check("the launcher Support shortcut opens Settings on the Sponsor card", out.supportWired === true, out.supportWired);
+  check("a shared text or link lands in the composer", out.shareWired === true, out.shareWired);
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " shell UI checks passed"));
   process.exit(fail ? 1 : 0);

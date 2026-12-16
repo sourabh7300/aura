@@ -332,7 +332,7 @@ practice, and explain every small step when the learner is stuck.
   burst inside an orbit ring, cyan `#3fd0ff` to violet `#7b5cff` on midnight `#04040a`.
   `docs/aura-brand.md` holds the colours and file list. It is the favicon on every page
   (`aura.html`, `index.html`, `proof.html`, `privacy-policy.html`, `offline.html`), the
-  mark on `tools/og-card.html`, and the source for every PNG icon. `sw.js` (v7) caches it
+  mark on `tools/og-card.html`, and the source for every PNG icon. `sw.js` (v8) caches it
   with the rest of the shell.
 - Icons live in `assets/icons/` (`icon-192`, `icon-512`, `maskable-192`, `maskable-512`),
   with root copies `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` (180px).
@@ -355,6 +355,13 @@ practice, and explain every small step when the learner is stuck.
   `LAUNCH_PLAN.md` (section 6).
 - `verify.js` has a `pwa · manifest, sw, offline, privacy` check. It parses
   the manifest, `node --check`s `sw.js`, and asserts the links and the backend bypass.
+- Installed-app wiring (16 Dec 2026): `manifest.webmanifest` drops the unstyled
+  `window-controls-overlay`, sets `launch_handler` to `navigate-existing`, adds a
+  `share_target` (GET, `?action=share&title&text&url`) and a "Support AURA" shortcut.
+  The app shell in `hook.html` (`AURA_APP_SHELL.runAction`) handles `study` (Chat tab,
+  composer prefilled with `quiz me on `), `support` (Settings, scroll + highlight the
+  Support card) and `share` (shared text/link in the composer), beside vision/voice/code.
+  `tools/ui-shell-check.js` asserts all three in headless Chrome (22 checks).
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with
