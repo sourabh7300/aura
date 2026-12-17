@@ -238,6 +238,25 @@ const STEP = `(async () => {
   const statsText = document.getElementById('wbTblStats').textContent || '';
   out.tableUI = /6 data rows/.test(statsText) && /17960/.test(statsText) && document.querySelectorAll('#wbTblWrap tbody tr').length === 6;
 
+  /* Desktop tool: PC buttons + local background reminder fallback */
+  for (let i = 0; i < 30 && !document.getElementById('wbDesktopBtn'); i++) await wait(120);
+  const dbtn = document.getElementById('wbDesktopBtn');
+  out.desktopTab = !!dbtn;
+  if (dbtn) {
+    dbtn.click();
+    await wait(250);
+    out.desktopOpen = !!(document.getElementById('wbDesktopSec') && document.getElementById('wbDesktopSec').classList.contains('on'));
+    out.pcButtons = document.querySelectorAll('#wbPcBtns [data-pc]').length;
+    out.jobForm = !!(document.getElementById('wbJobMin') && document.getElementById('wbJobTitle') && document.getElementById('wbJobAdd'));
+    typeInto(document.getElementById('wbJobMin'), '0.01');
+    typeInto(document.getElementById('wbJobTitle'), 'Test reminder');
+    document.getElementById('wbJobAdd').click();
+    await wait(150);
+    out.jobSavedLocal = (JSON.parse(localStorage.getItem('aura_jobs_local_v1') || '[]') || []).length === 1;
+    await wait(6500);
+    out.jobFired = (JSON.parse(localStorage.getItem('aura_jobs_local_v1') || '[]') || []).length === 0;
+  }
+
   return out;
 })()`;
 
@@ -302,6 +321,8 @@ const STEP = `(async () => {
   check("calculator keys and Enter work in the UI", out.calcUI === true && out.calcClear === true && out.calcKey === true, { eq: out.calcUI, clear: out.calcClear, key: out.calcKey });
   check("converter UI shows 1 km = 1000 m", out.convUI === true, out.convUI);
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
+  check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons === 12 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
+  check("a browser reminder saves and fires on time without the bridge", out.jobSavedLocal === true && out.jobFired === true, { saved: out.jobSavedLocal, fired: out.jobFired });
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " workbench checks passed"));
   process.exit(fail ? 1 : 0);

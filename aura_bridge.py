@@ -40,13 +40,15 @@ import secrets
 import shutil
 import subprocess
 import sys
+import threading
 import time
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MAX_BODY = 64 * 1024
 MAX_ITEMS = 500
 POWERSHELL_TIMEOUT = 12
@@ -65,6 +67,12 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".heic", ".svg"}
 DOC_EXT = {".doc", ".docx", ".pdf", ".txt", ".md", ".rtf", ".odt", ".xls", ".xlsx", ".ppt", ".pptx"}
 
 STATE: dict[str, Any] = {"live": False, "roots": [], "token": "", "debug": False}
+
+# Background jobs live outside the allowed roots: they hold only small user records
+# (a title, a time and an optional URL or app name), never file contents.
+JOBS_FILE = Path(os.environ.get("AURA_JOBS_FILE") or (Path(os.getenv("LOCALAPPDATA") or str(HOME)) / "AURA" / "jobs.json"))
+JOBS_LOCK = threading.Lock()
+JOBS_LOG: list[dict[str, Any]] = []
 
 
 # --------------------------------------------------------------------------- #
@@ -246,10 +254,311 @@ def act_health_check(_args: dict) -> dict:
     return info
 
 
+# --------------------------------------------------------------------------- #
+# PC control (the Jarvis-style hands) + background jobs
+# --------------------------------------------------------------------------- #
+URL_RE = re.compile(r"^https?://[^\s<>\"']+$", re.I)
+APP_ALIASES = {
+    "notepad": "notepad", "note pad": "notepad", "editor": "notepad",
+    "calculator": "calculator", "calc": "calculator",
+    "paint": "paint", "mspaint": "paint",
+    "explorer": "explorer", "files": "explorer", "file explorer": "explorer", "my files": "explorer",
+    "settings": "settings", "config": "settings", "system settings": "settings",
+    "browser": "browser", "chrome": "browser", "edge": "browser", "aura": "browser",
+}
+APP_TARGETS = {
+    "notepad": "notepad.exe",
+    "calculator": "calc.exe",
+    "paint": "mspaint.exe",
+    "explorer": "explorer.exe",
+    "settings": "ms-settings:",
+    "browser": "https://sourabh7300.github.io/aura/aura.html",
+}
+MEDIA_KEYS = {
+    "play_pause": [179], "next": [176], "prev": [177], "stop": [178],
+    "mute": [173], "volume_up": [175, 175, 175, 175, 175], "volume_down": [174, 174, 174, 174, 174],
+}
+
+
+def _ps(script: str, env: dict | None = None, timeout: int = 20) -> subprocess.CompletedProcess:
+    e = dict(os.environ)
+    e.update(env or {})
+    return subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+        capture_output=True, text=True, timeout=timeout, check=False, env=e,
+    )
+
+
+def act_open_app(args: dict) -> dict:
+    name = str(args.get("app") or args.get("name") or "").strip().lower()
+    target = APP_ALIASES.get(name, name)
+    if target not in APP_TARGETS:
+        raise ValueError("app not allowed: " + (name or "(none)") + ". Allowed: " + ", ".join(sorted(APP_TARGETS)))
+    if os.name != "nt":
+        raise ValueError("PC control works on Windows only")
+    if target == "browser":
+        webbrowser.open(APP_TARGETS["browser"])
+    elif target == "settings":
+        os.startfile("ms-settings:")  # type: ignore[attr-defined]
+    else:
+        subprocess.Popen([APP_TARGETS[target]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"ok": True, "action": "open_app", "app": target, "launched": True}
+
+
+def act_open_url(args: dict) -> dict:
+    url = str(args.get("url") or "").strip()
+    if not URL_RE.match(url) or len(url) > 2000:
+        raise ValueError("a valid http(s) url is required")
+    webbrowser.open(url)
+    return {"ok": True, "action": "open_url", "url": url}
+
+
+def act_open_folder(args: dict) -> dict:
+    folder = safe_dir(args.get("path") or "")
+    if os.name == "nt":
+        os.startfile(str(folder))  # type: ignore[attr-defined]
+    return {"ok": True, "action": "open_folder", "path": str(folder)}
+
+
+def act_media_control(args: dict) -> dict:
+    cmd = str(args.get("command") or "").strip().lower()
+    keys = MEDIA_KEYS.get(cmd)
+    if not keys:
+        raise ValueError("command must be one of: " + ", ".join(sorted(MEDIA_KEYS)))
+    if os.name != "nt":
+        raise ValueError("media control works on Windows only")
+    sends = "; ".join("$w.SendKeys([char]%d)" % k for k in keys)
+    script = "$w = New-Object -ComObject WScript.Shell; " + sends
+    _ps(script, timeout=POWERSHELL_TIMEOUT)
+    return {"ok": True, "action": "media_control", "command": cmd}
+
+
+def act_screenshot(_args: dict) -> dict:
+    if os.name != "nt":
+        raise ValueError("screenshots work on Windows only")
+    root = allowed_roots()[0] if allowed_roots() else HOME / "AURA"
+    folder = (root / "screenshots").resolve()
+    if not inside_allowed(folder):
+        raise ValueError("screenshot folder escapes the allowed roots")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / time.strftime("aura-%Y%m%d-%H%M%S.png")
+    script = (
+        "Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; "
+        "$b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "
+        "$bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; "
+        "$g = [System.Drawing.Graphics]::FromImage($bmp); "
+        "$g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); "
+        "$bmp.Save($env:AURA_SHOT_PATH, [System.Drawing.Imaging.ImageFormat]::Png); "
+        "$g.Dispose(); $bmp.Dispose()"
+    )
+    _ps(script, env={"AURA_SHOT_PATH": str(path)}, timeout=POWERSHELL_TIMEOUT)
+    if not path.exists():
+        raise ValueError("the screenshot was not written")
+    return {"ok": True, "action": "screenshot", "path": str(path)}
+
+
+def act_clipboard(args: dict) -> dict:
+    mode = str(args.get("mode") or "get").strip().lower()
+    if os.name != "nt":
+        raise ValueError("clipboard works on Windows only")
+    if mode == "get":
+        r = _ps("Get-Clipboard -Raw", timeout=POWERSHELL_TIMEOUT)
+        return {"ok": True, "action": "clipboard", "mode": "get", "text": (r.stdout or "")[:5000]}
+    if mode == "set":
+        text = str(args.get("text") or "")[:5000]
+        _ps("Set-Clipboard -Value $env:AURA_CLIP", env={"AURA_CLIP": text}, timeout=POWERSHELL_TIMEOUT)
+        return {"ok": True, "action": "clipboard", "mode": "set", "length": len(text)}
+    raise ValueError("mode must be get or set")
+
+
+def act_lock_screen(_args: dict) -> dict:
+    if os.name != "nt":
+        raise ValueError("lock works on Windows only")
+    subprocess.Popen(["rundll32.exe", "user32.dll,LockWorkStation"])
+    return {"ok": True, "action": "lock_screen"}
+
+
+# ---------------- background jobs ----------------
+def _load_jobs() -> list:
+    try:
+        data = json.loads(JOBS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _save_jobs(jobs: list) -> None:
+    try:
+        JOBS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        JOBS_FILE.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def act_add_job(args: dict) -> dict:
+    title = str(args.get("title") or args.get("text") or "").strip()[:160]
+    if not title:
+        raise ValueError("title is required")
+    kind = str(args.get("kind") or "notify").strip().lower()
+    if kind not in ("notify", "speak", "open_url", "open_app"):
+        raise ValueError("kind must be notify, speak, open_url or open_app")
+    now = int(time.time() * 1000)
+    if args.get("at") is not None:
+        try:
+            at = int(args["at"])
+        except (TypeError, ValueError):
+            raise ValueError("at must be epoch milliseconds")
+    else:
+        delay = 0
+        for key, mult in (("in_seconds", 1000), ("delay_seconds", 1000), ("in_minutes", 60000), ("delay_minutes", 60000)):
+            if args.get(key) is not None:
+                try:
+                    delay = int(float(args[key]) * mult)
+                except (TypeError, ValueError):
+                    raise ValueError("time value must be a number")
+                break
+        at = now + delay
+    if at < now - 1000:
+        raise ValueError("that time is already in the past")
+    url = str(args.get("url") or "").strip()
+    app = str(args.get("app") or "").strip().lower()
+    if kind == "open_url" and (not URL_RE.match(url) or len(url) > 2000):
+        raise ValueError("a valid http(s) url is required for open_url")
+    if kind == "open_app":
+        app = APP_ALIASES.get(app, app)
+        if app not in APP_TARGETS:
+            raise ValueError("app not allowed: " + (app or "(none)"))
+    body = str(args.get("body") or "").strip()[:500]
+    job = {"id": "j" + secrets.token_hex(4), "kind": kind, "title": title, "body": body, "at": at,
+           "url": url if kind == "open_url" else "", "app": app if kind == "open_app" else "", "created": now}
+    with JOBS_LOCK:
+        jobs = _load_jobs()
+        jobs.append(job)
+        _save_jobs(jobs)
+    return {"ok": True, "action": "add_job", "job": job, "jobs": len(jobs)}
+
+
+def act_list_jobs(_args: dict) -> dict:
+    with JOBS_LOCK:
+        jobs = sorted(_load_jobs(), key=lambda j: int(j.get("at") or 0))
+    return {"ok": True, "action": "list_jobs", "jobs": jobs, "now": int(time.time() * 1000)}
+
+
+def act_cancel_job(args: dict) -> dict:
+    jid = str(args.get("id") or "").strip()
+    if not jid:
+        raise ValueError("id is required")
+    with JOBS_LOCK:
+        jobs = _load_jobs()
+        kept = [j for j in jobs if j.get("id") != jid]
+        if len(kept) != len(jobs):
+            _save_jobs(kept)
+    return {"ok": True, "action": "cancel_job", "removed": len(kept) != len(jobs)}
+
+
+def _notify_now(title: str, body: str) -> None:
+    if os.name != "nt" or not shutil.which("powershell"):
+        return
+    script = (
+        "Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; "
+        "$n = New-Object System.Windows.Forms.NotifyIcon; "
+        "$n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; "
+        "$n.ShowBalloonTip(6000, $env:AURA_N_TITLE, $env:AURA_N_BODY, 'Info'); "
+        "Start-Sleep -Seconds 8; $n.Dispose()"
+    )
+    try:
+        subprocess.Popen(
+            ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env={**os.environ, "AURA_N_TITLE": title[:60], "AURA_N_BODY": (body or title)[:200]},
+        )
+    except OSError:
+        pass
+
+
+def _speak(text: str) -> None:
+    if os.name != "nt" or not shutil.which("powershell"):
+        return
+    script = "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Speak($env:AURA_SAY)"
+    try:
+        subprocess.Popen(
+            ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env={**os.environ, "AURA_SAY": text[:300]},
+        )
+    except OSError:
+        pass
+
+
+def _run_job(job: dict) -> None:
+    kind = str(job.get("kind") or "notify")
+    title = str(job.get("title") or "AURA task")
+    body = str(job.get("body") or "")
+    line = title + ((" — " + body) if body else "")
+    if kind == "notify":
+        _notify_now(title, body)
+        _speak(line)
+    elif kind == "speak":
+        _speak(line)
+    elif kind == "open_url":
+        try:
+            webbrowser.open(str(job.get("url") or ""))
+            _notify_now("AURA task", title)
+        except Exception:
+            pass
+    elif kind == "open_app":
+        try:
+            act_open_app({"app": job.get("app") or ""})
+            _notify_now("AURA task", title)
+        except ValueError as exc:
+            _notify_now("AURA task failed", str(exc))
+
+
+def run_due_jobs(now_ms: int | None = None) -> int:
+    now = now_ms if now_ms is not None else int(time.time() * 1000)
+    due: list[dict] = []
+    with JOBS_LOCK:
+        jobs = _load_jobs()
+        keep = []
+        for j in jobs:
+            try:
+                at = int(j.get("at") or 0)
+            except (TypeError, ValueError):
+                at = 0
+            (due if at <= now else keep).append(j)
+        if due:
+            _save_jobs(keep)
+    for j in due:
+        _run_job(j)
+        JOBS_LOG.append({"id": j.get("id"), "title": j.get("title"), "ranAt": now})
+        if len(JOBS_LOG) > 30:
+            del JOBS_LOG[:-30]
+    return len(due)
+
+
+def scheduler_loop() -> None:
+    while True:
+        try:
+            run_due_jobs()
+        except Exception:
+            pass
+        time.sleep(2.5)
+
+
 ACTIONS = {
     "organize_files": act_organize_files,
     "create_workspace_note": act_create_note,
     "system_health_check": act_health_check,
+    "open_app": act_open_app,
+    "open_url": act_open_url,
+    "open_folder": act_open_folder,
+    "media_control": act_media_control,
+    "screenshot": act_screenshot,
+    "clipboard": act_clipboard,
+    "lock_screen": act_lock_screen,
+    "add_job": act_add_job,
+    "list_jobs": act_list_jobs,
+    "cancel_job": act_cancel_job,
 }
 
 
@@ -340,6 +649,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
             "ops": sorted(ACTIONS),
             "roots": [str(r) for r in allowed_roots()],
             "auth": "required" if STATE["token"] else "off",
+            "jobs": len(_load_jobs()),
         })
 
     def do_POST(self) -> None:  # noqa: N802
@@ -426,6 +736,10 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f"  ! cannot bind 127.0.0.1:{args.port} - {exc}")
         return 1
+    threading.Thread(target=scheduler_loop, name="aura-jobs", daemon=True).start()
+    print("  jobs   : background reminders run while this process is open")
+    if os.name == "nt":
+        print("  pc     : open apps, media, screenshots, clipboard, lock (allowlisted)")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

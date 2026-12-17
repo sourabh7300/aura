@@ -25,7 +25,8 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Missed study topics | `localStorage` `aura_topics` | the next quiz starts where you stopped | until erased | Privacy panel → Erase |
 | Settings (voice, colour, sound, backend URL) | `localStorage` `aura_*` | the app remembers your choices | until erased | Privacy panel → Erase |
 | Workbench tasks, decks, calculator history | `localStorage` `aura_tasks_v1`, `aura_decks_v1`, `aura_calc_v1` | the offline Tools tab (no AI, no upload) | until erased | Privacy panel → Erase |
-| App shell | Cache Storage `aura-shell-v9` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| Background jobs | `localStorage` `aura_jobs_local_v1`; bridge file `%LOCALAPPDATA%\AURA\jobs.json` | reminders fire on time (browser fallback / desktop agent) | until they run, cancel or are erased | Workbench → Desktop → cancel, or Privacy panel → Erase |
+| App shell | Cache Storage `aura-shell-v10` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**
@@ -136,7 +137,7 @@ verified account can read or delete them).
 ## 8. How to check the claims
 
 ```bash
-node verify.js                       # 113 checks, includes the data lane and the offline workbench
+node verify.js                       # 114 checks, includes the data lane, offline workbench and desktop agent
 node tools/data-lane-check.js        # the table reader, browser-free
 node aura-backend/origins.test.js    # which origins may call the backend
 node aura-backend/capabilities.test.js

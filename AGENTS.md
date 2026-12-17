@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 113 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 114 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, `tools/data-lane-check.js` (the Excel/CSV reader), backend `answer-guard`, `freshness`, `search-focus`,
@@ -369,8 +369,24 @@ practice, and explain every small step when the learner is stuck.
   (`aura_decks_v1`), focus timer, calculator (recursive-descent parser, no `eval`),
   unit converter and a CSV/TSV table reader that totals columns on the device. None
   of them calls `fetch`, a model key or the backend; AI stays optional in Chat.
-  `tools/workbench-check.js` drives every tool in headless Chrome (12 checks, suite
-  `ui · workbench (no AI)` in `verify.js`). Service worker cache is `aura-shell-v9`.
+  `tools/workbench-check.js` drives every tool in headless Chrome (suite
+  `ui · workbench (no AI)` in `verify.js`).
+- Desktop agent + background jobs (17 Dec 2026): user asked for Jarvis-style PC
+  control by voice and tasks that finish in the background. `aura_bridge.py` (v1.1.0)
+  now also exposes `open_app`, `open_url`, `open_folder`, `media_control`, `screenshot`,
+  `clipboard`, `lock_screen`, `add_job`, `list_jobs`, `cancel_job`. `open_app` is an
+  allowlist (notepad, calculator, paint, explorer, settings, browser); `open_url` takes
+  http(s) only; there is still no generic shell. A scheduler thread runs due jobs
+  (notify/speak/open_url/open_app) from `%LOCALAPPDATA%\AURA\jobs.json` every 2.5 s,
+  so reminders fire with the browser closed. `aura_voice.py` + `native/windows/`
+  (`aura-voice.cmd`, `aura-listener.ps1`, `install-autostart.cmd /agent`) is the
+  AURA Desktop window: Windows System.Speech listener wakes on "Aura", then runs the
+  allowlisted commands and speaks the reply. The Workbench has a `Desktop` tool
+  (`#aura-desktop-panel` in `hook.html`) for buttons + background reminders, with a
+  browser-local fallback (`aura_jobs_local_v1`) when the bridge is not running.
+  `tools/desktop-agent-check.js` checks the bridge allowlist, job queue and voice
+  parser (suite `desktop · voice and background jobs`). Service worker cache is
+  `aura-shell-v10`.
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with
