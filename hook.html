@@ -17051,3 +17051,77 @@ function makeQR(text) {
   else setTimeout(ensure, 700);
 })();
 </script>
+<script id="aura-desktop-phone-ui">/* ================= AURA PHONE REMOTE UI — open or copy the phone link =================
+   Shows a small "Phone control" card in the Desktop tool. It asks the bridge
+   (remote_info, token-protected) for the Wi-Fi URL and lets the user open or copy
+   it. Works on desktop browsers too when the PC is on the same Wi-Fi.
+   ====================================================================================== */
+(function(){
+  "use strict";
+  function $(s, r){ return (r || document).querySelector(s); }
+  function toast(m){ try{ if(typeof window.toast === "function") window.toast(m); }catch(e){} }
+
+  function ensure(){
+    var sec = document.getElementById("wbDesktopSec");
+    var anchor = document.getElementById("wbCmdOut");
+    if(!sec || !anchor || document.getElementById("wbPhoneBox")) return;
+    var box = document.createElement("div");
+    box.id = "wbPhoneBox";
+    box.style.cssText = "border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:12.5px";
+    box.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Phone control (same Wi-Fi)</div>' +
+      '<div id="wbPhoneMsg" style="color:var(--dim);margin-bottom:6px">Loading phone link…</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<a id="wbPhoneLink" class="b" target="_blank" rel="noopener" style="display:none;text-decoration:none">Open phone remote</a>' +
+      '<button id="wbPhoneCopy" class="b" type="button" style="display:none">Copy phone link</button>' +
+      '<button id="wbPhoneRefresh" class="b" type="button">Get link</button></div>';
+    anchor.parentNode.insertBefore(box, anchor);
+
+    var msg = document.getElementById("wbPhoneMsg");
+    var link = document.getElementById("wbPhoneLink");
+    var copy = document.getElementById("wbPhoneCopy");
+    var url = "";
+
+    function load(){
+      var D = window.AURA_DESKTOP_PANEL;
+      if(!D || !D.call){
+        msg.textContent = "Desktop tool not ready. Reload the page.";
+        return;
+      }
+      msg.textContent = "Checking the desktop agent…";
+      D.call("remote_info", {}).then(function(j){
+        if(!j.lan){
+          msg.textContent = "Phone control is off. Start AURA Desktop (native\\windows\\aura-voice.cmd) and tick “Phone control (Wi-Fi)”.";
+          link.style.display = "none"; copy.style.display = "none";
+          return;
+        }
+        if(!j.ip || j.ip === "127.0.0.1"){
+          msg.textContent = "No Wi-Fi address found. Connect this computer to Wi-Fi, then press Get link.";
+          link.style.display = "none"; copy.style.display = "none";
+          return;
+        }
+        url = j.url || ("http://" + j.ip + ":" + j.port + "/remote#t=" + encodeURIComponent(j.token || ""));
+        link.href = url; link.style.display = "inline-block"; copy.style.display = "inline-block";
+        msg.textContent = "Open on your phone (same Wi-Fi): " + url.replace(/#t=.*$/, "#t=…");
+      }).catch(function(e){
+        msg.textContent = "Desktop agent not reachable (" + (e.message || "offline") + "). Run native\\windows\\aura-voice.cmd on the PC.";
+        link.style.display = "none"; copy.style.display = "none";
+      });
+    }
+
+    document.getElementById("wbPhoneRefresh").addEventListener("click", load);
+    copy.addEventListener("click", function(){
+      if(!url){ return; }
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ toast("Phone link copied"); }); }
+        else { toast("Copy this: " + url); }
+      }catch(e){ toast("Copy this: " + url); }
+    });
+    box.setAttribute("data-ready", "1");
+  }
+
+  window.AURA_PHONE_UI = { refresh: function(){ var b = document.getElementById("wbPhoneRefresh"); if(b) b.click(); } };
+  setInterval(ensure, 900);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(ensure, 900); });
+  else setTimeout(ensure, 900);
+})();
+</script>

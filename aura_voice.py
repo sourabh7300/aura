@@ -79,6 +79,11 @@ Info and tasks
 Wake word
   Say "Aura" first, then a command in the next 12 seconds.
   Typing in the box runs the command immediately (no wake word needed).
+
+Control from your phone
+  Keep the phone on the same Wi-Fi. Press "Copy phone link" below and open it
+  on the phone. The phone page has the same buttons, command box, apps, volume,
+  files and reminders. Only this phone with the token can control the PC.
 """
 
 QUICK = [
@@ -100,7 +105,7 @@ def _cfg_path() -> Path:
 
 
 def load_cfg() -> dict:
-    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False}
+    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False, "lan": True}
     try:
         data = json.loads(_cfg_path().read_text(encoding="utf-8"))
         if isinstance(data, dict):
@@ -512,17 +517,42 @@ def run_gui() -> int:
 
     cfg = load_cfg()
     init_state(cfg["token"])
-    httpd = None
+    bridge.STATE["port"] = 8765
+    httpdb = {"srv": None}
     bridge_note = "Local bridge running on http://127.0.0.1:8765"
-    try:
-        from http.server import ThreadingHTTPServer
-        httpd = ThreadingHTTPServer(("127.0.0.1", 8765), bridge.BridgeHandler)
-        threading.Thread(target=httpd.serve_forever, name="aura-bridge", daemon=True).start()
-        threading.Thread(target=bridge.scheduler_loop, name="aura-jobs", daemon=True).start()
-    except OSError:
-        bridge_note = "Bridge port 8765 is already in use (another agent is running). Voice still works here."
-    except Exception as exc:
-        bridge_note = "Bridge could not start: " + str(exc)[:80]
+
+    def start_bridge(lan: bool) -> str:
+        old = httpdb.get("srv")
+        if old is not None:
+            try:
+                old.shutdown()
+                old.server_close()
+            except Exception:
+                pass
+            httpdb["srv"] = None
+        bridge.STATE["lan"] = bool(lan)
+        host = "0.0.0.0" if lan else "127.0.0.1"
+        try:
+            from http.server import ThreadingHTTPServer
+            srv = ThreadingHTTPServer((host, 8765), bridge.BridgeHandler)
+            httpdb["srv"] = srv
+            threading.Thread(target=srv.serve_forever, name="aura-bridge", daemon=True).start()
+            return "Local bridge: http://127.0.0.1:8765" + (" · Wi-Fi remote ON (port 8765)" if lan else " · local only")
+        except OSError:
+            return "Bridge port 8765 is already in use (another agent is running). Voice still works here."
+        except Exception as exc:
+            return "Bridge could not start: " + str(exc)[:80]
+
+    bridge_note = start_bridge(bool(cfg.get("lan", True)))
+    threading.Thread(target=bridge.scheduler_loop, name="aura-jobs", daemon=True).start()
+
+    def phone_link() -> str:
+        if not bridge.STATE.get("lan"):
+            return "Phone control is off. Tick “Phone control (Wi-Fi)” to turn it on."
+        ip = bridge.lan_ip()
+        if not ip:
+            return "No Wi-Fi address found. Connect this PC to Wi-Fi and try again."
+        return "Phone (same Wi-Fi): http://%s:8765/remote#t=%s" % (ip, cfg["token"])
 
     root = tk.Tk()
     root.title("AURA Desktop — voice control")
@@ -583,6 +613,11 @@ def run_gui() -> int:
     foot.pack(fill="x", padx=16, pady=(0, 6))
     bridge_var = tk.StringVar(value=bridge_note)
     tk.Label(foot, textvariable=bridge_var, font=("Segoe UI", 9), fg=DIM, bg=CARD).pack(anchor="w", padx=10, pady=(6, 0))
+    phone_row = tk.Frame(foot, bg=CARD)
+    phone_row.pack(fill="x", padx=10, pady=(2, 0))
+    tk.Label(phone_row, text="Phone link:", font=("Segoe UI", 9, "bold"), fg=FG, bg=CARD).pack(side="left")
+    phone_var = tk.StringVar(value=phone_link())
+    tk.Label(phone_row, textvariable=phone_var, font=("Consolas", 9), fg=GOOD, bg=CARD, wraplength=520, justify="left").pack(side="left", padx=(6, 0))
     tok_row = tk.Frame(foot, bg=CARD)
     tok_row.pack(fill="x", padx=10, pady=(2, 8))
     tk.Label(tok_row, text="AURA app token:", font=("Segoe UI", 9, "bold"), fg=FG, bg=CARD).pack(side="left")
@@ -615,7 +650,17 @@ def run_gui() -> int:
         save_settings()
         add_log("Voice replies " + ("muted" if state["mute"] else "on"))
 
-    for var, txt, cb in ((top_var, "Always on top", toggle_top), (mute_var, "Mute replies", toggle_mute)):
+    lan_var = tk.BooleanVar(value=bool(cfg.get("lan", True)))
+
+    def toggle_lan():
+        cfg["lan"] = bool(lan_var.get())
+        save_cfg(cfg)
+        note = start_bridge(cfg["lan"])
+        bridge_var.set(note)
+        phone_var.set(phone_link())
+        add_log("Phone control (Wi-Fi) " + ("on" if cfg["lan"] else "off") + ". " + note)
+
+    for var, txt, cb in ((top_var, "Always on top", toggle_top), (mute_var, "Mute replies", toggle_mute), (lan_var, "Phone control (Wi-Fi)", toggle_lan)):
         cb_btn = tk.Checkbutton(ctrl, text=txt, variable=var, command=cb, bg=BG, fg=DIM,
                                 selectcolor=BG, activebackground=BG, activeforeground=FG, font=("Segoe UI", 9))
         cb_btn.pack(side="right", padx=(8, 0))
@@ -656,6 +701,15 @@ def run_gui() -> int:
             root.clipboard_clear()
             root.clipboard_append(cfg["token"])
             add_log("Token copied to the clipboard. Paste it in Web AURA → Workbench → Desktop.")
+        except Exception:
+            pass
+
+    def copy_phone_link():
+        try:
+            url = phone_link()
+            root.clipboard_clear()
+            root.clipboard_append(url)
+            add_log("Phone link copied. Open it in your phone browser on the same Wi-Fi (it already has the token).")
         except Exception:
             pass
 
@@ -832,6 +886,7 @@ def run_gui() -> int:
     mkbtn(btns, "Help", show_help)
     mkbtn(btns, "Test voice", lambda: say("AURA desktop is ready."))
     mkbtn(btns, "Copy token", copy_token)
+    mkbtn(btns, "Copy phone link", copy_phone_link, bg="#125a3a")
 
     chips = tk.Frame(root, bg=BG)
     chips.pack(fill="x", padx=16, pady=(0, 6))
@@ -867,11 +922,13 @@ def run_gui() -> int:
                 p.terminate()
             except OSError:
                 pass
-        if httpd:
+        if httpdb.get("srv") is not None:
             try:
-                httpd.shutdown()
+                httpdb["srv"].shutdown()
+                httpdb["srv"].server_close()
             except Exception:
                 pass
+            httpdb["srv"] = None
         root.destroy()
 
     root.protocol("WM_DELETE_WINDOW", on_close)
@@ -884,7 +941,6 @@ def run_gui() -> int:
     if cfg.get("voice_on", True):
         root.after(600, lambda: start_mic(auto=True))
     root.after(120, poll_queue)
-    root.after(1000, lambda: bridge_var.set(bridge_note + (" · port 8765" if httpd else "")))
     root.mainloop()
     return 0
 

@@ -38,6 +38,7 @@ import platform
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -48,7 +49,7 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 MAX_BODY = 64 * 1024
 MAX_ITEMS = 500
 POWERSHELL_TIMEOUT = 12
@@ -67,7 +68,8 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".heic", ".svg"}
 DOC_EXT = {".doc", ".docx", ".pdf", ".txt", ".md", ".rtf", ".odt", ".xls", ".xlsx", ".ppt", ".pptx"}
 
 STATE: dict[str, Any] = {"live": False, "roots": [], "token": "", "debug": False,
-                         "voice": {"online": False}, "command_handler": None}
+                         "voice": {"online": False}, "command_handler": None,
+                         "lan": False, "port": 8765}
 
 # Background jobs live outside the allowed roots: they hold only small user records
 # (a title, a time and an optional URL or app name), never file contents.
@@ -109,6 +111,33 @@ def safe_dir(raw: str) -> Path:
     if not inside_allowed(p):
         raise ValueError("that folder is outside the folders this bridge may touch")
     return p.resolve()
+
+
+def lan_ip() -> str:
+    """This computer's address on the local Wi-Fi/LAN (no packet is sent)."""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.connect(("10.255.255.255", 1))
+            ip = s.getsockname()[0]
+        finally:
+            s.close()
+        if ip and not ip.startswith("127.") and ip != "0.0.0.0":
+            return ip
+    except OSError:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        return "" if ip.startswith("127.") else ip
+    except OSError:
+        return ""
+
+
+def remote_url() -> str:
+    ip = lan_ip() if STATE.get("lan") else "127.0.0.1"
+    if not ip:
+        ip = "127.0.0.1"
+    return "http://%s:%s/remote#t=%s" % (ip, STATE.get("port", 8765), STATE.get("token") or "")
 
 
 def safe_child(parent: Path, name: str) -> Path:
@@ -570,6 +599,56 @@ def act_search_files(args: dict) -> dict:
     return {"ok": True, "action": "search_files", "query": query, "matches": found}
 
 
+def _safe_existing(raw: str, kind: str) -> Path:
+    if not raw:
+        raise ValueError("path is required")
+    p = Path(os.path.expandvars(os.path.expanduser(str(raw))))
+    if not p.is_absolute():
+        raise ValueError("path must be an absolute path")
+    try:
+        real = p.resolve()
+    except OSError:
+        raise ValueError("bad path")
+    if not inside_allowed(real):
+        raise ValueError("that path is outside the folders this bridge may touch")
+    if kind == "file" and not real.is_file():
+        raise ValueError("file not found: " + str(real))
+    if kind == "dir" and not real.is_dir():
+        raise ValueError("folder not found: " + str(real))
+    return real
+
+
+def act_open_file(args: dict) -> dict:
+    p = _safe_existing(args.get("path") or "", "file")
+    if os.name != "nt":
+        raise ValueError("opening files works on Windows only")
+    os.startfile(str(p))  # type: ignore[attr-defined]
+    return {"ok": True, "action": "open_file", "path": str(p)}
+
+
+def act_list_dir(args: dict) -> dict:
+    raw = str(args.get("path") or "").strip()
+    base = _safe_existing(raw, "dir") if raw else (allowed_roots()[0] if allowed_roots() else None)
+    if not base:
+        raise ValueError("no folder configured")
+    items = []
+    try:
+        for entry in sorted(base.iterdir(), key=lambda e: (not e.is_dir(), e.name.lower()))[:200]:
+            try:
+                items.append({"name": entry.name, "path": str(entry), "dir": entry.is_dir()})
+            except OSError:
+                continue
+    except OSError as exc:
+        raise ValueError("could not read folder: " + str(exc)[:80])
+    return {"ok": True, "action": "list_dir", "path": str(base), "items": items}
+
+
+def act_remote_info(args: dict) -> dict:
+    return {"ok": True, "action": "remote_info", "lan": bool(STATE.get("lan")), "ip": lan_ip(),
+            "port": STATE.get("port", 8765), "url": remote_url(), "token": STATE.get("token") or "",
+            "voice": STATE.get("voice") or {"online": False}}
+
+
 def act_desktop_command(args: dict) -> dict:
     text = str(args.get("text") or "").strip()
     if not text:
@@ -769,6 +848,9 @@ ACTIONS = {
     "system_power": act_system_power,
     "search_files": act_search_files,
     "desktop_command": act_desktop_command,
+    "open_file": act_open_file,
+    "list_dir": act_list_dir,
+    "remote_info": act_remote_info,
     "add_job": act_add_job,
     "list_jobs": act_list_jobs,
     "cancel_job": act_cancel_job,
@@ -849,8 +931,28 @@ class BridgeHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Max-Age", "600")
         self.end_headers()
 
+    def _send_remote_page(self) -> None:
+        page = Path(__file__).resolve().parent / "native" / "windows" / "aura-remote.html"
+        try:
+            body = page.read_bytes()
+        except OSError:
+            self._send(404, {"ok": False, "error": "remote page missing"})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
+        if path == "/remote":
+            self._send_remote_page()
+            return
         if path not in ("/health", "/"):
             self._send(404, {"ok": False, "error": "not found"})
             return
@@ -864,6 +966,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
             "auth": "required" if STATE["token"] else "off",
             "jobs": len(_load_jobs()),
             "voice": STATE.get("voice") or {"online": False},
+            "remote": {"enabled": bool(STATE.get("lan")), "ip": lan_ip() if STATE.get("lan") else "", "port": STATE.get("port", 8765)},
         })
 
     def do_POST(self) -> None:  # noqa: N802
@@ -929,26 +1032,32 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--live", action="store_true", help="allow real file changes (still needs confirm)")
     ap.add_argument("--allow", action="append", default=[], help="folder the bridge may touch (repeatable)")
     ap.add_argument("--debug", action="store_true", help="print preflight headers (diagnosing CORS/PNA)")
+    ap.add_argument("--lan", action="store_true", help="also listen on the local network so a phone on the same Wi-Fi can open /remote (token still required)")
     args = ap.parse_args(argv)
 
     STATE["live"] = bool(args.live)
     STATE["debug"] = bool(args.debug)
     STATE["roots"] = build_roots(args.allow)
     STATE["token"] = args.token or secrets.token_urlsafe(18)
+    STATE["lan"] = bool(args.lan)
+    STATE["port"] = args.port
 
     print("AURA local bridge " + VERSION)
     print("  url    : http://127.0.0.1:%d" % args.port)
     print("  mode   : " + ("LIVE (changes need confirm:true)" if STATE["live"] else "dry-run (nothing moves)"))
     print("  roots  : " + ", ".join(str(r) for r in STATE["roots"]))
     print("  token  : " + STATE["token"])
+    if STATE["lan"]:
+        print("  phone  : " + remote_url() + "  (same Wi-Fi; token required)")
     print("  paste that token into AURA once (Ghost Mode -> Bridge); it stays on this machine.")
     print("  ops    : " + ", ".join(sorted(ACTIONS)))
     print("  stop   : Ctrl+C")
 
+    host = "0.0.0.0" if STATE["lan"] else "127.0.0.1"
     try:
-        httpd = ThreadingHTTPServer(("127.0.0.1", args.port), BridgeHandler)
+        httpd = ThreadingHTTPServer((host, args.port), BridgeHandler)
     except OSError as exc:
-        print(f"  ! cannot bind 127.0.0.1:{args.port} - {exc}")
+        print(f"  ! cannot bind {host}:{args.port} - {exc}")
         return 1
     threading.Thread(target=scheduler_loop, name="aura-jobs", daemon=True).start()
     print("  jobs   : background reminders run while this process is open")

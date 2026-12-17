@@ -249,6 +249,8 @@ const STEP = `(async () => {
     out.pcButtons = document.querySelectorAll('#wbPcBtns [data-pc]').length;
     out.voiceStat = !!(document.getElementById('wbVoiceStat') && /Voice agent/i.test(document.getElementById('wbVoiceStat').textContent || ''));
     out.cmdBox = !!(document.getElementById('wbCmdIn') && document.getElementById('wbCmdRun') && document.getElementById('wbCmdOut'));
+    await wait(400);
+    out.phoneBox = !!(document.getElementById('wbPhoneBox') && document.getElementById('wbPhoneMsg') && document.getElementById('wbPhoneRefresh') && document.getElementById('wbPhoneLink') && document.getElementById('wbPhoneCopy'));
     out.jobForm = !!(document.getElementById('wbJobMin') && document.getElementById('wbJobTitle') && document.getElementById('wbJobAdd'));
     typeInto(document.getElementById('wbJobMin'), '0.01');
     typeInto(document.getElementById('wbJobTitle'), 'Test reminder');
@@ -325,6 +327,7 @@ const STEP = `(async () => {
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
   check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons >= 14 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
   check("the Desktop tool shows voice agent status and a command box", out.voiceStat === true && out.cmdBox === true, { voice: out.voiceStat, cmd: out.cmdBox });
+  check("the Desktop tool shows the phone remote card", out.phoneBox === true, out.phoneBox);
   check("a browser reminder saves and fires on time without the bridge", out.jobSavedLocal === true && out.jobFired === true, { saved: out.jobSavedLocal, fired: out.jobFired });
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " workbench checks passed"));

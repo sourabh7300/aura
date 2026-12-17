@@ -372,11 +372,11 @@ practice, and explain every small step when the learner is stuck.
   `tools/workbench-check.js` drives every tool in headless Chrome (suite
   `ui · workbench (no AI)` in `verify.js`).
 - Desktop agent + background jobs (17 Dec 2026): user asked for Jarvis-style PC
-  control by voice and tasks that finish in the background. `aura_bridge.py` (v1.2.0)
+  control by voice and tasks that finish in the background. `aura_bridge.py` (v1.3.0)
   exposes `open_app`, `open_url`, `open_folder`, `media_control`, `screenshot`,
   `clipboard`, `lock_screen`, `window_control`, `close_app`, `send_keys`, `type_text`,
-  `set_volume`, `system_power`, `search_files`, `desktop_command`, `add_job`,
-  `list_jobs`, `cancel_job`. `open_app` checks the named list first (notepad,
+  `set_volume`, `system_power`, `search_files`, `desktop_command`, `open_file`,
+  `list_dir`, `remote_info`, `add_job`, `list_jobs`, `cancel_job`. `open_app` checks the named list first (notepad,
   calculator, paint, explorer, settings, browser, task manager, control panel, camera,
   terminal, cmd, powershell, snipping tool, chrome, edge, spotify, vscode, word, excel,
   whatsapp, telegram) and then searches the Start Menu `.lnk` files by name (passed as
@@ -398,10 +398,23 @@ practice, and explain every small step when the learner is stuck.
   in `hook.html`) has PC buttons, a reminder form, live voice status from `/health`
   (listening, last heard, last reply) and a command box that runs `desktop_command`
   through the same voice engine, with a browser-local fallback (`aura_jobs_local_v1`)
-  when the bridge is not running. `tools/desktop-agent-check.js` checks the bridge
-  allowlist, confirmations, job queue and voice parser (suite
-  `desktop · voice and background jobs`, 44 checks). Service worker cache is
-  `aura-shell-v11`.
+  when the bridge is not running. Phone control (17 Dec 2026, same request "mobile se bhi
+  handle ho jaye"): the AURA Desktop window binds the bridge on `0.0.0.0:8765`
+  (checkbox `Phone control (Wi-Fi)`, default on, saved as `lan` in `desktop.json`;
+  `aura_bridge.py --lan` does the same standalone) and serves a mobile-first page on
+  `GET /remote` from `native/windows/aura-remote.html`. The page gets the token from
+  the URL hash (`/remote#t=<token>`, never sent to the server in the path, cleared
+  from the address bar) or asks for it once and keeps it in `localStorage`. It has
+  status, command box (`desktop_command`), app buttons, volume slider/media, window
+  buttons, type/Enter, power with `window.confirm`, file search/open and reminders.
+  Every POST still needs `X-Aura-Token`, LAN origins are NOT added to the CORS
+  allowlist, and `/remote` sends CSP `default-src 'self'`. The window shows the
+  phone link and a `Copy phone link` button; the web Desktop tool reads it through
+  the token-protected `remote_info` op (`#wbPhoneBox` in `#aura-desktop-phone-ui`).
+  `open_file` and `list_dir` only accept paths inside the `--allow` roots.
+  `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
+  queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
+  52 checks). Service worker cache is `aura-shell-v12`.
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with
@@ -793,7 +806,8 @@ should move to the same JS-owned treatment next.
   executes through two hands: the page itself (device storage, a `.md` download, a new
   tab) and `aura_bridge.py` on `127.0.0.1:8765` for the local machine. No third-party
   file SDK is loaded — keep it that way (the owner asked for Puter.js to be removed).
-- `aura_bridge.py` is stdlib-only, binds loopback, needs `X-Aura-Token`, only touches
+- `aura_bridge.py` is stdlib-only, binds loopback by default (LAN only with `--lan` or
+  the window's Phone control toggle, still token-only), needs `X-Aura-Token`, only touches
   `--allow` roots, is dry-run unless started with `--live`, and has no generic command
   op. Never add one: diagnostics are a fixed PowerShell script on purpose.
 - The five tools and their policy live in `aura-fastapi/backend/ghost.py`; `/v1/chat`

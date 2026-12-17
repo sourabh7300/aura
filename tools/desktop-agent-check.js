@@ -52,6 +52,7 @@ async function main() {
   };
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aura-bridge-"));
+  fs.writeFileSync(path.join(tmp, "hello.txt"), "hi");
   const jobsFile = path.join(tmp, "jobs.json");
   const port = await freePort(8791);
   const token = "test-token-" + Date.now();
@@ -85,7 +86,9 @@ async function main() {
     const ops = (health && health.ops) || [];
     check("health lists PC control and background job actions",
       ["open_app", "open_url", "media_control", "screenshot", "lock_screen", "add_job", "list_jobs", "cancel_job", "clipboard",
-       "window_control", "close_app", "send_keys", "type_text", "set_volume", "system_power", "search_files", "desktop_command"].every((o) => ops.includes(o)), ops);
+       "window_control", "close_app", "send_keys", "type_text", "set_volume", "system_power", "search_files", "desktop_command",
+       "open_file", "list_dir", "remote_info"].every((o) => ops.includes(o)), ops);
+    check("health reports the phone remote block", !!(health && health.remote && health.remote.enabled === false && health.remote.port === port), health && health.remote);
     check("health reports the voice agent as offline until the window runs", !!(health && health.voice && health.voice.online === false), health && health.voice);
 
     const noAuth = await post("list_jobs", {}, "wrong-token");
@@ -127,6 +130,21 @@ async function main() {
     check("type_text refuses empty text", badType.status === 400, badType.body);
     const noVoice = await post("desktop_command", { text: "system status" });
     check("desktop_command reports that the voice window is not running", noVoice.status === 400 && /Desktop window is not running/i.test(noVoice.body.error || ""), noVoice.body);
+    const badFile = await post("open_file", { path: "C:/Windows/win.ini" });
+    check("open_file refuses a path outside the allowed folders", badFile.status === 400 && /outside/i.test(badFile.body.error || ""), badFile.body);
+    const missingFile = await post("open_file", { path: path.join(tmp, "nope.txt") });
+    check("open_file refuses a missing file without launching anything", missingFile.status === 400 && /not found/i.test(missingFile.body.error || ""), missingFile.body);
+    const badDir = await post("list_dir", { path: "C:/Windows" });
+    check("list_dir refuses a folder outside the allowed folders", badDir.status === 400 && /outside/i.test(badDir.body.error || ""), badDir.body);
+    const listed = await post("list_dir", { path: tmp });
+    check("list_dir lists files in an allowed folder", listed.status === 200 && Array.isArray(listed.body.items) && listed.body.items.some((i) => i.name === "hello.txt"), listed.body.error);
+    const remote = await post("remote_info", {});
+    check("remote_info returns the phone link with the token for an authorised caller", remote.status === 200 && remote.body.token === token && String(remote.body.url).endsWith("/remote#t=" + token), remote.body.error);
+    const remoteNoAuth = await post("remote_info", {}, "wrong-token");
+    check("remote_info refuses a wrong token", remoteNoAuth.status === 401, remoteNoAuth.status);
+    const remotePage = await fetch(base + "/remote");
+    const remoteHtml = await remotePage.text();
+    check("the phone remote page is served on /remote", remotePage.status === 200 && /text\/html/.test(remotePage.headers.get("content-type") || "") && /AURA Remote/.test(remoteHtml) && /\/ghost/.test(remoteHtml) && /desktop_command/.test(remoteHtml), remotePage.status);
     const badUrl = await post("open_url", { url: "javascript:alert(1)" });
     check("open_url refuses a javascript: url", badUrl.status === 400, badUrl.body);
     const badMedia = await post("media_control", { command: "format_disk" });
