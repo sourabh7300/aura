@@ -48,7 +48,7 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 MAX_BODY = 64 * 1024
 MAX_ITEMS = 500
 POWERSHELL_TIMEOUT = 12
@@ -66,7 +66,8 @@ DEFAULT_ROOTS = [HOME / "Downloads", HOME / "AURA"]
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".heic", ".svg"}
 DOC_EXT = {".doc", ".docx", ".pdf", ".txt", ".md", ".rtf", ".odt", ".xls", ".xlsx", ".ppt", ".pptx"}
 
-STATE: dict[str, Any] = {"live": False, "roots": [], "token": "", "debug": False}
+STATE: dict[str, Any] = {"live": False, "roots": [], "token": "", "debug": False,
+                         "voice": {"online": False}, "command_handler": None}
 
 # Background jobs live outside the allowed roots: they hold only small user records
 # (a title, a time and an optional URL or app name), never file contents.
@@ -273,7 +274,31 @@ APP_TARGETS = {
     "explorer": "explorer.exe",
     "settings": "ms-settings:",
     "browser": "https://sourabh7300.github.io/aura/aura.html",
+    "task manager": "taskmgr.exe",
+    "taskmgr": "taskmgr.exe",
+    "control panel": "control.exe",
+    "camera": "microsoft.windows.camera:",
+    "terminal": "wt.exe",
+    "cmd": "cmd.exe",
+    "powershell": "powershell.exe",
+    "snipping tool": "snippingtool.exe",
+    "chrome": "chrome.exe",
+    "edge": "msedge.exe",
+    "spotify": "spotify.exe",
+    "vscode": "code.exe",
+    "vs code": "code.exe",
+    "word": "winword.exe",
+    "excel": "excel.exe",
+    "whatsapp": "whatsapp.exe",
+    "telegram": "telegram.exe",
 }
+START_MENU_PS = (
+    "$n = $env:AURA_APP_NAME; $paths = @(\"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\", "
+    "\"$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\"); "
+    "$hit = Get-ChildItem -Path $paths -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | "
+    "Where-Object { $_.BaseName.ToLower().Contains($n) } | Select-Object -First 1; "
+    "if ($hit) { Start-Process -FilePath $hit.FullName; Write-Output 'FOUND' } else { Write-Output 'MISSING' }"
+)
 MEDIA_KEYS = {
     "play_pause": [179], "next": [176], "prev": [177], "stop": [178],
     "mute": [173], "volume_up": [175, 175, 175, 175, 175], "volume_down": [174, 174, 174, 174, 174],
@@ -291,18 +316,33 @@ def _ps(script: str, env: dict | None = None, timeout: int = 20) -> subprocess.C
 
 def act_open_app(args: dict) -> dict:
     name = str(args.get("app") or args.get("name") or "").strip().lower()
+    if not name or len(name) > 60:
+        raise ValueError("app name is required")
     target = APP_ALIASES.get(name, name)
-    if target not in APP_TARGETS:
-        raise ValueError("app not allowed: " + (name or "(none)") + ". Allowed: " + ", ".join(sorted(APP_TARGETS)))
     if os.name != "nt":
         raise ValueError("PC control works on Windows only")
-    if target == "browser":
-        webbrowser.open(APP_TARGETS["browser"])
-    elif target == "settings":
-        os.startfile("ms-settings:")  # type: ignore[attr-defined]
-    else:
-        subprocess.Popen([APP_TARGETS[target]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return {"ok": True, "action": "open_app", "app": target, "launched": True}
+    if target in APP_TARGETS:
+        exe = APP_TARGETS[target]
+        if target == "browser":
+            webbrowser.open(exe)
+            return {"ok": True, "action": "open_app", "app": "browser", "launched": True}
+        if exe.startswith(("ms-", "microsoft.")):
+            os.startfile(exe)  # type: ignore[attr-defined]
+        elif exe.endswith(".exe"):
+            try:
+                subprocess.Popen([exe], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                raise ValueError("could not start " + target)
+        else:
+            webbrowser.open(exe)
+        return {"ok": True, "action": "open_app", "app": target, "launched": True}
+    # Not in the named list: look for an installed Start Menu shortcut with that name.
+    # The name is passed as an environment variable and only compared with -like-safe
+    # Contains(), so it can never become PowerShell code.
+    r = _ps(START_MENU_PS, env={"AURA_APP_NAME": target}, timeout=POWERSHELL_TIMEOUT)
+    if "FOUND" in (r.stdout or ""):
+        return {"ok": True, "action": "open_app", "app": target, "launched": True, "source": "start-menu"}
+    raise ValueError("app not found or not allowed: " + name + ". Try the exact Start Menu name, or: " + ", ".join(sorted(APP_TARGETS)[:10]) + "…")
 
 
 def act_open_url(args: dict) -> dict:
@@ -376,6 +416,171 @@ def act_lock_screen(_args: dict) -> dict:
         raise ValueError("lock works on Windows only")
     subprocess.Popen(["rundll32.exe", "user32.dll,LockWorkStation"])
     return {"ok": True, "action": "lock_screen"}
+
+
+WIN_COMBOS = {
+    "show_desktop": [(0x5B, 0x44)], "minimize_all": [(0x5B, 0x44)],
+    "switch": [(0x12, 0x09)], "close": [(0x12, 0x73)],
+    "minimize": [(0x5B, 0x28)], "maximize": [(0x5B, 0x26)],
+}
+
+
+def _kb_event(mod: int, key: int) -> str:
+    ps = "Add-Type -MemberDefinition '[DllImport(\"user32.dll\")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);' -Name Kb -Namespace Aura -ErrorAction SilentlyContinue; $k = [Aura.Kb]; "
+    return ps
+
+
+KEY_MAP = {
+    "enter": "{ENTER}", "escape": "{ESC}", "esc": "{ESC}", "tab": "{TAB}", "space": " ",
+    "backspace": "{BACKSPACE}", "delete": "{DELETE}", "up": "{UP}", "down": "{DOWN}",
+    "left": "{LEFT}", "right": "{RIGHT}", "home": "{HOME}", "end": "{END}",
+    "pageup": "{PGUP}", "pagedown": "{PGDN}", "f5": "{F5}", "f11": "{F11}",
+    "ctrl+c": "^c", "ctrl+v": "^v", "ctrl+x": "^x", "ctrl+z": "^z", "ctrl+a": "^a",
+    "ctrl+s": "^s", "ctrl+f": "^f", "ctrl+p": "^p", "ctrl+t": "^t", "ctrl+w": "^w",
+    "alt+f4": "%{F4}", "alt+tab": "%{TAB}",
+}
+
+
+def act_window_control(args: dict) -> dict:
+    cmd = str(args.get("command") or "").strip().lower()
+    if os.name != "nt":
+        raise ValueError("window control works on Windows only")
+    if cmd == "task_manager":
+        subprocess.Popen(["taskmgr.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"ok": True, "action": "window_control", "command": cmd}
+    combo = WIN_COMBOS.get(cmd)
+    if not combo:
+        raise ValueError("command must be one of: " + ", ".join(sorted(list(WIN_COMBOS) + ["task_manager"])))
+    mod, key = combo[0]
+    script = _kb_event(mod, key) + (
+        "$k::keybd_event(%d,0,0,[UIntPtr]::Zero); $k::keybd_event(%d,0,0,[UIntPtr]::Zero); "
+        "$k::keybd_event(%d,0,2,[UIntPtr]::Zero); $k::keybd_event(%d,0,2,[UIntPtr]::Zero)" % (mod, key, key, mod)
+    )
+    _ps(script, timeout=POWERSHELL_TIMEOUT)
+    return {"ok": True, "action": "window_control", "command": cmd}
+
+
+def act_close_app(args: dict) -> dict:
+    name = str(args.get("name") or args.get("app") or "").strip().lower()
+    if not re.match(r"^[a-z0-9 ._-]{2,40}$", name):
+        raise ValueError("a valid app name is required")
+    if args.get("confirm") is not True:
+        raise ValueError("closing an app needs confirm: true")
+    if os.name != "nt":
+        raise ValueError("closing apps works on Windows only")
+    proc_name = name.replace(".exe", "")
+    script = "$n = $env:AURA_PROC; $p = Get-Process -Name $n -ErrorAction SilentlyContinue; if ($p) { $p | CloseMainWindow() | Out-Null; Write-Output 'CLOSED' } else { Write-Output 'NONE' }"
+    r = _ps(script, env={"AURA_PROC": proc_name}, timeout=POWERSHELL_TIMEOUT)
+    closed = "CLOSED" in (r.stdout or "")
+    if not closed:
+        raise ValueError("no open app found named " + name)
+    return {"ok": True, "action": "close_app", "name": proc_name}
+
+
+def act_send_keys(args: dict) -> dict:
+    key = str(args.get("key") or args.get("keys") or "").strip().lower()
+    seq = KEY_MAP.get(key)
+    if not seq:
+        raise ValueError("key not allowed: " + (key or "(none)") + ". Allowed: " + ", ".join(sorted(KEY_MAP)))
+    if os.name != "nt":
+        raise ValueError("key control works on Windows only")
+    script = "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait($env:AURA_KEYS)"
+    _ps(script, env={"AURA_KEYS": seq}, timeout=POWERSHELL_TIMEOUT)
+    return {"ok": True, "action": "send_keys", "key": key}
+
+
+def act_type_text(args: dict) -> dict:
+    text = str(args.get("text") or "")[:1000]
+    if not text:
+        raise ValueError("text is required")
+    if os.name != "nt":
+        raise ValueError("typing works on Windows only")
+    out = []
+    for ch in text:
+        if ch == "\n":
+            out.append("{ENTER}")
+        elif ch == "\t":
+            out.append("{TAB}")
+        elif ch in "{}[]()+^%~":
+            out.append("{" + ch + "}")
+        else:
+            out.append(ch)
+    script = "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait($env:AURA_TEXT)"
+    _ps(script, env={"AURA_TEXT": "".join(out)}, timeout=POWERSHELL_TIMEOUT)
+    return {"ok": True, "action": "type_text", "length": len(text)}
+
+
+def act_set_volume(args: dict) -> dict:
+    try:
+        level = int(args.get("level"))
+    except (TypeError, ValueError):
+        raise ValueError("level must be a number from 0 to 100")
+    if level < 0 or level > 100:
+        raise ValueError("level must be 0 to 100")
+    if os.name != "nt":
+        raise ValueError("volume control works on Windows only")
+    ups = level // 2
+    script = ("$w = New-Object -ComObject WScript.Shell; "
+              "for ($i = 0; $i -lt 50; $i++) { $w.SendKeys([string][char]174) }; "
+              "for ($i = 0; $i -lt %d; $i++) { $w.SendKeys([string][char]175) }" % ups)
+    _ps(script, timeout=POWERSHELL_TIMEOUT)
+    return {"ok": True, "action": "set_volume", "level": level}
+
+
+def act_system_power(args: dict) -> dict:
+    mode = str(args.get("mode") or "").strip().lower()
+    if os.name != "nt":
+        raise ValueError("power control works on Windows only")
+    if mode == "lock":
+        return act_lock_screen({})
+    if mode == "cancel":
+        subprocess.Popen(["shutdown.exe", "/a"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"ok": True, "action": "system_power", "mode": "cancel"}
+    if mode not in ("sleep", "shutdown", "restart", "logoff"):
+        raise ValueError("mode must be lock, sleep, shutdown, restart, logoff or cancel")
+    if args.get("confirm") is not True:
+        raise ValueError("power action needs confirm: true")
+    if mode == "sleep":
+        subprocess.Popen(["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif mode == "shutdown":
+        subprocess.Popen(["shutdown.exe", "/s", "/t", "20"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif mode == "restart":
+        subprocess.Popen(["shutdown.exe", "/r", "/t", "20"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif mode == "logoff":
+        subprocess.Popen(["shutdown.exe", "/l"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"ok": True, "action": "system_power", "mode": mode, "delay_seconds": 20 if mode in ("shutdown", "restart") else 0}
+
+
+def act_search_files(args: dict) -> dict:
+    query = str(args.get("query") or "").strip()
+    if len(query) < 2:
+        raise ValueError("search text must be at least 2 characters")
+    if os.name != "nt":
+        raise ValueError("file search works on Windows only")
+    roots = [str(r) for r in allowed_roots()]
+    if not roots:
+        raise ValueError("no search folders configured")
+    script = (
+        "$q = $env:AURA_Q.ToLower(); $roots = $env:AURA_ROOTS -split '\\|'; "
+        "Get-ChildItem -Path $roots -Recurse -Depth 4 -File -ErrorAction SilentlyContinue | "
+        "Where-Object { $_.Name.ToLower().Contains($q) } | Select-Object -First 12 -ExpandProperty FullName"
+    )
+    r = _ps(script, env={"AURA_Q": query[:80], "AURA_ROOTS": "|".join(roots)}, timeout=15)
+    found = [ln.strip() for ln in (r.stdout or "").splitlines() if ln.strip()][:12]
+    return {"ok": True, "action": "search_files", "query": query, "matches": found}
+
+
+def act_desktop_command(args: dict) -> dict:
+    text = str(args.get("text") or "").strip()
+    if not text:
+        raise ValueError("text is required")
+    handler = STATE.get("command_handler")
+    if not callable(handler):
+        raise ValueError("AURA Desktop window is not running — start native\\windows\\aura-voice.cmd first")
+    res = handler(text)
+    if not isinstance(res, dict):
+        res = {"say": str(res or "")}
+    return {"ok": True, "action": "desktop_command", "command": text, "reply": res.get("say") or "", "result": res.get("action") or "none"}
 
 
 # ---------------- background jobs ----------------
@@ -556,6 +761,14 @@ ACTIONS = {
     "screenshot": act_screenshot,
     "clipboard": act_clipboard,
     "lock_screen": act_lock_screen,
+    "window_control": act_window_control,
+    "close_app": act_close_app,
+    "send_keys": act_send_keys,
+    "type_text": act_type_text,
+    "set_volume": act_set_volume,
+    "system_power": act_system_power,
+    "search_files": act_search_files,
+    "desktop_command": act_desktop_command,
     "add_job": act_add_job,
     "list_jobs": act_list_jobs,
     "cancel_job": act_cancel_job,
@@ -650,6 +863,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
             "roots": [str(r) for r in allowed_roots()],
             "auth": "required" if STATE["token"] else "off",
             "jobs": len(_load_jobs()),
+            "voice": STATE.get("voice") or {"online": False},
         })
 
     def do_POST(self) -> None:  # noqa: N802

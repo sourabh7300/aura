@@ -26,7 +26,8 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Settings (voice, colour, sound, backend URL) | `localStorage` `aura_*` | the app remembers your choices | until erased | Privacy panel → Erase |
 | Workbench tasks, decks, calculator history | `localStorage` `aura_tasks_v1`, `aura_decks_v1`, `aura_calc_v1` | the offline Tools tab (no AI, no upload) | until erased | Privacy panel → Erase |
 | Background jobs | `localStorage` `aura_jobs_local_v1`; bridge file `%LOCALAPPDATA%\AURA\jobs.json` | reminders fire on time (browser fallback / desktop agent) | until they run, cancel or are erased | Workbench → Desktop → cancel, or Privacy panel → Erase |
-| App shell | Cache Storage `aura-shell-v10` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| Desktop voice settings | `%LOCALAPPDATA%\AURA\desktop.json` (bridge token, voice on/off, mute, always-on-top) | the local AURA Desktop window and the web Desktop tool share one token | until the file is deleted | delete the file; the next start makes a new token |
+| App shell | Cache Storage `aura-shell-v11` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**

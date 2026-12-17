@@ -244,9 +244,11 @@ const STEP = `(async () => {
   out.desktopTab = !!dbtn;
   if (dbtn) {
     dbtn.click();
-    await wait(250);
+    await wait(1400);
     out.desktopOpen = !!(document.getElementById('wbDesktopSec') && document.getElementById('wbDesktopSec').classList.contains('on'));
     out.pcButtons = document.querySelectorAll('#wbPcBtns [data-pc]').length;
+    out.voiceStat = !!(document.getElementById('wbVoiceStat') && /Voice agent/i.test(document.getElementById('wbVoiceStat').textContent || ''));
+    out.cmdBox = !!(document.getElementById('wbCmdIn') && document.getElementById('wbCmdRun') && document.getElementById('wbCmdOut'));
     out.jobForm = !!(document.getElementById('wbJobMin') && document.getElementById('wbJobTitle') && document.getElementById('wbJobAdd'));
     typeInto(document.getElementById('wbJobMin'), '0.01');
     typeInto(document.getElementById('wbJobTitle'), 'Test reminder');
@@ -321,7 +323,8 @@ const STEP = `(async () => {
   check("calculator keys and Enter work in the UI", out.calcUI === true && out.calcClear === true && out.calcKey === true, { eq: out.calcUI, clear: out.calcClear, key: out.calcKey });
   check("converter UI shows 1 km = 1000 m", out.convUI === true, out.convUI);
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
-  check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons === 12 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
+  check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons >= 14 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
+  check("the Desktop tool shows voice agent status and a command box", out.voiceStat === true && out.cmdBox === true, { voice: out.voiceStat, cmd: out.cmdBox });
   check("a browser reminder saves and fires on time without the bridge", out.jobSavedLocal === true && out.jobFired === true, { saved: out.jobSavedLocal, fired: out.jobFired });
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " workbench checks passed"));

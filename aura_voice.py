@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""AURA Desktop — a Jarvis-style voice and PC controller for Windows.
+"""AURA Desktop — the Jarvis-style voice controller for Windows.
 
-The web app cannot open apps, change the volume or take a screenshot on its own.
-This optional desktop companion adds those hands and a wake word ("Aura"):
+One window does everything:
 
-  * listens with Windows' built-in speech recogniser (no extra package, no cloud);
-  * wakes on "Aura", then runs the next command;
-  * opens allowlisted apps (Notepad, Calculator, Paint, Files, Settings, browser),
-    websites, volume/media keys, screenshots, clipboard and screen lock;
-  * sets background reminders/timers through the local bridge scheduler, so they
-    still fire when the AURA browser tab is closed (while this agent is running);
-  * has a small dark window with typed commands, so it is usable without a mic.
-
-Safety: no generic shell. Every action comes from a fixed list in aura_bridge.py.
+  * starts the local bridge (127.0.0.1:8765) and the background job scheduler, so
+    the AURA web app (Workbench → Desktop) can use the same token and controls;
+  * listens with Windows' built-in speech recogniser (System.Speech, offline);
+  * wakes on "Aura" / "Jarvis" and runs the next command, or runs typed commands
+    straight away;
+  * controls the PC through the allowlisted actions in aura_bridge.py: opens any
+    installed app by Start Menu name, opens sites/folders, volume and media keys,
+    window control (show desktop, switch, close, minimize, maximize, task manager),
+    screenshot, clipboard, typing, key presses, lock/sleep/restart/shutdown (with
+    spoken confirmation), notes, file search, math, time/date and reminders;
+  * shows everything clearly: live status light, heard text, AURA's reply, a log,
+    quick buttons, a help list and the token for the web app.
 
 Run:
-    py aura_voice.py                # window + voice (say "Aura" to wake)
-    py aura_voice.py --selftest     # parse sample commands and print JSON (no mic)
+    py aura_voice.py                # full window (voice + bridge)
+    py aura_voice.py --selftest     # parse sample commands, print JSON (no mic)
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ import json
 import os
 import queue
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -35,173 +38,375 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import aura_bridge as bridge  # noqa: E402
 
-WAKE_RE = r"\b(hey\s+)?(aura|ok\s+aura|jarvis|orrah?)\b"
-HELP_LINE = (
-    "I can open notepad, calculator, paint, files, settings or the browser. "
-    "I can change volume, pause or skip music, take a screenshot, lock the computer, "
-    "read or set the clipboard, tell system status, save a note, and set reminders. "
-    "Say Aura, then your command."
-)
+WAKE_RE = re.compile(r"^(?:hey\s+|ok\s+|okay\s+|oye\s+|suno\s+)?(aura|ora|aara|aaroh|jarvis|jarvish|जार्विस|ओरा|ऑरा)\b[\s,:!.\-।]*(.*)$", re.I)
+
+HELP_TEXT = """WHAT YOU CAN SAY OR TYPE
+
+Open things
+  open notepad / calculator / paint / files / settings / browser
+  open <any installed app>        (it searches the Start Menu, e.g. "open spotify")
+  open youtube.com                (any website)
+  open downloads / documents / screenshots / aura folder
+  task manager kholo  |  control panel kholo
+
+Sound and media
+  volume up  |  volume down  |  set volume to 30  |  mute
+  play / pause  |  next track  |  previous track
+  music bajao  |  volume badhao  |  aawaz band karo
+
+Windows
+  show desktop  |  minimize all  |  switch window  |  maximize  |  minimize
+  close window  |  close notepad  |  task manager
+
+Screen, typing, clipboard
+  take a screenshot  |  screenshot lo
+  copy <text>  |  what is on my clipboard
+  type <text>  |  type karo <text>
+  press enter / escape / tab / ctrl+c / ctrl+v / ctrl+a / ctrl+z / alt+tab
+
+Power (asks for confirmation)
+  lock computer  |  sleep  |  shutdown  |  restart  |  log off
+  "confirm" runs it, "cancel" stops it (shutdown/restart wait 20 seconds)
+
+Info and tasks
+  what time is it  |  what is the date  |  12 * 8 (maths)
+  system status  |  battery  |  free space
+  note: buy milk  |  remember buy milk
+  search files for report  |  file dhoondo report
+  remind me in 10 minutes to call mom  |  timer for 5 minutes
+  10 minute me yaad dilana call mom
+
+Wake word
+  Say "Aura" first, then a command in the next 12 seconds.
+  Typing in the box runs the command immediately (no wake word needed).
+"""
+
+QUICK = [
+    ("Notepad", "open notepad"),
+    ("Calculator", "open calculator"),
+    ("Browser", "open browser"),
+    ("Screenshot", "take a screenshot"),
+    ("Volume up", "volume up"),
+    ("Mute", "mute"),
+    ("Show desktop", "show desktop"),
+    ("System status", "system status"),
+    ("Lock", "lock computer"),
+]
 
 
+def _cfg_path() -> Path:
+    base = Path(os.getenv("LOCALAPPDATA") or os.path.expanduser("~")) / "AURA"
+    return base / "desktop.json"
 
 
-def init_state() -> None:
+def load_cfg() -> dict:
+    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False}
+    try:
+        data = json.loads(_cfg_path().read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            cfg.update({k: data[k] for k in cfg if k in data})
+    except (OSError, ValueError):
+        pass
+    if not cfg.get("token"):
+        cfg["token"] = secrets.token_urlsafe(18)
+        save_cfg(cfg)
+    return cfg
+
+
+def save_cfg(cfg: dict) -> None:
+    try:
+        p = _cfg_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def init_state(token: str = "voice-local") -> None:
     bridge.STATE["live"] = True
     bridge.STATE["roots"] = bridge.build_roots([])
-    bridge.STATE["token"] = bridge.STATE["token"] or "voice-local"
+    bridge.STATE["token"] = token or bridge.STATE["token"] or "voice-local"
 
 
+# --------------------------------------------------------------------------- #
+# small pure helpers
+# --------------------------------------------------------------------------- #
 def _duration_seconds(phrase: str) -> int | None:
     m = re.search(r"(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)", phrase, re.I)
-    if not m:
-        words = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "five": 5, "ten": 10, "fifteen": 15, "twenty": 20, "thirty": 30, "forty-five": 45, "sixty": 60}
-        w = re.search(r"\b(one|two|three|five|ten|fifteen|twenty|thirty|forty-five|sixty|a|an)\s+(second|sec|minute|min|hour|hr)s?\b", phrase, re.I)
-        if not w:
-            return None
-        n = words.get(w.group(1).lower(), 1)
-        unit = w.group(2).lower()
+    if m:
+        n = float(m.group(1))
+        unit = m.group(2).lower()
         return int(n * (1 if unit.startswith("sec") else 60 if unit.startswith("min") else 3600))
-    n = float(m.group(1))
-    unit = m.group(2).lower()
-    mult = 1 if unit.startswith("sec") else 60 if unit.startswith("min") else 3600
-    return int(n * mult)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(second|sec|minute|min|hour|hr|ghante|ghanta|samay|मिनट|सेकंड|घंटे)", phrase, re.I)
+    if m:
+        n = float(m.group(1))
+        unit = m.group(2).lower()
+        if unit.startswith(("sec", "सेकंड")):
+            return int(n)
+        if unit.startswith(("min", "ghanta", "ghante", "samay", "मिनट", "घंटे")):
+            return int(n * 60)
+        return int(n * 3600)
+    words = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "five": 5, "ten": 10,
+             "fifteen": 15, "twenty": 20, "thirty": 30, "forty-five": 45, "sixty": 60}
+    w = re.search(r"\b(one|two|three|five|ten|fifteen|twenty|thirty|forty-five|sixty|a|an)\s+(second|sec|minute|min|hour|hr)s?\b", phrase, re.I)
+    if not w:
+        return None
+    n = words.get(w.group(1).lower(), 1)
+    unit = w.group(2).lower()
+    return int(n * (1 if unit.startswith("sec") else 60 if unit.startswith("min") else 3600))
 
 
+def wake_split(text: str) -> tuple[bool, str]:
+    """True + rest when the sentence starts with the wake word."""
+    m = WAKE_RE.match(str(text or "").strip())
+    if not m:
+        return False, ""
+    return True, (m.group(2) or "").strip(" ,.!?।")
+
+
+def eval_math(src: str) -> float | None:
+    """Safe arithmetic for spoken sums like '12 * 8' or 'what is 15% of 200'."""
+    s = str(src or "").replace("x", "*").replace("×", "*").replace("÷", "/").replace("^", "**")
+    # convert "15% of 200" to "(15/100)*200" and bare "15%" to "(15/100)"
+    s = re.sub(r"(\d+(?:\.\d+)?)\s*%\s*of\s*", r"(\1/100)*", s, flags=re.I)
+    s = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", s)
+    if not re.search(r"\d", s) or not re.search(r"[+\-*/]", s):
+        return None
+    if not re.fullmatch(r"[0-9+\-*/().\s]+", s):
+        return None
+    try:
+        val = eval(s, {"__builtins__": {}}, {})  # noqa: S307 — digits and operators only
+    except Exception:
+        return None
+    return float(val) if isinstance(val, (int, float)) else None
+
+
+def _fmt_num(n: float) -> str:
+    r = round(float(n), 8)
+    return str(int(r)) if r == int(r) else str(r)
+
+
+# --------------------------------------------------------------------------- #
+# command parser: {say, action, args, confirm}
+# --------------------------------------------------------------------------- #
 def parse_command(text: str) -> dict:
-    """Turn one spoken/typed sentence into {say, action, args}. Pure: no side effects."""
+    """Turn one spoken/typed sentence into an action. Pure: no side effects."""
     raw = str(text or "").strip()
-    t = re.sub(r"\s+", " ", raw).strip().lower().strip(" .!?")
-    out = {"say": "", "action": "none", "args": {}}
+    t = re.sub(r"\s+", " ", raw).strip().lower().strip(" .!?।")
+    out = {"say": "", "action": "none", "args": {}, "confirm": False}
     if not t:
         return out
 
-    if re.search(r"\b(what('s| is)? the time|what time is it|time kya)\b", t) or t in ("time",):
-        out["say"] = "The time is " + time.strftime("%I:%M %p").lstrip("0")
-        return out
-    if re.search(r"\b(what('s| is)? (the )?date|what day is it|today's date|date)\b", t) and len(t.split()) <= 5:
-        out["say"] = "Today is " + time.strftime("%A, %d %B %Y").lstrip("0")
-        return out
-    if re.match(r"^(hello|hi|hey|namaste|hey aura|hi aura|hello aura)$", t):
-        out["say"] = "Hello. I am AURA. " + HELP_LINE
-        return out
-    if re.search(r"\b(help|what can you do|commands)\b", t):
-        out["say"] = HELP_LINE
-        return out
-    if re.search(r"\b(goodbye|stop listening|go to sleep|sleep now)\b", t) or t == "sleep":
-        out["say"] = "Going to sleep. Say Aura to wake me."
-        out["action"] = "deactivate"
+    def R(say, action="none", args=None, confirm=False):
+        out["say"] = say
+        out["action"] = action
+        out["args"] = args or {}
+        out["confirm"] = confirm
         return out
 
-    # reminders / timers
-    if re.search(r"\bremind me\b", t) or re.search(r"\btimer\b", t) and _duration_seconds(t):
+    # date and time
+    if re.search(r"\b(what('s| is)? the time|what time is it|time kya|kitna time|samay kya)\b", t) or t in ("time", "समय"):
+        return R("The time is " + time.strftime("%I:%M %p").lstrip("0"))
+    if re.search(r"\b(what('s| is)? (the |today's )?date|what day is it|aaj ki date|tareekh)\b", t) and len(t.split()) <= 6:
+        return R("Today is " + time.strftime("%A, %d %B %Y").lstrip("0"))
+    if re.match(r"^(hello|hi|hey|namaste|namaskar|hey aura|hi aura|hello aura|नमस्ते)$", t):
+        return R("Hello. I am AURA. Say Aura, then open notepad, or ask what can you do.")
+    if re.search(r"\b(help|what can you do|commands|kya kar sakte ho|madad)\b", t):
+        return R("I can open any installed app, open websites and folders, control volume and media, control windows, take a screenshot, read and set the clipboard, type text, press keys, lock, sleep, restart or shut down with confirmation, search files, do maths, and set reminders. Ask what can you do in the window for the full list.")
+    if re.search(r"\b(goodbye|stop listening|go to sleep|sleep now|so jao|band karo sunna)\b", t) and len(t.split()) <= 5:
+        return R("Standing by. Say Aura to wake me.", "deactivate")
+
+    # confirmation words are handled by the window; here they are plain replies
+    if t in ("confirm", "confirm it", "yes", "yes do it", "haan", "ha kar do", "कर दो", "हाँ"):
+        return R("Confirmed.", "confirm")
+    if t in ("cancel", "cancel it", "no", "stop it", "nahi", "na", "नहीं", "रुको"):
+        return R("Cancelled.", "cancel")
+
+    # reminders (English and Hinglish)
+    if re.search(r"yaad dilana|yaad dila|remind kar", t):
+        dur = _duration_seconds(t)
+        m = re.match(r"^(.+?)\s*(?:me|mein|mein|baad|after)\s*(?:yaad dilana|yaad dila|remind kar(?:o|na)?)\s*(.*)$", t)
+        title = "Reminder"
+        if m:
+            rest_title = m.group(2).strip()
+            if rest_title:
+                title = rest_title
+            if not dur:
+                dur = _duration_seconds(m.group(1))
+        if not dur or dur <= 0:
+            return R("Tell me the time, for example: 10 minute me yaad dilana call mom.")
+        return R("Theek hai, main yaad dila dunga " + (str(max(1, round(dur / 60))) + " minute me." if dur >= 60 else str(dur) + " second me."),
+                 "add_job", {"title": title[:140], "body": "Set by AURA Desktop", "kind": "notify", "in_seconds": dur})
+    if re.search(r"\bremind me\b", t) or ("timer" in t and _duration_seconds(t)):
         dur = _duration_seconds(t)
         if not dur or dur <= 0:
-            out["say"] = "Tell me how long, for example: remind me in 10 minutes to take a break."
-            return out
+            return R("Tell me how long, for example: remind me in 10 minutes to take a break.")
         title = "Reminder"
         m = re.search(r"\bremind me\b.*?\b(?:to|that|about)\s+(.+?)(?:\s+in\s+|\s+after\s+|$)", t)
         if m and m.group(1).strip():
             title = m.group(1).strip()
-        elif re.search(r"\btimer\b", t):
+        elif "timer" in t:
             title = "Timer finished"
-        out["action"] = "add_job"
-        out["args"] = {"title": title[:140], "body": "Set by AURA Desktop", "kind": "notify", "in_seconds": dur}
         mins = max(1, round(dur / 60))
-        out["say"] = "Okay, I will remind you in " + (str(mins) + " minute" + ("" if mins == 1 else "s") if dur >= 60 else str(dur) + " seconds") + "."
-        return out
+        say = "Okay, I will remind you in " + (str(mins) + " minute" + ("" if mins == 1 else "s") if dur >= 60 else str(dur) + " seconds") + "."
+        return R(say, "add_job", {"title": title[:140], "body": "Set by AURA Desktop", "kind": "notify", "in_seconds": dur})
+
+    # maths: "what is 12 * 8", "15% of 200", "2+2"
+    m = re.match(r"^(?:what is|what's|whats|calculate|calc|how much is|kitna hota hai|kitna hai)?\s*([0-9][0-9+\-*/().%\s]*(?:\s*(?:x|×|\*|/|\+|-)\s*[0-9][0-9+\-*/().%\s]*)+)\s*(?:=|kitna|hota hai)?$", raw.strip(), re.I)
+    if not m:
+        m2 = re.match(r"^(?:what is|what's|whats|calculate|calc|how much is|kitna hota hai|kitna hai)\s+(.+)$", raw.strip(), re.I)
+        cand = m.group(1) if m else (m2.group(1) if m2 else "")
+    else:
+        cand = m.group(1)
+    if not cand and eval_math(raw) is not None:
+        cand = raw
+    if cand:
+        val = eval_math(cand)
+        if val is not None:
+            return R("That is " + _fmt_num(val) + ".")
+    m = re.match(r"^(?:what is|what's|whats|calculate|kitna hota hai|kitna hai)\s+(\d+(?:\.\d+)?)\s*(?:percent|%)\s*(?:of)\s*(\d+(?:\.\d+)?)$", raw.strip(), re.I)
+    if m:
+        return R("That is " + _fmt_num(float(m.group(1)) / 100 * float(m.group(2))) + ".")
 
     # system status
-    if re.search(r"\b(system status|health check|computer status|battery|how much ram|memory|free space|uptime)\b", t):
-        out["action"] = "system_status"
-        out["args"] = {}
-        out["say"] = "Checking this computer."
-        return out
+    if re.search(r"\b(system status|health check|computer status|battery|how much ram|memory|free space|disk space|uptime|system kaisa|computer kaisa)\b", t):
+        return R("Checking this computer.", "system_status")
 
-    # media / volume
-    if re.search(r"\b(volume up|increase volume|louder|turn it up|volume badhao)\b", t):
-        out["action"] = "media_control"; out["args"] = {"command": "volume_up"}; out["say"] = "Volume up."; return out
-    if re.search(r"\b(volume down|decrease volume|quieter|lower volume|turn it down|volume kam)\b", t):
-        out["action"] = "media_control"; out["args"] = {"command": "volume_down"}; out["say"] = "Volume down."; return out
-    if re.search(r"\b(mute|unmute|mute sound)\b", t):
-        out["action"] = "media_control"; out["args"] = {"command": "mute"}; out["say"] = "Muted or unmuted."; return out
+    # power
+    if re.search(r"\b(shut ?down|power off|computer band karo|pc band karo|शट ?डाउन)\b", t):
+        return R("Shut down this computer? Say confirm to run it, or cancel. It waits 20 seconds and you can say cancel shutdown.", "system_power", {"mode": "shutdown"}, True)
+    if re.search(r"\b(restart|reboot|computer restart karo|restart karo)\b", t):
+        return R("Restart this computer? Say confirm to run it, or cancel. It waits 20 seconds.", "system_power", {"mode": "restart"}, True)
+    if re.search(r"\b(sleep|suspend|so jao|computer sleep karo)\b", t) and len(t.split()) <= 5:
+        return R("Put this computer to sleep? Say confirm or cancel.", "system_power", {"mode": "sleep"}, True)
+    if re.search(r"\b(log ?off|log out|sign out|logoff|logout)\b", t):
+        return R("Log off this computer? Say confirm or cancel.", "system_power", {"mode": "logoff"}, True)
+    if re.search(r"\b(cancel shutdown|abort shutdown|shutdown cancel)\b", t):
+        return R("Shutdown cancelled.", "system_power", {"mode": "cancel"})
+
+    # lock screen
+    if re.search(r"\b(lock (the )?(computer|screen|pc|laptop)|lock it|lock|computer lock karo|lock karo|lock kar do)\b", t) and len(t.split()) <= 6:
+        return R("Locking the computer.", "lock_screen")
+
+    # media and volume
+    if re.search(r"\b(volume up|increase volume|louder|turn it up|volume badhao|aawaz badhao|volume zyada)\b", t):
+        return R("Volume up.", "media_control", {"command": "volume_up"})
+    if re.search(r"\b(volume down|decrease volume|quieter|lower volume|turn it down|volume kam|aawaz kam)\b", t):
+        return R("Volume down.", "media_control", {"command": "volume_down"})
+    m = re.match(r"^(?:set volume to|set volume|volume)\s+(\d{1,3})\s*(?:percent|%|par|pe)?$", t)
+    if m:
+        lvl = int(m.group(1))
+        if 0 <= lvl <= 100:
+            return R("Setting volume to " + str(lvl) + " percent.", "set_volume", {"level": lvl})
+        return R("Volume must be between 0 and 100.")
+    if re.search(r"\b(mute|unmute|mute sound|aawaz band|sound band|mute karo)\b", t):
+        return R("Muted or unmuted.", "media_control", {"command": "mute"})
+    if re.search(r"\b(music bajao|song bajao|gaana bajao|music play karo|music chalao)\b", t):
+        return R("Playing or pausing music.", "media_control", {"command": "play_pause"})
     if re.search(r"\b(play|pause|play pause|resume)\b", t) and len(t.split()) <= 4:
-        out["action"] = "media_control"; out["args"] = {"command": "play_pause"}; out["say"] = "Play or pause."; return out
+        return R("Play or pause.", "media_control", {"command": "play_pause"})
     if re.search(r"\b(next track|next song|next)\b", t) and len(t.split()) <= 3:
-        out["action"] = "media_control"; out["args"] = {"command": "next"}; out["say"] = "Next track."; return out
+        return R("Next track.", "media_control", {"command": "next"})
     if re.search(r"\b(previous track|previous song|previous|back track)\b", t) and len(t.split()) <= 4:
-        out["action"] = "media_control"; out["args"] = {"command": "prev"}; out["say"] = "Previous track."; return out
+        return R("Previous track.", "media_control", {"command": "prev"})
 
-    # screen / lock / clipboard
-    if re.search(r"\b(take a screenshot|screenshot|capture (the )?screen|screen shot)\b", t):
-        out["action"] = "screenshot"; out["args"] = {}; out["say"] = "Screenshot saved."; return out
-    if re.search(r"\b(lock (the )?(computer|screen|pc|laptop)|lock it|lock)\b", t) and len(t.split()) <= 5:
-        out["action"] = "lock_screen"; out["args"] = {}; out["say"] = "Locking the computer."; return out
-    if re.search(r"\b(what('s| is)? on my clipboard|read (the )?clipboard|clipboard)\b", t) and not t.startswith("copy"):
-        out["action"] = "clipboard"; out["args"] = {"mode": "get"}; out["say"] = "Reading the clipboard."; return out
+    # screenshot
+    if re.search(r"\b(take a screenshot|screenshot|capture (the )?screen|screen shot|screenshot lo|screenshot le|screen capture)\b", t):
+        return R("Screenshot saved.", "screenshot")
+
+    # clipboard
+    if re.search(r"\b(what('s| is)? on my clipboard|read (the )?clipboard|clipboard padho|clipboard kya hai)\b", t) and not t.startswith("copy"):
+        return R("Reading the clipboard.", "clipboard", {"mode": "get"})
     m = re.match(r"^(?:copy|clipboard set)\s+(.+)$", raw, re.I)
     if m:
-        out["action"] = "clipboard"; out["args"] = {"mode": "set", "text": m.group(1)[:4000]}
-        out["say"] = "Copied to the clipboard."; return out
+        return R("Copied to the clipboard.", "clipboard", {"mode": "set", "text": m.group(1)[:4000]})
+
+    # typing and keys
+    m = re.match(r"^(?:type karo|type|likho|write)\s+(.+)$", raw, re.I)
+    if m:
+        return R("Typing it now.", "type_text", {"text": m.group(1)[:1000]})
+    m = re.match(r"^(?:press|press karo|dabao|key)\s+(.+?)(?:\s+(?:key|button|dabao))?$", raw, re.I)
+    if m:
+        key = m.group(1).strip().lower().replace(" ", "")
+        aliases = {"ctrl c": "ctrl+c", "control c": "ctrl+c", "ctrl v": "ctrl+v", "control v": "ctrl+v"}
+        key = aliases.get(m.group(1).strip().lower(), key)
+        if key in bridge.KEY_MAP:
+            return R("Pressing " + key + ".", "send_keys", {"key": key})
+        return R("That key is not in my list. Try enter, escape, tab, space, backspace, ctrl+c, ctrl+v, ctrl+a, ctrl+s, ctrl+z, alt+tab.")
+
+    # window control
+    if re.search(r"\b(show desktop|desktop dikhao)\b", t):
+        return R("Showing the desktop.", "window_control", {"command": "show_desktop"})
+    if re.search(r"\b(minimize all|minimize everything|minimize everything|sab minimize karo|sab minimize)\b", t):
+        return R("Minimizing all windows.", "window_control", {"command": "minimize_all"})
+    if re.search(r"\b(switch window|alt tab|next window|window switch|dusri window)\b", t):
+        return R("Switching window.", "window_control", {"command": "switch"})
+    if re.search(r"\b(task manager|taskmgr)\b", t):
+        return R("Opening Task Manager.", "window_control", {"command": "task_manager"})
+    if re.search(r"^(maximize|window maximize|maximize window|bada karo)\b", t):
+        return R("Maximizing the window.", "window_control", {"command": "maximize"})
+    if re.search(r"^(minimize|window minimize|minimize window|chhota karo)\b", t):
+        return R("Minimizing the window.", "window_control", {"command": "minimize"})
+    if re.search(r"^(close window|window band karo|window close|close this window|band karo window|window close karo)\b", t):
+        return R("Close the active window? Say confirm or cancel. Unsaved work in that window may be lost.", "window_control", {"command": "close"}, True)
+    m = re.match(r"^(?:close|quit|exit|band karo)\s+(?!window\b|active\b)(.+?)(?:\s+app|\s+application|\s+ko)?$", raw, re.I)
+    if not m:
+        m = re.match(r"^(.+?)\s+(?:band karo|close karo|quit karo)$", raw, re.I)
+    if m:
+        name = m.group(1).strip().lower()
+        if name in ("window", "the window", "active window"):
+            return R("Close the active window? Say confirm or cancel. Unsaved work in that window may be lost.", "window_control", {"command": "close"}, True)
+        if name not in ("it", "this", "the window") and len(name) <= 40 and name not in ("computer", "pc", "laptop", "shutdown", "sleep"):
+            return R("Close " + name + "? Say confirm or cancel. Unsaved work may be lost.", "close_app", {"name": name}, True)
 
     # notes
-    m = re.match(r"^(?:note|remember|save note)[:\s]+(.+)$", raw, re.I)
+    m = re.match(r"^(?:note|remember|save note|note banao|yaad rakho)[:\s]+(.+)$", raw, re.I)
     if m:
         content = m.group(1).strip()
         title = " ".join(content.split()[:6])[:60] or "Note"
-        out["action"] = "note"; out["args"] = {"title": title, "content": content}
-        out["say"] = "Note saved."; return out
+        return R("Note saved.", "note", {"title": title, "content": content})
 
-    # search the web
-    m = re.match(r"^(?:search (?:the )?(?:web|google) for|google|search for)\s+(.+)$", raw, re.I)
+    # file search
+    m = re.match(r"^(?:search files for|find file|find files named|file dhoondo|file dhundo|search files named)\s+(.+)$", raw, re.I)
+    if m:
+        return R("Searching your folders for " + m.group(1).strip() + ".", "search_files", {"query": m.group(1).strip()[:60]})
+
+    # web search
+    m = re.match(r"^(?:search (?:the )?(?:web|google) for|google|search for|google karo)\s+(.+)$", raw, re.I)
     if m:
         url = "https://www.google.com/search?q=" + quote_plus(m.group(1).strip())
-        out["action"] = "open_url"; out["args"] = {"url": url}
-        out["say"] = "Searching the web for " + m.group(1).strip() + "."; return out
+        return R("Searching the web for " + m.group(1).strip() + ".", "open_url", {"url": url})
 
-    # open a site, folder or app
-    m = re.match(r"^(?:open|launch|start|kholo)\s+(?:the\s+|my\s+)?(.+?)(?:\s+please)?$", raw, re.I)
+    # open a site, folder or app (English and Hinglish "kholo")
+    m = re.match(r"^(?:open|launch|start|kholo|khol do|chalu karo)\s+(?:the\s+|my\s+)?(.+?)(?:\s+(?:please|kholo|khol do|start karo))?$", raw, re.I)
+    if not m:
+        m = re.match(r"^(.+?)\s+(?:kholo|khol do|open karo|start karo)$", raw, re.I)
     if m:
         target = m.group(1).strip().lower().strip(" .")
-        if target in ("downloads", "download"):
-            path = Path.home() / "Downloads"
-            out["action"] = "open_folder"; out["args"] = {"path": str(path)}
-            out["say"] = "Opening downloads."
-            return out
-        if target in ("documents", "documents folder"):
-            path = Path.home() / "Documents"
-            out["action"] = "open_folder"; out["args"] = {"path": str(path)}
-            out["say"] = "Opening documents."
-            return out
-        if target == "aura folder":
-            path = Path.home() / "AURA"
-            if not path.is_dir():
-                path = Path.home() / "Downloads"
-            out["action"] = "open_folder"; out["args"] = {"path": str(path)}
-            out["say"] = "Opening the AURA folder."
-            return out
+        if target in ("downloads", "download", "downloads folder"):
+            return R("Opening downloads.", "open_folder", {"path": str(Path.home() / "Downloads")})
+        if target in ("documents", "documents folder", "my documents"):
+            return R("Opening documents.", "open_folder", {"path": str(Path.home() / "Documents")})
+        if target in ("aura folder", "aura folder kholo"):
+            p = Path.home() / "AURA"
+            if not p.is_dir():
+                p = Path.home() / "Downloads"
+            return R("Opening the AURA folder.", "open_folder", {"path": str(p)})
         if target == "screenshots":
             root = bridge.allowed_roots()[0] if bridge.allowed_roots() else Path.home() / "Downloads"
-            out["action"] = "open_folder"; out["args"] = {"path": str(root / "screenshots")}
-            out["say"] = "Opening screenshots."
-            return out
-        if re.match(r"^(https?://|www\.)", target) or re.match(r"^[a-z0-9-]+\.[a-z]{2,}(/.*)?$", target):
+            return R("Opening screenshots.", "open_folder", {"path": str(root / "screenshots")})
+        if re.match(r"^(https?://|www\.)", target) or re.match(r"^[a-z0-9-]+\.(com|in|org|net|io|dev|co|ai|app|me|edu|gov)(/.*)?$", target):
             url = target if target.startswith("http") else "https://" + target
-            out["action"] = "open_url"; out["args"] = {"url": url}
-            out["say"] = "Opening " + target + "."
-            return out
+            return R("Opening " + target + ".", "open_url", {"url": url})
         app = bridge.APP_ALIASES.get(target, target)
-        if app in bridge.APP_TARGETS:
-            out["action"] = "open_app"; out["args"] = {"app": app}
-            out["say"] = "Opening " + target + "."
-            return out
-        out["say"] = "I do not have " + target + " in my safe app list. I can open notepad, calculator, paint, files, settings or the browser."
-        return out
+        return R("Opening " + target + ".", "open_app", {"app": app})
 
-    out["say"] = "I did not catch a command for that. " + HELP_LINE
-    return out
+    return R("I did not catch a command for that. Say what can you do for the full list, or try: open notepad, volume up, take a screenshot.")
 
 
+# --------------------------------------------------------------------------- #
+# action runner
+# --------------------------------------------------------------------------- #
 def _fmt_status() -> str:
     r = bridge.act_health_check({})
     ps = r.get("powershell") or {}
@@ -209,8 +414,7 @@ def _fmt_status() -> str:
     mem = ps.get("memory") or {}
     if mem.get("FreeGB") is not None and mem.get("TotalGB") is not None:
         bits.append("Memory " + str(mem["FreeGB"]) + " of " + str(mem["TotalGB"]) + " GB free")
-    drives = ps.get("drives") or []
-    for d in drives[:2]:
+    for d in (ps.get("drives") or [])[:2]:
         if isinstance(d, dict) and d.get("Name"):
             bits.append(str(d["Name"]) + ": " + str(d.get("FreeGB")) + " GB free")
     up = ps.get("uptimeMinutes")
@@ -230,7 +434,7 @@ def _fmt_status() -> str:
 def execute(cmd: dict) -> str:
     """Run a parsed command through the bridge's allowlisted actions."""
     action = cmd.get("action") or "none"
-    a = cmd.get("args") or {}
+    a = dict(cmd.get("args") or {})
     if action == "none":
         return cmd.get("say") or "Okay."
     try:
@@ -242,10 +446,26 @@ def execute(cmd: dict) -> str:
             bridge.act_open_folder(a)
         elif action == "media_control":
             bridge.act_media_control(a)
+        elif action == "set_volume":
+            bridge.act_set_volume(a)
         elif action == "screenshot":
             bridge.act_screenshot({})
         elif action == "lock_screen":
             bridge.act_lock_screen({})
+        elif action == "system_power":
+            a["confirm"] = True
+            bridge.act_system_power(a)
+        elif action == "window_control":
+            if a.get("command") == "close":
+                a["confirm"] = True
+            bridge.act_window_control(a)
+        elif action == "close_app":
+            a["confirm"] = True
+            bridge.act_close_app(a)
+        elif action == "send_keys":
+            bridge.act_send_keys(a)
+        elif action == "type_text":
+            bridge.act_type_text(a)
         elif action == "clipboard":
             r = bridge.act_clipboard(a)
             if a.get("mode") == "get":
@@ -253,6 +473,13 @@ def execute(cmd: dict) -> str:
                 return ("Your clipboard says: " + txt[:250]) if txt else "The clipboard is empty."
         elif action == "system_status":
             return _fmt_status()
+        elif action == "search_files":
+            r = bridge.act_search_files(a)
+            hits = r.get("matches") or []
+            if not hits:
+                return "No files matched " + a.get("query", "") + " in your folders."
+            names = ", ".join(Path(h).name for h in hits[:5])
+            return "Found " + str(len(hits)) + " file" + ("" if len(hits) == 1 else "s") + ": " + names + (". First path: " + hits[0] if len(hits) == 1 else ".")
         elif action == "add_job":
             r = bridge.act_add_job(a)
             job = r.get("job") or {}
@@ -262,89 +489,217 @@ def execute(cmd: dict) -> str:
             r = bridge.act_create_note(a)
             return "Note saved at " + str(r.get("path") or "")
         elif action == "deactivate":
-            return cmd.get("say") or "Sleeping."
+            return cmd.get("say") or "Standing by."
+        elif action in ("confirm", "cancel"):
+            return cmd.get("say") or "Okay."
     except Exception as exc:  # never crash the agent on one failed action
-        return "Sorry, that did not work: " + str(exc)[:140]
+        return "Sorry, that did not work: " + str(exc)[:160]
     return cmd.get("say") or "Done."
 
 
-def speak(text: str) -> None:
+def speak(text: str, muted: bool = False) -> None:
+    if muted:
+        return
     bridge._speak(str(text or "")[:300])
 
 
 # --------------------------------------------------------------------------- #
-# window + voice loop
+# the desktop window
 # --------------------------------------------------------------------------- #
 def run_gui() -> int:
     import tkinter as tk
     from tkinter import scrolledtext
 
-    init_state()
+    cfg = load_cfg()
+    init_state(cfg["token"])
+    httpd = None
+    bridge_note = "Local bridge running on http://127.0.0.1:8765"
+    try:
+        from http.server import ThreadingHTTPServer
+        httpd = ThreadingHTTPServer(("127.0.0.1", 8765), bridge.BridgeHandler)
+        threading.Thread(target=httpd.serve_forever, name="aura-bridge", daemon=True).start()
+        threading.Thread(target=bridge.scheduler_loop, name="aura-jobs", daemon=True).start()
+    except OSError:
+        bridge_note = "Bridge port 8765 is already in use (another agent is running). Voice still works here."
+    except Exception as exc:
+        bridge_note = "Bridge could not start: " + str(exc)[:80]
+
     root = tk.Tk()
     root.title("AURA Desktop — voice control")
-    root.geometry("620x500")
+    root.geometry("760x680")
+    root.minsize(620, 560)
     root.configure(bg="#0b1119")
-    root.minsize(520, 420)
+    root.attributes("-topmost", bool(cfg.get("always_top")))
 
-    fg = "#dff4ff"
-    dim = "#8fa8ba"
-    accent = "#3fd2ff"
-    state = {"proc": None, "active_until": 0.0, "listening": False}
+    BG, CARD, FG, DIM, ACC, GOOD, WARN = "#0b1119", "#101b26", "#e6f4ff", "#8fa8ba", "#3fd2ff", "#54e39b", "#ffb86b"
+    state = {"proc": None, "active_until": 0.0, "want_listen": False, "mute": bool(cfg.get("mute")),
+             "pending": None, "last_heard": "", "last_reply": ""}
     q: queue.Queue = queue.Queue()
 
-    head = tk.Frame(root, bg="#0b1119")
-    head.pack(fill="x", padx=14, pady=(12, 4))
-    tk.Label(head, text="AURA Desktop", font=("Segoe UI", 17, "bold"), fg=fg, bg="#0b1119").pack(side="left")
-    status = tk.StringVar(value="Mic: off — press Start listening, then say “Aura”")
-    tk.Label(head, textvariable=status, font=("Segoe UI", 9), fg=dim, bg="#0b1119").pack(side="right")
+    # ---------- header ----------
+    head = tk.Frame(root, bg=BG)
+    head.pack(fill="x", padx=16, pady=(12, 6))
+    tk.Label(head, text="AURA Desktop", font=("Segoe UI", 18, "bold"), fg=FG, bg=BG).pack(side="left")
+    dot = tk.Canvas(head, width=18, height=18, bg=BG, highlightthickness=0)
+    dot.pack(side="left", padx=(12, 6))
+    dot_id = dot.create_oval(3, 3, 15, 15, fill="#40556a", outline="")
+    status_var = tk.StringVar(value="Starting…")
+    tk.Label(head, textvariable=status_var, font=("Segoe UI", 10), fg=DIM, bg=BG).pack(side="left")
+    top_right = tk.Frame(head, bg=BG)
+    top_right.pack(side="right")
 
-    log = scrolledtext.ScrolledText(root, height=15, bg="#060c13", fg=fg, insertbackground=fg,
-                                    font=("Consolas", 10), relief="flat", wrap="word")
-    log.pack(fill="both", expand=True, padx=14, pady=8)
+    def set_status(text, color=None):
+        status_var.set(text)
+        if color:
+            try:
+                dot.itemconfig(dot_id, fill=color)
+            except Exception:
+                pass
+
+    # ---------- last exchange card ----------
+    card = tk.Frame(root, bg=CARD, highlightbackground="#1e3347", highlightthickness=1)
+    card.pack(fill="x", padx=16, pady=(0, 8))
+    tk.Label(card, text="YOU SAID", font=("Segoe UI", 8, "bold"), fg=DIM, bg=CARD).pack(anchor="w", padx=12, pady=(8, 0))
+    heard_var = tk.StringVar(value="—")
+    tk.Label(card, textvariable=heard_var, font=("Segoe UI", 13, "bold"), fg=FG, bg=CARD, wraplength=690, justify="left").pack(anchor="w", padx=12, pady=(0, 6))
+    tk.Label(card, text="AURA", font=("Segoe UI", 8, "bold"), fg=DIM, bg=CARD).pack(anchor="w", padx=12)
+    reply_var = tk.StringVar(value="Ready. Press Start listening and say “Aura”, or type a command below.")
+    tk.Label(card, textvariable=reply_var, font=("Segoe UI", 12), fg=ACC, bg=CARD, wraplength=690, justify="left").pack(anchor="w", padx=12, pady=(0, 10))
+
+    # ---------- log ----------
+    log = scrolledtext.ScrolledText(root, height=11, bg="#060c13", fg=FG, insertbackground=FG,
+                                    font=("Consolas", 9), relief="flat", wrap="word")
+    log.pack(fill="both", expand=True, padx=16, pady=(0, 6))
     log.configure(state="disabled")
 
-    def add_log(line: str) -> None:
+    def add_log(line):
         log.configure(state="normal")
         log.insert("end", time.strftime("%H:%M:%S  ") + line + "\n")
         log.see("end")
         log.configure(state="disabled")
 
-    def say(text: str) -> None:
+    # ---------- bridge status + token ----------
+    foot = tk.Frame(root, bg=CARD, highlightbackground="#1e3347", highlightthickness=1)
+    foot.pack(fill="x", padx=16, pady=(0, 6))
+    bridge_var = tk.StringVar(value=bridge_note)
+    tk.Label(foot, textvariable=bridge_var, font=("Segoe UI", 9), fg=DIM, bg=CARD).pack(anchor="w", padx=10, pady=(6, 0))
+    tok_row = tk.Frame(foot, bg=CARD)
+    tok_row.pack(fill="x", padx=10, pady=(2, 8))
+    tk.Label(tok_row, text="AURA app token:", font=("Segoe UI", 9, "bold"), fg=FG, bg=CARD).pack(side="left")
+    tok_var = tk.StringVar(value=cfg["token"])
+    tok_entry = tk.Entry(tok_row, textvariable=tok_var, bg="#060c13", fg=ACC, relief="flat", font=("Consolas", 10), width=34, state="readonly", readonlybackground="#060c13")
+    tok_entry.pack(side="left", padx=(6, 6), ipady=3)
+    tk.Label(tok_row, text="paste it in Web AURA → Workbench → Desktop", font=("Segoe UI", 8), fg=DIM, bg=CARD).pack(side="left")
+
+    # ---------- settings + controls ----------
+    ctrl = tk.Frame(root, bg=BG)
+    ctrl.pack(fill="x", padx=16, pady=(0, 4))
+
+    def save_settings():
+        cfg["mute"] = bool(state["mute"])
+        cfg["always_top"] = bool(top_var.get())
+        save_cfg(cfg)
+
+    top_var = tk.BooleanVar(value=bool(cfg.get("always_top")))
+    mute_var = tk.BooleanVar(value=bool(cfg.get("mute")))
+
+    def toggle_top():
+        try:
+            root.attributes("-topmost", bool(top_var.get()))
+        except Exception:
+            pass
+        save_settings()
+
+    def toggle_mute():
+        state["mute"] = bool(mute_var.get())
+        save_settings()
+        add_log("Voice replies " + ("muted" if state["mute"] else "on"))
+
+    for var, txt, cb in ((top_var, "Always on top", toggle_top), (mute_var, "Mute replies", toggle_mute)):
+        cb_btn = tk.Checkbutton(ctrl, text=txt, variable=var, command=cb, bg=BG, fg=DIM,
+                                selectcolor=BG, activebackground=BG, activeforeground=FG, font=("Segoe UI", 9))
+        cb_btn.pack(side="right", padx=(8, 0))
+
+    def update_voice_state(**kw):
+        v = {"online": True, "listening": bool(state["want_listen"]), "active": time.time() <= state["active_until"],
+             "lastHeard": state["last_heard"], "lastReply": state["last_reply"], "updatedAt": int(time.time() * 1000)}
+        v.update(kw)
+        bridge.STATE["voice"] = v
+
+    def show_exchange(heard, reply):
+        if heard is not None:
+            state["last_heard"] = heard
+            heard_var.set(heard if heard else "—")
+        if reply is not None:
+            state["last_reply"] = reply
+            reply_var.set(reply)
+        update_voice_state()
+
+    def say(text, log_it=True):
         text = str(text or "").strip()
         if not text:
             return
-        add_log("AURA: " + text)
-        speak(text)
+        if log_it:
+            add_log("AURA: " + text)
+        speak(text, state["mute"])
+        show_exchange(None, text)
 
-    def handle_command(text: str) -> None:
-        add_log("You: " + text)
+    def show_help():
+        add_log("----- COMMANDS -----")
+        for line in HELP_TEXT.strip().splitlines():
+            add_log(line)
+        add_log("--------------------")
+        reply_var.set("Full command list is in the log below. Examples: open notepad, volume up, take a screenshot, system status.")
+
+    def copy_token():
+        try:
+            root.clipboard_clear()
+            root.clipboard_append(cfg["token"])
+            add_log("Token copied to the clipboard. Paste it in Web AURA → Workbench → Desktop.")
+        except Exception:
+            pass
+
+    def handle_command(text, from_voice=False):
+        text = str(text or "").strip()
+        if not text:
+            return {}
+        add_log(("Heard: " if from_voice else "You: ") + text)
+        show_exchange(text, None)
+        now = time.time()
+        pending = state["pending"]
+        cmd = None
+        if pending and now - pending["at"] <= 20:
+            if re.match(r"^(confirm|yes|haan|ha kar do|kar do|कर दो|हाँ)\b", text.strip(), re.I):
+                state["pending"] = None
+                cmd = dict(pending["cmd"])
+                cmd["say"] = pending["run_say"]
+                reply = execute(cmd)
+                say(reply)
+                return {"say": reply, "action": cmd.get("action"), "args": cmd.get("args")}
+            if re.match(r"^(cancel|no|nahi|na|रुको|नहीं)\b", text.strip(), re.I):
+                state["pending"] = None
+                say("Cancelled.")
+                return {"say": "Cancelled.", "action": "cancel", "args": {}}
         cmd = parse_command(text)
-        reply = execute(cmd)
+        if cmd.get("action") in ("confirm", "cancel") and not pending:
+            say("Nothing is waiting for confirmation.")
+            return {"say": "Nothing is waiting for confirmation.", "action": "none", "args": {}}
+        if cmd.get("confirm") and cmd.get("action") not in ("confirm", "cancel"):
+            state["pending"] = {"cmd": cmd, "at": now, "run_say": cmd.get("say") or "Running now."}
+            say(cmd.get("say") or "Say confirm to run it.")
+            return {"say": cmd.get("say") or "", "action": cmd.get("action"), "args": cmd.get("args")}
         if cmd.get("action") == "deactivate":
             state["active_until"] = 0.0
+            update_voice_state(active=False)
+        reply = execute(cmd)
         say(reply)
+        return {"say": reply, "action": cmd.get("action"), "args": cmd.get("args")}
 
-    def handle_heard(text: str) -> None:
-        text = str(text or "").strip()
-        if not text:
-            return
-        now = time.time()
-        if re.search(WAKE_RE, text, re.I):
-            rest = re.sub(WAKE_RE, "", text, count=1, flags=re.I).strip(" ,.")
-            state["active_until"] = now + 10
-            if len(rest.split()) >= 1:
-                state["active_until"] = 0.0
-                handle_command(rest)
-            else:
-                say("Yes?")
-            return
-        if now <= state["active_until"]:
-            state["active_until"] = 0.0
-            handle_command(text)
-        else:
-            add_log("(ignored, not addressed to Aura) " + text)
+    # bridge action "desktop_command": the web app can send typed commands here
+    bridge.STATE["command_handler"] = lambda txt: handle_command(txt, False)
 
-    def read_proc(proc: subprocess.Popen) -> None:
+    # ---------- microphone ----------
+    def read_proc(proc):
         try:
             for line in proc.stdout:  # type: ignore[union-attr]
                 line = line.strip()
@@ -354,7 +709,11 @@ def run_gui() -> int:
             pass
         q.put("__MIC_STOPPED__")
 
-    def stop_mic() -> None:
+    def stop_mic(manual=True):
+        if manual:
+            state["want_listen"] = False
+            cfg["voice_on"] = False
+            save_cfg(cfg)
         p = state["proc"]
         if p and p.poll() is None:
             try:
@@ -362,114 +721,199 @@ def run_gui() -> int:
             except OSError:
                 pass
         state["proc"] = None
-        state["listening"] = False
-        status.set("Mic: off")
+        if manual:
+            set_status("Mic off — press Start listening", "#40556a")
+        update_voice_state(listening=False)
 
-    def start_mic() -> None:
+    def start_mic(auto=False):
         if state["proc"] and state["proc"].poll() is None:
-            add_log("Mic is already on.")
             return
         ps1 = ROOT / "native" / "windows" / "aura-listener.ps1"
         if not ps1.exists():
-            add_log("Voice listener script missing: " + str(ps1))
+            set_status("Listener script missing", WARN)
+            add_log("Voice listener missing: " + str(ps1))
             return
+        state["want_listen"] = True
+        cfg["voice_on"] = True
+        save_cfg(cfg)
         try:
             p = subprocess.Popen(
                 ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1)],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1,
             )
         except OSError as exc:
-            add_log("Could not start the voice listener: " + str(exc))
+            set_status("Could not start mic: " + str(exc)[:40], WARN)
             return
         state["proc"] = p
-        state["listening"] = True
-        status.set("Mic: starting…")
-        add_log("Starting the Windows speech listener…")
+        set_status("Starting microphone…", WARN)
+        if not auto:
+            add_log("Starting the Windows speech listener…")
         threading.Thread(target=read_proc, args=(p,), daemon=True).start()
 
-    def poll_queue() -> None:
+    def handle_heard(text):
+        text = str(text or "").strip()
+        if not text:
+            return
+        now = time.time()
+        is_wake, rest = wake_split(text)
+        if is_wake:
+            state["active_until"] = now + 12
+            update_voice_state(active=True)
+            if rest:
+                state["active_until"] = 0.0
+                handle_command(rest, True)
+            else:
+                set_status("Listening — yes?", GOOD)
+                say("Yes?", log_it=False)
+                add_log("Wake word heard.")
+            return
+        if now <= state["active_until"]:
+            state["active_until"] = 0.0
+            update_voice_state(active=False)
+            handle_command(text, True)
+            return
+        if state["pending"] and now - state["pending"]["at"] <= 20:
+            handle_command(text, True)
+            return
+        add_log("(heard, waiting for wake word) " + text)
+        show_exchange(text + "  (say Aura first)", None)
+
+    def poll_queue():
         try:
             while True:
                 line = q.get_nowait()
                 if line == "__MIC_STOPPED__":
                     state["proc"] = None
-                    state["listening"] = False
-                    status.set("Mic: off")
-                    add_log("Speech listener stopped.")
+                    update_voice_state(listening=False)
+                    if state["want_listen"] and not closing["done"]:
+                        set_status("Mic restarting…", WARN)
+                        root.after(1200, lambda: start_mic(auto=True))
+                    else:
+                        set_status("Mic off", "#40556a")
                 elif line.startswith("READY"):
-                    status.set("Mic: listening — say “Aura”")
-                    add_log("Listening. Say “Aura”, then a command like “open notepad”.")
+                    set_status("Listening — say “Aura”", GOOD)
+                    add_log("Mic ready. Say “Aura”, then a command like “open notepad”.")
+                    update_voice_state(listening=True)
                 elif line.startswith("ERROR"):
+                    set_status("Mic error — see log", WARN)
                     add_log(line)
-                    status.set("Mic: error — see log")
+                    state["want_listen"] = False
                 elif line.startswith("HEARD "):
                     handle_heard(line[6:])
                 else:
                     add_log(line)
         except queue.Empty:
             pass
+        # active window countdown
+        if state["active_until"] and time.time() > state["active_until"]:
+            state["active_until"] = 0.0
+            update_voice_state(active=False)
+            if state["want_listen"]:
+                set_status("Listening — say “Aura”", GOOD)
+        elif state["active_until"] and state["want_listen"]:
+            set_status("Active — listening for your command", ACC)
+        # pending confirmation countdown
+        if state["pending"] and time.time() - state["pending"]["at"] > 20:
+            state["pending"] = None
+            add_log("Confirmation expired.")
         root.after(120, poll_queue)
 
-    btns = tk.Frame(root, bg="#0b1119")
-    btns.pack(fill="x", padx=14, pady=(0, 6))
+    # ---------- buttons ----------
+    btns = tk.Frame(root, bg=BG)
+    btns.pack(fill="x", padx=16, pady=(2, 6))
 
-    def mkbtn(text: str, cmd, bg="#122331", fg=fg):
-        b = tk.Button(btns, text=text, command=cmd, bg=bg, fg=fg, activebackground="#1c3a4f",
+    def mkbtn(parent, text, cmd, bg="#122331", fg=FG):
+        b = tk.Button(parent, text=text, command=cmd, bg=bg, fg=fg, activebackground="#1c3a4f",
                       activeforeground="#fff", relief="flat", font=("Segoe UI", 10, "bold"), padx=12, pady=7)
         b.pack(side="left", padx=(0, 8))
         return b
 
-    mkbtn("Start listening", start_mic, bg="#0f6f9c", fg="#04121b")
-    mkbtn("Stop listening", stop_mic)
-    mkbtn("Test voice", lambda: say("AURA desktop is ready."))
+    toggle_btn = mkbtn(btns, "Start listening", lambda: (stop_mic(True) if state["want_listen"] and state["proc"] and state["proc"].poll() is None else start_mic()), bg="#0f6f9c", fg="#04121b")
+    mkbtn(btns, "Help", show_help)
+    mkbtn(btns, "Test voice", lambda: say("AURA desktop is ready."))
+    mkbtn(btns, "Copy token", copy_token)
 
-    row = tk.Frame(root, bg="#0b1119")
-    row.pack(fill="x", padx=14, pady=(0, 12))
-    entry = tk.Entry(row, bg="#060c13", fg=fg, insertbackground=fg, relief="flat", font=("Segoe UI", 11))
-    entry.pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
+    chips = tk.Frame(root, bg=BG)
+    chips.pack(fill="x", padx=16, pady=(0, 6))
+    for label, cmd_text in QUICK:
+        b = tk.Button(chips, text=label, command=lambda c=cmd_text: handle_command(c), bg="#0d1a26", fg=ACC,
+                      activebackground="#1c3a4f", activeforeground="#fff", relief="flat", font=("Segoe UI", 9), padx=8, pady=4)
+        b.pack(side="left", padx=(0, 6))
+
+    entry_row = tk.Frame(root, bg=BG)
+    entry_row.pack(fill="x", padx=16, pady=(0, 10))
+    entry = tk.Entry(entry_row, bg="#060c13", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 11))
+    entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
 
     def run_typed(_evt=None):
         text = entry.get().strip()
         entry.delete(0, "end")
         if text:
-            handle_command(text)
+            handle_command(text, from_voice=False)
 
     entry.bind("<Return>", run_typed)
-    mkbtn_row = tk.Button(row, text="Run", command=run_typed, bg="#0f6f9c", fg="#04121b",
-                          activebackground="#1c3a4f", relief="flat", font=("Segoe UI", 10, "bold"), padx=16, pady=7)
-    mkbtn_row.pack(side="right")
+    tk.Button(entry_row, text="Run", command=run_typed, bg="#0f6f9c", fg="#04121b", activebackground="#1c3a4f",
+              relief="flat", font=("Segoe UI", 10, "bold"), padx=16, pady=7).pack(side="right")
 
-    add_log("AURA Desktop ready. Type a command or press Start listening.")
-    add_log("Commands: open notepad / calculator / browser / downloads, volume up, mute, take a screenshot, lock computer, system status, remind me in 10 minutes to …")
-    root.protocol("WM_DELETE_WINDOW", lambda: (stop_mic(), root.destroy()))
+    closing = {"done": False}
+
+    def on_close():
+        closing["done"] = True
+        state["want_listen"] = False
+        bridge.STATE["voice"] = {"online": False}
+        p = state["proc"]
+        if p and p.poll() is None:
+            try:
+                p.terminate()
+            except OSError:
+                pass
+        if httpd:
+            try:
+                httpd.shutdown()
+            except Exception:
+                pass
+        root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", on_close)
+
+    add_log(bridge_note)
+    add_log("Token: " + cfg["token"] + " — paste it in Web AURA → Workbench → Desktop to use the same PC buttons and jobs there.")
+    add_log("Type a command below, press Help for the full list, or press Start listening and say “Aura”.")
+    update_voice_state()
+    set_status("Ready", DIM)
+    if cfg.get("voice_on", True):
+        root.after(600, lambda: start_mic(auto=True))
     root.after(120, poll_queue)
+    root.after(1000, lambda: bridge_var.set(bridge_note + (" · port 8765" if httpd else "")))
     root.mainloop()
     return 0
 
 
+# --------------------------------------------------------------------------- #
 def selftest() -> int:
     samples = [
-        "what time is it",
-        "open notepad",
-        "open downloads",
-        "open youtube.com",
-        "volume up",
-        "take a screenshot",
-        "lock computer",
-        "system status",
-        "copy hello world",
-        "remind me in 10 minutes to call mom",
-        "timer for 2 minutes",
-        "note: buy milk and eggs",
-        "search the web for qiskit tutorial",
-        "open definitely-not-an-app",
-        "Aura", "what can you do",
+        "what time is it", "open notepad", "open spotify", "open downloads", "open youtube.com",
+        "notepad kholo", "volume up", "volume badhao", "set volume to 30", "mute karo",
+        "take a screenshot", "screenshot lo", "lock computer", "computer lock karo",
+        "show desktop", "minimize all", "switch window", "close window", "close notepad",
+        "type hello world", "type karo namaste", "press enter", "press ctrl+c",
+        "copy hello world", "what is on my clipboard", "system status",
+        "shutdown computer", "restart karo", "sleep", "log off", "cancel shutdown",
+        "note: buy milk and eggs", "remember buy milk",
+        "search files for report", "file dhoondo budget", "search the web for qiskit tutorial",
+        "remind me in 10 minutes to call mom", "timer for 2 minutes", "10 minute me yaad dilana call mom",
+        "what is 12 * 8", "15% of 200", "what can you do", "hello", "open definitely-not-an-app",
+        "confirm", "cancel",
     ]
     out = []
     for s in samples:
         c = parse_command(s)
-        out.append({"text": s, "action": c["action"], "args": c["args"], "say": c["say"][:60]})
-    print(json.dumps(out, ensure_ascii=False, indent=1))
+        out.append({"text": s, "action": c["action"], "args": c["args"], "say": c["say"][:70], "confirm": c["confirm"]})
+    wakes = []
+    for w in ["Aura open notepad", "hey aura volume up", "Aura", "jarvis take a screenshot", "open notepad", "ora screenshot lo"]:
+        is_w, rest = wake_split(w)
+        wakes.append({"text": w, "wake": is_w, "rest": rest})
+    print(json.dumps({"commands": out, "wakes": wakes}, ensure_ascii=False, indent=1))
     return 0
 
 

@@ -84,7 +84,9 @@ async function main() {
     check("bridge starts on loopback and reports health", !!(health && health.ok === true && health.auth === "required"), health && health.auth);
     const ops = (health && health.ops) || [];
     check("health lists PC control and background job actions",
-      ["open_app", "open_url", "media_control", "screenshot", "lock_screen", "add_job", "list_jobs", "cancel_job", "clipboard"].every((o) => ops.includes(o)), ops);
+      ["open_app", "open_url", "media_control", "screenshot", "lock_screen", "add_job", "list_jobs", "cancel_job", "clipboard",
+       "window_control", "close_app", "send_keys", "type_text", "set_volume", "system_power", "search_files", "desktop_command"].every((o) => ops.includes(o)), ops);
+    check("health reports the voice agent as offline until the window runs", !!(health && health.voice && health.voice.online === false), health && health.voice);
 
     const noAuth = await post("list_jobs", {}, "wrong-token");
     check("a wrong token is refused (401)", noAuth.status === 401, noAuth.status);
@@ -106,7 +108,25 @@ async function main() {
     check("a reminder cannot open a file:// url", badUrlJob.status === 400, badUrlJob.body);
 
     const badApp = await post("open_app", { app: "definitely-not-allowed" });
-    check("open_app refuses an app outside the allowlist", badApp.status === 400 && /app not allowed/i.test(badApp.body.error || ""), badApp.body);
+    check("open_app refuses an app not in the list or Start Menu", badApp.status === 400 && /not found or not allowed/i.test(badApp.body.error || ""), badApp.body);
+    const badPower = await post("system_power", { mode: "shutdown" });
+    check("system_power refuses shutdown without confirm: true", badPower.status === 400 && /confirm/i.test(badPower.body.error || ""), badPower.body);
+    const badMode = await post("system_power", { mode: "format", confirm: true });
+    check("system_power refuses an unknown mode", badMode.status === 400, badMode.body);
+    const badClose = await post("close_app", { name: "notepad" });
+    check("close_app refuses to close without confirm: true", badClose.status === 400 && /confirm/i.test(badClose.body.error || ""), badClose.body);
+    const badWin = await post("window_control", { command: "rm -rf" });
+    check("window_control refuses an unknown command", badWin.status === 400, badWin.body);
+    const badKey = await post("send_keys", { key: "ctrl+shift+delete" });
+    check("send_keys refuses a key outside the allowlist", badKey.status === 400 && /not allowed/i.test(badKey.body.error || ""), badKey.body);
+    const badVol = await post("set_volume", { level: 150 });
+    check("set_volume refuses a level outside 0-100", badVol.status === 400, badVol.body);
+    const badSearch = await post("search_files", { query: "a" });
+    check("search_files refuses a too-short query", badSearch.status === 400, badSearch.body);
+    const badType = await post("type_text", { text: "" });
+    check("type_text refuses empty text", badType.status === 400, badType.body);
+    const noVoice = await post("desktop_command", { text: "system status" });
+    check("desktop_command reports that the voice window is not running", noVoice.status === 400 && /Desktop window is not running/i.test(noVoice.body.error || ""), noVoice.body);
     const badUrl = await post("open_url", { url: "javascript:alert(1)" });
     check("open_url refuses a javascript: url", badUrl.status === 400, badUrl.body);
     const badMedia = await post("media_control", { command: "format_disk" });
@@ -114,19 +134,34 @@ async function main() {
 
     /* the voice command parser */
     const vt = spawnSync(py, [path.join(ROOT, "aura_voice.py"), "--selftest"], { cwd: ROOT, encoding: "utf8", timeout: 30000 });
-    let parsed = [];
-    try { parsed = JSON.parse(vt.stdout || "[]"); } catch (e) { parsed = []; }
-    const by = (s) => parsed.find((p) => p.text === s) || { action: "", args: {}, say: "" };
-    check("voice parser runs without a microphone", vt.status === 0 && parsed.length >= 15, vt.status);
+    let sel = {};
+    try { sel = JSON.parse(vt.stdout || "{}"); } catch (e) { sel = {}; }
+    const parsed = Array.isArray(sel.commands) ? sel.commands : [];
+    const wakes = Array.isArray(sel.wakes) ? sel.wakes : [];
+    const by = (s) => parsed.find((p) => p.text === s) || { action: "", args: {}, say: "", confirm: false };
+    const wk = (s) => wakes.find((p) => p.text === s) || { wake: false, rest: "" };
+    check("voice parser runs without a microphone", vt.status === 0 && parsed.length >= 40 && wakes.length >= 5, { status: vt.status, n: parsed.length });
+    check("voice: the wake word wakes only on 'Aura' / 'Jarvis', not on plain commands", wk("Aura open notepad").wake === true && wk("Aura open notepad").rest === "open notepad" && wk("Aura").wake === true && wk("jarvis take a screenshot").wake === true && wk("open notepad").wake === false, wakes);
     check("voice: 'open notepad' opens the allowlisted app", by("open notepad").action === "open_app" && by("open notepad").args.app === "notepad", by("open notepad"));
+    check("voice: Hinglish 'notepad kholo' opens the same app", by("notepad kholo").action === "open_app" && by("notepad kholo").args.app === "notepad", by("notepad kholo"));
+    check("voice: 'open spotify' asks for the app (Start Menu fallback)", by("open spotify").action === "open_app" && by("open spotify").args.app === "spotify", by("open spotify"));
     check("voice: 'open downloads' opens the real Downloads folder", by("open downloads").action === "open_folder" && /Downloads$/.test(by("open downloads").args.path || ""), by("open downloads"));
     check("voice: 'open youtube.com' opens an https url", by("open youtube.com").action === "open_url" && by("open youtube.com").args.url === "https://youtube.com", by("open youtube.com"));
     check("voice: media, screenshot and lock map to actions", by("volume up").action === "media_control" && by("take a screenshot").action === "screenshot" && by("lock computer").action === "lock_screen", parsed.length);
+    check("voice: Hinglish volume, screenshot and lock work", by("volume badhao").action === "media_control" && by("volume badhao").args.command === "volume_up" && by("screenshot lo").action === "screenshot" && by("computer lock karo").action === "lock_screen", by("volume badhao"));
+    check("voice: 'set volume to 30' sets the level", by("set volume to 30").action === "set_volume" && by("set volume to 30").args.level === 30, by("set volume to 30"));
     check("voice: 'system status' asks for a health check", by("system status").action === "system_status", by("system status"));
     check("voice: 'copy hello world' sets the clipboard", by("copy hello world").action === "clipboard" && by("copy hello world").args.mode === "set" && by("copy hello world").args.text === "hello world", by("copy hello world"));
+    check("voice: window control commands map to actions", by("show desktop").action === "window_control" && by("show desktop").args.command === "show_desktop" && by("switch window").args.command === "switch" && by("minimize all").args.command === "minimize_all" && by("close window").confirm === true && by("close window").args.command === "close", by("close window"));
+    check("voice: typing and key presses map to actions", by("type hello world").action === "type_text" && by("type hello world").args.text === "hello world" && by("type karo namaste").args.text === "namaste" && by("press enter").action === "send_keys" && by("press enter").args.key === "enter" && by("press ctrl+c").args.key === "ctrl+c", by("type hello world"));
+    check("voice: closing a named app asks for confirmation", by("close notepad").action === "close_app" && by("close notepad").confirm === true && by("close notepad").args.name === "notepad", by("close notepad"));
+    check("voice: power commands need confirmation", by("shutdown computer").action === "system_power" && by("shutdown computer").args.mode === "shutdown" && by("shutdown computer").confirm === true && by("restart karo").args.mode === "restart" && by("restart karo").confirm === true && by("sleep").args.mode === "sleep" && by("sleep").confirm === true, by("shutdown computer"));
     check("voice: 'remind me in 10 minutes to call mom' sets a job", by("remind me in 10 minutes to call mom").action === "add_job" && by("remind me in 10 minutes to call mom").args.in_seconds === 600, by("remind me in 10 minutes to call mom"));
+    check("voice: Hinglish reminder sets the same job", by("10 minute me yaad dilana call mom").action === "add_job" && by("10 minute me yaad dilana call mom").args.in_seconds === 600 && by("10 minute me yaad dilana call mom").args.title === "call mom", by("10 minute me yaad dilana call mom"));
+    check("voice: maths is solved locally", /96/.test(by("what is 12 * 8").say || "") && /30/.test(by("15% of 200").say || ""), { a: by("what is 12 * 8").say, b: by("15% of 200").say });
+    check("voice: file search maps to search_files", by("search files for report").action === "search_files" && by("search files for report").args.query === "report" && by("file dhoondo budget").args.query === "budget", by("file dhoondo budget"));
     check("voice: 'note:' and web search map to actions", by("note: buy milk and eggs").action === "note" && by("search the web for qiskit tutorial").action === "open_url" && /google\.com\/search/.test(by("search the web for qiskit tutorial").args.url || ""), by("search the web for qiskit tutorial"));
-    check("voice: an unknown app gets a clear refusal, not an action", by("open definitely-not-an-app").action === "none" && /safe app list/.test(by("open definitely-not-an-app").say || ""), by("open definitely-not-an-app"));
+    check("voice: 'what can you do' explains the commands", /open/i.test(by("what can you do").say || "") && by("what can you do").action === "none", by("what can you do"));
   } finally {
     try { child.kill(); } catch (e) {}
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}

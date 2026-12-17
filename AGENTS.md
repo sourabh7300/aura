@@ -372,21 +372,36 @@ practice, and explain every small step when the learner is stuck.
   `tools/workbench-check.js` drives every tool in headless Chrome (suite
   `ui · workbench (no AI)` in `verify.js`).
 - Desktop agent + background jobs (17 Dec 2026): user asked for Jarvis-style PC
-  control by voice and tasks that finish in the background. `aura_bridge.py` (v1.1.0)
-  now also exposes `open_app`, `open_url`, `open_folder`, `media_control`, `screenshot`,
-  `clipboard`, `lock_screen`, `add_job`, `list_jobs`, `cancel_job`. `open_app` is an
-  allowlist (notepad, calculator, paint, explorer, settings, browser); `open_url` takes
-  http(s) only; there is still no generic shell. A scheduler thread runs due jobs
+  control by voice and tasks that finish in the background. `aura_bridge.py` (v1.2.0)
+  exposes `open_app`, `open_url`, `open_folder`, `media_control`, `screenshot`,
+  `clipboard`, `lock_screen`, `window_control`, `close_app`, `send_keys`, `type_text`,
+  `set_volume`, `system_power`, `search_files`, `desktop_command`, `add_job`,
+  `list_jobs`, `cancel_job`. `open_app` checks the named list first (notepad,
+  calculator, paint, explorer, settings, browser, task manager, control panel, camera,
+  terminal, cmd, powershell, snipping tool, chrome, edge, spotify, vscode, word, excel,
+  whatsapp, telegram) and then searches the Start Menu `.lnk` files by name (passed as
+  an env var, never interpolated) so any installed app opens; `open_url` takes http(s)
+  only; there is still no generic shell. `system_power` (sleep/shutdown/restart/logoff)
+  and `close_app` refuse to run without `confirm: true`; `send_keys` uses a fixed key
+  allowlist; `set_volume` takes 0–100; `search_files` needs a 2+ character query and
+  only looks in the `--allow` roots. A scheduler thread runs due jobs
   (notify/speak/open_url/open_app) from `%LOCALAPPDATA%\AURA\jobs.json` every 2.5 s,
-  so reminders fire with the browser closed. `aura_voice.py` + `native/windows/`
+  so reminders fire with the browser closed. `aura_voice.py` v2 + `native/windows/`
   (`aura-voice.cmd`, `aura-listener.ps1`, `install-autostart.cmd /agent`) is the
-  AURA Desktop window: Windows System.Speech listener wakes on "Aura", then runs the
-  allowlisted commands and speaks the reply. The Workbench has a `Desktop` tool
-  (`#aura-desktop-panel` in `hook.html`) for buttons + background reminders, with a
-  browser-local fallback (`aura_jobs_local_v1`) when the bridge is not running.
-  `tools/desktop-agent-check.js` checks the bridge allowlist, job queue and voice
-  parser (suite `desktop · voice and background jobs`). Service worker cache is
-  `aura-shell-v10`.
+  AURA Desktop window: it starts its own bridge (port 8765) + job scheduler, listens
+  with Windows System.Speech, wakes on "Aura"/"Jarvis" (12 s follow-up window),
+  confirms destructive actions aloud ("confirm"/"cancel"), speaks previews
+  (/health, /voice/status, /voice/preview) and takes typed commands too. It understands
+  English and Hinglish, maths, apps, windows, typing/keys, power, notes, file search
+  and reminders; its token lives in `%LOCALAPPDATA%\AURA\desktop.json` and shows in the
+  window. The Workbench `Desktop` tool (`#aura-desktop-panel` + `#aura-desktop-voice-ui`
+  in `hook.html`) has PC buttons, a reminder form, live voice status from `/health`
+  (listening, last heard, last reply) and a command box that runs `desktop_command`
+  through the same voice engine, with a browser-local fallback (`aura_jobs_local_v1`)
+  when the bridge is not running. `tools/desktop-agent-check.js` checks the bridge
+  allowlist, confirmations, job queue and voice parser (suite
+  `desktop · voice and background jobs`, 44 checks). Service worker cache is
+  `aura-shell-v11`.
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with
