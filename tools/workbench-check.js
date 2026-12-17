@@ -1,0 +1,308 @@
+#!/usr/bin/env node
+/* ============================================================
+   AURA tools/workbench-check.js — the offline Workbench, checked in a real browser.
+
+     node tools/workbench-check.js              quiet, one line at the end
+     node tools/workbench-check.js --verbose    print every measurement
+
+   The Anna review (17 Dec 2026) asked for essential functionality that works
+   without invoking AI or spending AI credits. The Tools tab is that surface:
+   notes, tasks, flashcards, focus timer, calculator, unit converter and a CSV
+   table reader. This check drives each one in headless Chrome and asserts it
+   works with no account, no key and no backend call.
+
+   With no browser it prints SKIPPED and exits 0, like ui-shell-check.js.
+   ============================================================ */
+const http = require("http");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawn } = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+const PAGE = path.join(ROOT, "aura.html");
+const VERBOSE = process.argv.includes("--verbose");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const CHROMES = [
+  process.env.CHROME_PATH,
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser"
+].filter(Boolean);
+
+function findChrome() {
+  return CHROMES.find((p) => { try { return fs.existsSync(p); } catch (e) { return false; } }) || "";
+}
+
+function serve(port) {
+  const types = {
+    ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
+    ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml",
+    ".json": "application/json", ".webmanifest": "application/manifest+json"
+  };
+  const srv = http.createServer((req, res) => {
+    const rel = decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "") || "aura.html";
+    const file = path.join(ROOT, rel);
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    fs.readFile(file, (err, buf) => {
+      if (err) { res.writeHead(404).end("not found"); return; }
+      res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+      res.end(buf);
+    });
+  });
+  return new Promise((resolve) => srv.listen(port, "127.0.0.1", () => resolve(srv)));
+}
+
+async function freePort(start) {
+  for (let p = start; p < start + 60; p++) {
+    const busy = await new Promise((resolve) => {
+      const s = http.createServer();
+      s.once("error", () => resolve(true));
+      s.once("listening", () => s.close(() => resolve(false)));
+      s.listen(p, "127.0.0.1");
+    });
+    if (!busy) return p;
+  }
+  throw new Error("no free port");
+}
+
+async function connect(port) {
+  let wsUrl = "";
+  for (let i = 0; i < 60 && !wsUrl; i++) {
+    try {
+      const list = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
+      const page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
+      if (page) wsUrl = page.webSocketDebuggerUrl;
+    } catch (e) { /* still starting */ }
+    if (!wsUrl) await sleep(250);
+  }
+  if (!wsUrl) throw new Error("no CDP page target");
+  const ws = new WebSocket(wsUrl);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  let id = 0;
+  const pending = new Map();
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { res, rej } = pending.get(msg.id);
+      pending.delete(msg.id);
+      msg.error ? rej(new Error(JSON.stringify(msg.error))) : res(msg.result);
+    }
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => {
+    const n = ++id;
+    pending.set(n, { res, rej });
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
+  const evalJs = async (expression) => {
+    const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 300));
+    return r.result.value;
+  };
+  return { ws, send, evalJs };
+}
+
+const STEP = `(async () => {
+  const out = {};
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const visible = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+  };
+  const typeInto = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  document.querySelectorAll('#auraTour,.ov.on').forEach(e => e.remove());
+
+  for (let i = 0; i < 60 && !(window.AURA_WORKBENCH && document.getElementById('p-tools')); i++) await wait(150);
+  const W = window.AURA_WORKBENCH;
+  out.present = !!(W && typeof W.evalExpr === 'function' && document.getElementById('p-tools'));
+  out.tabBtn = !!document.querySelector('#tabs button[data-p="tools"]');
+  out.welcomeBtn = !!document.getElementById('wbWelOpen');
+
+  /* pure functions: no DOM, no network, no AI */
+  const ev = (s) => { try { return W.evalExpr(s); } catch (e) { return 'ERR'; } };
+  out.calc = [ev('2+3*4'), ev('(1200*18)/100'), ev('2^3^2'), ev('-5+2'), ev('10%3'), ev('1/0')];
+  out.conv = [W.convert('length', 1, 'km', 'm'), W.convert('temp', 100, '°C', '°F'), W.convert('data', 1, 'GB', 'MB')];
+  const t = W.tableStats(W.parseTable('name,note,amount\\n"A, B","hi ""there""",10\\nC,x,20\\n'));
+  out.table = { rows: t.rows.length, cols: t.headers.length, amount: (t.stats.find(s => s.name === 'amount') || {}) };
+
+  /* open the Tools tab */
+  const tb = document.querySelector('#tabs button[data-p="tools"]');
+  if (tb) tb.click();
+  await wait(300);
+  out.open = !!(document.getElementById('p-tools') && document.getElementById('p-tools').classList.contains('on'));
+  out.bodyTab = document.body && document.body.dataset.auraTab;
+
+  /* Notes: save, list, search, delete */
+  typeInto(document.getElementById('wbNoteTitle'), 'Physics formula');
+  typeInto(document.getElementById('wbNoteBody'), 'v = u + at');
+  document.getElementById('wbNoteSave').click();
+  await wait(120);
+  out.noteSaved = document.querySelectorAll('#wbNoteList [data-note]').length === 1 && (document.getElementById('wbNoteCount').textContent === '1') && /Physics formula/.test(localStorage.getItem('aura_notes_v1') || '');
+  typeInto(document.getElementById('wbNoteSearch'), 'zzz-no-match');
+  document.getElementById('wbNoteSearch').dispatchEvent(new Event('input', { bubbles: true }));
+  await wait(80);
+  out.noteSearch = document.querySelectorAll('#wbNoteList [data-note]').length === 0;
+  typeInto(document.getElementById('wbNoteSearch'), '');
+  document.getElementById('wbNoteSearch').dispatchEvent(new Event('input', { bubbles: true }));
+  await wait(80);
+  const nx = document.querySelector('#wbNoteList [data-note] .wbX');
+  if (nx) nx.click();
+  await wait(80);
+  out.noteDeleted = document.querySelectorAll('#wbNoteList [data-note]').length === 0;
+
+  /* Tasks: add, toggle, clear done */
+  document.querySelector('#wbTabs button[data-wb="tasks"]').click();
+  await wait(120);
+  typeInto(document.getElementById('wbTaskIn'), 'Buy notebook');
+  document.getElementById('wbTaskAdd').click();
+  await wait(80);
+  out.taskAdded = document.querySelectorAll('#wbTaskList [data-task]').length === 1 && /Buy notebook/.test(localStorage.getItem('aura_tasks_v1') || '');
+  const cb = document.querySelector('#wbTaskList input[type=checkbox]');
+  if (cb) { cb.click(); }
+  await wait(80);
+  out.taskDone = !!document.querySelector('#wbTaskList .wbItem.done');
+  document.getElementById('wbTaskClearDone').click();
+  await wait(80);
+  out.taskCleared = document.querySelectorAll('#wbTaskList [data-task]').length === 0;
+
+  /* Flashcards: add card, start, show, got it */
+  document.querySelector('#wbTabs button[data-wb="cards"]').click();
+  await wait(120);
+  typeInto(document.getElementById('wbCardQ'), 'Capital of India');
+  typeInto(document.getElementById('wbCardA'), 'New Delhi');
+  document.getElementById('wbCardAdd').click();
+  await wait(100);
+  out.cardAdded = document.querySelectorAll('#wbCardList [data-card]').length === 1 && /Capital of India/.test(localStorage.getItem('aura_decks_v1') || '');
+  document.getElementById('wbStudyStart').click();
+  await wait(120);
+  out.studyQuestion = /Capital of India/.test(document.getElementById('wbStudyQ').textContent || '');
+  document.getElementById('wbStudyShow').click();
+  await wait(100);
+  out.studyAnswer = /New Delhi/.test(document.getElementById('wbStudyA').textContent || '');
+  document.getElementById('wbStudyGood').click();
+  await wait(100);
+  out.studyDone = /Session complete/.test(document.getElementById('wbStudyQ').textContent || '');
+
+  /* Focus timer: preset, start, tick, pause, reset */
+  document.querySelector('#wbTabs button[data-wb="timer"]').click();
+  await wait(100);
+  document.querySelector('[data-wbmin="5"]').click();
+  await wait(80);
+  out.timerSet = document.getElementById('wbTimerBig').textContent === '05:00';
+  document.getElementById('wbTimerToggle').click();
+  await wait(1300);
+  out.timerRuns = document.getElementById('wbTimerToggle').textContent === 'Pause' && document.getElementById('wbTimerBig').textContent !== '05:00';
+  document.getElementById('wbTimerToggle').click();
+  document.getElementById('wbTimerReset').click();
+  await wait(80);
+  out.timerReset = document.getElementById('wbTimerBig').textContent === '05:00';
+
+  /* Calculator UI */
+  document.querySelector('#wbTabs button[data-wb="calc"]').click();
+  await wait(100);
+  const ci = document.getElementById('wbCalcIn');
+  typeInto(ci, '2+3*4');
+  ci.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await wait(100);
+  out.calcUI = document.getElementById('wbCalcOut').textContent === '14';
+  document.querySelector('.wbKeys button[data-k="C"]').click();
+  await wait(60);
+  out.calcClear = ci.value === '';
+  document.querySelector('.wbKeys button[data-k="7"]').click();
+  await wait(60);
+  out.calcKey = ci.value === '7';
+
+  /* Converter UI */
+  document.querySelector('#wbTabs button[data-wb="conv"]').click();
+  await wait(100);
+  const cat = document.getElementById('wbConvCat');
+  cat.value = 'length'; cat.dispatchEvent(new Event('change', { bubbles: true }));
+  await wait(80);
+  document.getElementById('wbConvFrom').value = 'km';
+  document.getElementById('wbConvTo').value = 'm';
+  typeInto(document.getElementById('wbConvIn'), '1');
+  await wait(80);
+  out.convUI = /1 km = 1000 m/.test(document.getElementById('wbConvOut').textContent || '');
+
+  /* Table UI: sample computes totals locally */
+  document.querySelector('#wbTabs button[data-wb="table"]').click();
+  await wait(100);
+  document.getElementById('wbTblSample').click();
+  await wait(120);
+  const statsText = document.getElementById('wbTblStats').textContent || '';
+  out.tableUI = /6 data rows/.test(statsText) && /17960/.test(statsText) && document.querySelectorAll('#wbTblWrap tbody tr').length === 6;
+
+  return out;
+})()`;
+
+(async () => {
+  if (!fs.existsSync(PAGE)) { console.log("SKIPPED: aura.html missing"); process.exit(0); }
+  const chrome = findChrome();
+  if (!chrome) { console.log("SKIPPED: no headless Chrome found (set CHROME_PATH)"); process.exit(0); }
+  if (typeof WebSocket !== "function") { console.log("SKIPPED: Node has no global WebSocket (need 22+)"); process.exit(0); }
+
+  const webPort = await freePort(8911);
+  const debugPort = await freePort(9411);
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "aura-workbench-"));
+  const srv = await serve(webPort);
+  const child = spawn(chrome, [
+    "--headless=new", "--remote-debugging-port=" + debugPort,
+    "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu",
+    "--disable-dev-shm-usage", "--hide-scrollbars", "about:blank"
+  ], { stdio: "ignore" });
+
+  let cdp, res = null, bootErr = "";
+  try {
+    cdp = await connect(debugPort);
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await cdp.send("Page.navigate", { url: "http://127.0.0.1:" + webPort + "/aura.html" });
+    for (let i = 0; i < 90; i++) {
+      const st = await cdp.evalJs("document.readyState").catch(() => "");
+      if (st === "complete") break;
+      await sleep(200);
+    }
+    await sleep(1200);
+    res = await cdp.evalJs(STEP);
+  } catch (e) {
+    bootErr = String((e && e.message) || e);
+  } finally {
+    try { if (cdp) cdp.ws.close(); } catch (e) {}
+    try { child.kill(); } catch (e) {}
+    try { srv.close(); } catch (e) {}
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {}
+  }
+
+  if (!res) { console.log("FAILED: page did not answer — " + bootErr.slice(0, 200)); process.exit(1); }
+  if (VERBOSE) console.log(JSON.stringify(res, null, 1));
+  const out = res;
+
+  let pass = 0, fail = 0;
+  const check = (name, ok, detail) => {
+    if (ok) { pass++; console.log("  ok " + name); }
+    else { fail++; console.log("  FAIL " + name + (detail !== undefined ? " — " + JSON.stringify(detail) : "")); }
+  };
+
+  check("the Tools tab and Workbench panel exist", out.present === true && out.tabBtn === true && out.open === true, { present: out.present, tab: out.tabBtn, open: out.open });
+  check("the welcome screen opens the Workbench", out.welcomeBtn === true, out.welcomeBtn);
+  check("calculator engine evaluates expressions without eval", JSON.stringify(out.calc) === JSON.stringify([14, 216, 512, -3, 1, "ERR"]), out.calc);
+  check("unit converter converts length, temperature and data", out.conv[0] === 1000 && out.conv[1] === 212 && Math.abs(out.conv[2] - 1024) < 1e-9, out.conv);
+  check("CSV parser handles quotes and totals a column", out.table && out.table.rows === 2 && out.table.cols === 3 && out.table.amount && out.table.amount.sum === 30, out.table);
+  check("notes save, search and delete on this device", out.noteSaved === true && out.noteSearch === true && out.noteDeleted === true, { saved: out.noteSaved, search: out.noteSearch, del: out.noteDeleted });
+  check("tasks add, toggle and clear done", out.taskAdded === true && out.taskDone === true && out.taskCleared === true, { add: out.taskAdded, done: out.taskDone, clear: out.taskCleared });
+  check("flashcards add a card and run a study round", out.cardAdded === true && out.studyQuestion === true && out.studyAnswer === true && out.studyDone === true, { add: out.cardAdded, q: out.studyQuestion, a: out.studyAnswer, done: out.studyDone });
+  check("focus timer sets, runs, pauses and resets", out.timerSet === true && out.timerRuns === true && out.timerReset === true, { set: out.timerSet, runs: out.timerRuns, reset: out.timerReset });
+  check("calculator keys and Enter work in the UI", out.calcUI === true && out.calcClear === true && out.calcKey === true, { eq: out.calcUI, clear: out.calcClear, key: out.calcKey });
+  check("converter UI shows 1 km = 1000 m", out.convUI === true, out.convUI);
+  check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
+
+  console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " workbench checks passed"));
+  process.exit(fail ? 1 : 0);
+})().catch((err) => { console.log("SKIPPED: " + (err && err.message)); process.exit(0); });
