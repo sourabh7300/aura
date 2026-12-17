@@ -38,7 +38,9 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import aura_bridge as bridge  # noqa: E402
 
-WAKE_RE = re.compile(r"^(?:hey\s+|ok\s+|okay\s+|oye\s+|suno\s+)?(aura|ora|aara|aaroh|jarvis|jarvish|जार्विस|ओरा|ऑरा)\b[\s,:!.\-।]*(.*)$", re.I)
+# Windows' dictation grammar hears the spoken name "Aura" in several ways —
+# "aura", "ora", "or a", "or at" — so all common shapes count as the wake word.
+WAKE_RE = re.compile(r"^(?:(?:hey|ok|okay|oye|suno)\s+)?(aura|aur|oura|ora|aara|aaroh|ara|jarvis|jarvish|or at|or a|or|जार्विस|ओरा|ऑरा)\b[\s,:!.\-।]*(.*)$", re.I)
 
 HELP_TEXT = """WHAT YOU CAN SAY OR TYPE
 
@@ -197,6 +199,8 @@ def _fmt_num(n: float) -> str:
 def parse_command(text: str) -> dict:
     """Turn one spoken/typed sentence into an action. Pure: no side effects."""
     raw = str(text or "").strip()
+    # dictation often puts a filler syllable in front of a command ("a open notepad")
+    raw = re.sub(r"^(?:(?:a|uh|um|ah|eh|hmm)\s+)+", "", raw, flags=re.I)
     t = re.sub(r"\s+", " ", raw).strip().lower().strip(" .!?।")
     out = {"say": "", "action": "none", "args": {}, "confirm": False}
     if not t:
@@ -273,8 +277,18 @@ def parse_command(text: str) -> dict:
     if m:
         return R("That is " + _fmt_num(float(m.group(1)) / 100 * float(m.group(2))) + ".")
 
-    # system status
-    if re.search(r"\b(system status|health check|computer status|battery|how much ram|memory|free space|disk space|uptime|system kaisa|computer kaisa)\b", t):
+    # reminders with "in <time> to <task>" (also covers dictation hearing "remind" as "lightly")
+    m_r = re.match(r"^(?:lightly|remind(?:\s+me)?|reminder)\s+in\s+(.+?)\s+to\s+(.+)$", t)
+    if m_r:
+        dur = _duration_seconds(m_r.group(1))
+        if dur and dur > 0:
+            title = m_r.group(2).strip()[:140] or "Reminder"
+            mins = max(1, round(dur / 60))
+            say = "Okay, I will remind you in " + (str(mins) + " minute" + ("" if mins == 1 else "s") if dur >= 60 else str(dur) + " seconds") + "."
+            return R(say, "add_job", {"title": title, "body": "Set by AURA Desktop", "kind": "notify", "in_seconds": dur})
+
+    # system status (dictation often hears "system" as "assistance")
+    if re.search(r"\b(system status|assistance status|assistant status|system stats|status report|health check|computer status|battery|how much ram|memory|free space|disk space|uptime|system kaisa|computer kaisa)\b", t):
         return R("Checking this computer.", "system_status")
 
     # power
@@ -511,7 +525,7 @@ def speak(text: str, muted: bool = False) -> None:
 # --------------------------------------------------------------------------- #
 # the desktop window
 # --------------------------------------------------------------------------- #
-def run_gui() -> int:
+def run_gui(wav_path: str | None = None) -> int:
     import tkinter as tk
     from tkinter import scrolledtext
 
@@ -563,7 +577,7 @@ def run_gui() -> int:
 
     BG, CARD, FG, DIM, ACC, GOOD, WARN = "#0b1119", "#101b26", "#e6f4ff", "#8fa8ba", "#3fd2ff", "#54e39b", "#ffb86b"
     state = {"proc": None, "active_until": 0.0, "want_listen": False, "mute": bool(cfg.get("mute")),
-             "pending": None, "last_heard": "", "last_reply": ""}
+             "pending": None, "last_heard": "", "last_reply": "", "wav_mode": bool(wav_path)}
     q: queue.Queue = queue.Queue()
 
     # ---------- header ----------
@@ -790,9 +804,12 @@ def run_gui() -> int:
         state["want_listen"] = True
         cfg["voice_on"] = True
         save_cfg(cfg)
+        cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1)]
+        if wav_path:
+            cmd += ["-Wav", str(wav_path)]
         try:
             p = subprocess.Popen(
-                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1)],
+                cmd,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1,
             )
         except OSError as exc:
@@ -839,11 +856,16 @@ def run_gui() -> int:
                 if line == "__MIC_STOPPED__":
                     state["proc"] = None
                     update_voice_state(listening=False)
-                    if state["want_listen"] and not closing["done"]:
+                    if state["want_listen"] and not closing["done"] and not state["wav_mode"]:
                         set_status("Mic restarting…", WARN)
                         root.after(1200, lambda: start_mic(auto=True))
                     else:
                         set_status("Mic off", "#40556a")
+                elif line == "EOF":
+                    state["want_listen"] = False
+                    update_voice_state(listening=False)
+                    set_status("Audio test finished", DIM)
+                    add_log("Audio test finished (WAV reached the end).")
                 elif line.startswith("READY"):
                     set_status("Listening — say “Aura”", GOOD)
                     add_log("Mic ready. Say “Aura”, then a command like “open notepad”.")
@@ -960,13 +982,17 @@ def selftest() -> int:
         "remind me in 10 minutes to call mom", "timer for 2 minutes", "10 minute me yaad dilana call mom",
         "what is 12 * 8", "15% of 200", "what can you do", "hello", "open definitely-not-an-app",
         "confirm", "cancel",
+        # real Windows dictation shapes heard during the audio test
+        "a open notepad", "assistance status", "lightly in 1 minute to take a break",
     ]
     out = []
     for s in samples:
         c = parse_command(s)
         out.append({"text": s, "action": c["action"], "args": c["args"], "say": c["say"][:70], "confirm": c["confirm"]})
     wakes = []
-    for w in ["Aura open notepad", "hey aura volume up", "Aura", "jarvis take a screenshot", "open notepad", "ora screenshot lo"]:
+    for w in ["Aura open notepad", "hey aura volume up", "Aura", "jarvis take a screenshot", "open notepad", "ora screenshot lo",
+              "Or at open notepad", "or a system status", "Or remind me in 1 minute", "Or at", "a open notepad",
+              "or lightly in 1 minute to take a break"]:
         is_w, rest = wake_split(w)
         wakes.append({"text": w, "wake": is_w, "rest": rest})
     print(json.dumps({"commands": out, "wakes": wakes}, ensure_ascii=False, indent=1))
@@ -977,7 +1003,12 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--selftest" in argv:
         return selftest()
-    return run_gui()
+    wav = None
+    if "--wav" in argv:
+        i = argv.index("--wav")
+        if i + 1 < len(argv):
+            wav = argv[i + 1]
+    return run_gui(wav_path=wav)
 
 
 if __name__ == "__main__":

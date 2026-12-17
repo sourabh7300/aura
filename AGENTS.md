@@ -414,7 +414,18 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  52 checks). Service worker cache is `aura-shell-v12`.
+  55 checks). Service worker cache is `aura-shell-v12`.
+- Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
+  WAV through the same System.Speech dictation engine (then prints `EOF`), and
+  `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
+  This was used to test real speech: "Aura" wake then "open notepad", "system status"
+  and "remind me in 1 minute to take a break" (jobs 1 → 0, `/health` `jobsRan` 0 → 1).
+  Windows dictation heard the wake word as "Or at" / "or a" / "or" and commands as
+  "a open notepad", "assistance status", "lightly in 1 minute to take a break"; the
+  parser now accepts those shapes: `WAKE_RE` has the dictation variants (longest
+  first), `parse_command` strips a leading filler word, "assistance status" maps to
+  `system_status`, and `lightly|remind me in <time> to <task>` maps to `add_job`.
+  `/health` now also reports `jobsRan` (count of fired jobs, no titles).
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with

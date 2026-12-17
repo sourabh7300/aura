@@ -965,6 +965,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
             "roots": [str(r) for r in allowed_roots()],
             "auth": "required" if STATE["token"] else "off",
             "jobs": len(_load_jobs()),
+            "jobsRan": len(JOBS_LOG),
             "voice": STATE.get("voice") or {"online": False},
             "remote": {"enabled": bool(STATE.get("lan")), "ip": lan_ip() if STATE.get("lan") else "", "port": STATE.get("port", 8765)},
         })
