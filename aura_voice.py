@@ -40,9 +40,17 @@ import aura_bridge as bridge  # noqa: E402
 
 # Windows' dictation grammar hears the spoken name "Aura" in several ways —
 # "aura", "ora", "or a", "or at" — so all common shapes count as the wake word.
-WAKE_RE = re.compile(r"^(?:(?:hey|ok|okay|oye|suno)\s+)?(aura|aur|oura|ora|aara|aaroh|ara|jarvis|jarvish|or at|or a|or|जार्विस|ओरा|ऑरा)\b[\s,:!.\-।]*(.*)$", re.I)
+WAKE_RE = re.compile(r"^(?:(?:hey|ok|okay|oye|suno)\s+)?(aura|aur|oura|ora|are|aara|aaroh|ara|jarvis|jarvish|or at|or a|or|जार्विस|ओरा|ऑरा)\b[\s,:!.\-।]*(.*)$", re.I)
 
-HELP_TEXT = """WHAT YOU CAN SAY OR TYPE
+HELP_TEXT = """HOW TO TALK TO AURA
+  Always active is ON by default: just speak a command, boss. No wake word needed.
+  Say "Aura" or press the big "Tap to talk" button at any time (tap works in any mode).
+  Say "stop listening" to pause; say "Aura" or tap Talk to wake again.
+  Aura ignores its own voice while it is speaking and ignores chatter that is not a command.
+
+Greetings and updates
+  hello / hello boss / hi / hi boss / good morning / good evening
+  how are you  |  thank you  |  who are you  |  what's new  |  work update  |  what can you do
 
 Open things
   open notepad / calculator / paint / files / settings / browser
@@ -98,6 +106,8 @@ QUICK = [
     ("Show desktop", "show desktop"),
     ("System status", "system status"),
     ("Lock", "lock computer"),
+    ("Hello boss", "hello boss"),
+    ("Updates", "what's new"),
 ]
 
 
@@ -107,7 +117,7 @@ def _cfg_path() -> Path:
 
 
 def load_cfg() -> dict:
-    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False, "lan": True}
+    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False, "lan": True, "always_active": True}
     try:
         data = json.loads(_cfg_path().read_text(encoding="utf-8"))
         if isinstance(data, dict):
@@ -164,11 +174,26 @@ def _duration_seconds(phrase: str) -> int | None:
 
 
 def wake_split(text: str) -> tuple[bool, str]:
-    """True + rest when the sentence starts with the wake word."""
-    m = WAKE_RE.match(str(text or "").strip())
-    if not m:
-        return False, ""
-    return True, (m.group(2) or "").strip(" ,.!?।")
+    """True + rest when the sentence starts with the wake word.
+
+    Dictation can produce a doubled wake ("Or are lightly in 5 seconds ...", where
+    "Or" is one hearing of Aura and "are" the next), so leading wake-like words are
+    stripped up to three times before the command remains.
+    """
+    cur = str(text or "").strip()
+    rest = ""
+    woke = False
+    for _ in range(3):
+        m = WAKE_RE.match(cur)
+        if not m:
+            break
+        woke = True
+        rest = (m.group(2) or "").strip(" ,.!?।")
+        nxt = rest
+        if not nxt or nxt == cur:
+            break
+        cur = nxt
+    return (woke, rest) if woke else (False, "")
 
 
 def eval_math(src: str) -> float | None:
@@ -218,12 +243,29 @@ def parse_command(text: str) -> dict:
         return R("The time is " + time.strftime("%I:%M %p").lstrip("0"))
     if re.search(r"\b(what('s| is)? (the |today's )?date|what day is it|aaj ki date|tareekh)\b", t) and len(t.split()) <= 6:
         return R("Today is " + time.strftime("%A, %d %B %Y").lstrip("0"))
-    if re.match(r"^(hello|hi|hey|namaste|namaskar|hey aura|hi aura|hello aura|नमस्ते)$", t):
-        return R("Hello. I am AURA. Say Aura, then open notepad, or ask what can you do.")
-    if re.search(r"\b(help|what can you do|commands|kya kar sakte ho|madad)\b", t):
-        return R("I can open any installed app, open websites and folders, control volume and media, control windows, take a screenshot, read and set the clipboard, type text, press keys, lock, sleep, restart or shut down with confirmation, search files, do maths, and set reminders. Ask what can you do in the window for the full list.")
+    # greetings and polite small talk ("hello boss" and friends)
+    if re.match(r"^(?:hello|hi|hey|namaste|namaskar|good morning|good afternoon|good evening)(?:\s+(?:aura|boss|sir|there))*$", t):
+        if t.startswith("good morning"):
+            return R("Good morning, boss. I am Aura. How can I help you today?")
+        if t.startswith("good afternoon"):
+            return R("Good afternoon, boss. I am Aura. How can I help you today?")
+        if t.startswith("good evening"):
+            return R("Good evening, boss. I am Aura. How can I help you today?")
+        return R("Hello boss. I am Aura. How can I help you today?")
+    if re.match(r"^(?:how are you|how are you doing|how('s| is) it going|kaise ho|kaisi ho|kya haal|kya haal hai)(?:\s+(?:aura|boss|sir))?$", t):
+        return R("I am doing well, boss. Thank you for asking. How can I help you today?")
+    if re.match(r"^(?:thank you|thanks|thank u|thank you so much|thanks a lot|shukriya|dhanyavad)(?:\s+(?:aura|boss|sir))?$", t):
+        return R("You are welcome, boss. I am here whenever you need me.")
+    if re.match(r"^(?:who are you|what is your name|what's your name|introduce yourself|tum kaun ho|tumhara naam kya hai)$", t):
+        return R("I am Aura, your desktop assistant, boss. I can open apps, control sound, windows and this computer, set reminders, search files and answer your questions.")
+    if re.search(r"\b(help|what can you do|commands|kya kar sakte ho|madad|features)\b", t):
+        return R("I can open any installed app, open websites and folders, control volume and media, control windows, take a screenshot, read and set the clipboard, type text, press keys, lock, sleep, restart or shut down with confirmation, search files, do maths, and set reminders, boss. Ask what's new for the latest updates, or open Help in the window for the full list.")
+    if re.search(r"\b(work update|daily update|give me an update|give me the update|brief me|status update|computer update|what's the status|whats the status|kaam ka update)\b", t):
+        return R("Let me check your computer for the update, boss.", "system_status")
+    if re.search(r"\b(what's new|whats new|what is new|updates?|what changed|new features?|kya naya|kya naya hai|latest news|changelog)\b", t) and len(t.split()) <= 6:
+        return R("Here is your update, boss. Aura now listens in always active mode, so you can just speak. It wakes on Aura or on the Talk button, opens any installed app, controls volume, windows, typing and power, searches files, sets reminders, works from your phone on the same Wi-Fi, and answers you in a polite voice.")
     if re.search(r"\b(goodbye|stop listening|go to sleep|sleep now|so jao|band karo sunna)\b", t) and len(t.split()) <= 5:
-        return R("Standing by. Say Aura to wake me.", "deactivate")
+        return R("Standing by, boss. Say Aura or tap the Talk button to wake me.", "deactivate")
 
     # confirmation words are handled by the window; here they are plain replies
     if t in ("confirm", "confirm it", "yes", "yes do it", "haan", "ha kar do", "कर दो", "हाँ"):
@@ -305,7 +347,7 @@ def parse_command(text: str) -> dict:
 
     # lock screen
     if re.search(r"\b(lock (the )?(computer|screen|pc|laptop)|lock it|lock|computer lock karo|lock karo|lock kar do)\b", t) and len(t.split()) <= 6:
-        return R("Locking the computer.", "lock_screen")
+        return R("Locking the computer, boss.", "lock_screen")
 
     # media and volume
     if re.search(r"\b(volume up|increase volume|louder|turn it up|volume badhao|aawaz badhao|volume zyada)\b", t):
@@ -331,7 +373,7 @@ def parse_command(text: str) -> dict:
 
     # screenshot
     if re.search(r"\b(take a screenshot|screenshot|capture (the )?screen|screen shot|screenshot lo|screenshot le|screen capture)\b", t):
-        return R("Screenshot saved.", "screenshot")
+        return R("Screenshot saved, boss.", "screenshot")
 
     # clipboard
     if re.search(r"\b(what('s| is)? on my clipboard|read (the )?clipboard|clipboard padho|clipboard kya hai)\b", t) and not t.startswith("copy"):
@@ -416,11 +458,11 @@ def parse_command(text: str) -> dict:
             return R("Opening screenshots.", "open_folder", {"path": str(root / "screenshots")})
         if re.match(r"^(https?://|www\.)", target) or re.match(r"^[a-z0-9-]+\.(com|in|org|net|io|dev|co|ai|app|me|edu|gov)(/.*)?$", target):
             url = target if target.startswith("http") else "https://" + target
-            return R("Opening " + target + ".", "open_url", {"url": url})
+            return R("Opening " + target + " for you, boss.", "open_url", {"url": url})
         app = bridge.APP_ALIASES.get(target, target)
-        return R("Opening " + target + ".", "open_app", {"app": app})
+        return R("Opening " + target + " for you, boss.", "open_app", {"app": app})
 
-    return R("I did not catch a command for that. Say what can you do for the full list, or try: open notepad, volume up, take a screenshot.")
+    return R("Sorry boss, I did not catch a command in that. Say what can you do for the full list, or try: open notepad, volume up, or take a screenshot.")
 
 
 # --------------------------------------------------------------------------- #
@@ -447,7 +489,7 @@ def _fmt_status() -> str:
             bits.append("battery " + val + "%")
     except Exception:
         pass
-    return ("This computer: " + ", ".join(bits) + ".") if bits else "System status is available but PowerShell did not answer."
+    return ("Here is your computer status, boss. " + ", ".join(bits) + ".") if bits else "Sorry boss, system status is available but PowerShell did not answer."
 
 
 def execute(cmd: dict) -> str:
@@ -503,7 +545,7 @@ def execute(cmd: dict) -> str:
             r = bridge.act_add_job(a)
             job = r.get("job") or {}
             when = time.strftime("%I:%M %p", time.localtime(int(job.get("at", 0)) / 1000)).lstrip("0")
-            return "Reminder set for " + when + ": " + str(job.get("title") or "")
+            return "Done boss, reminder set for " + when + ": " + str(job.get("title") or "")
         elif action == "note":
             r = bridge.act_create_note(a)
             return "Note saved at " + str(r.get("path") or "")
@@ -516,10 +558,10 @@ def execute(cmd: dict) -> str:
     return cmd.get("say") or "Done."
 
 
-def speak(text: str, muted: bool = False) -> None:
+def speak(text: str, muted: bool = False):
     if muted:
-        return
-    bridge._speak(str(text or "")[:300])
+        return None
+    return bridge._speak(str(text or "")[:300])
 
 
 # --------------------------------------------------------------------------- #
@@ -576,7 +618,9 @@ def run_gui(wav_path: str | None = None) -> int:
     root.attributes("-topmost", bool(cfg.get("always_top")))
 
     BG, CARD, FG, DIM, ACC, GOOD, WARN = "#0b1119", "#101b26", "#e6f4ff", "#8fa8ba", "#3fd2ff", "#54e39b", "#ffb86b"
-    state = {"proc": None, "active_until": 0.0, "want_listen": False, "mute": bool(cfg.get("mute")),
+    state = {"proc": None, "active_until": 0.0, "tap_until": 0.0, "speaking_until": 0.0,
+             "always_active": bool(cfg.get("always_active", True)), "always_paused": False, "greeted": False,
+             "want_listen": False, "mute": bool(cfg.get("mute")),
              "pending": None, "last_heard": "", "last_reply": "", "wav_mode": bool(wav_path)}
     q: queue.Queue = queue.Queue()
 
@@ -607,7 +651,7 @@ def run_gui(wav_path: str | None = None) -> int:
     heard_var = tk.StringVar(value="—")
     tk.Label(card, textvariable=heard_var, font=("Segoe UI", 13, "bold"), fg=FG, bg=CARD, wraplength=690, justify="left").pack(anchor="w", padx=12, pady=(0, 6))
     tk.Label(card, text="AURA", font=("Segoe UI", 8, "bold"), fg=DIM, bg=CARD).pack(anchor="w", padx=12)
-    reply_var = tk.StringVar(value="Ready. Press Start listening and say “Aura”, or type a command below.")
+    reply_var = tk.StringVar(value="Hello boss. Aura is ready. Just speak your command, say “Aura”, or tap Talk.")
     tk.Label(card, textvariable=reply_var, font=("Segoe UI", 12), fg=ACC, bg=CARD, wraplength=690, justify="left").pack(anchor="w", padx=12, pady=(0, 10))
 
     # ---------- log ----------
@@ -647,6 +691,7 @@ def run_gui(wav_path: str | None = None) -> int:
     def save_settings():
         cfg["mute"] = bool(state["mute"])
         cfg["always_top"] = bool(top_var.get())
+        cfg["always_active"] = bool(state["always_active"])
         save_cfg(cfg)
 
     top_var = tk.BooleanVar(value=bool(cfg.get("always_top")))
@@ -680,7 +725,9 @@ def run_gui(wav_path: str | None = None) -> int:
         cb_btn.pack(side="right", padx=(8, 0))
 
     def update_voice_state(**kw):
-        v = {"online": True, "listening": bool(state["want_listen"]), "active": time.time() <= state["active_until"],
+        now = time.time()
+        v = {"online": True, "listening": bool(state["want_listen"]), "active": (now <= state["active_until"] or now <= state["tap_until"]),
+             "alwaysActive": bool(state["always_active"] and not state["always_paused"]),
              "lastHeard": state["last_heard"], "lastReply": state["last_reply"], "updatedAt": int(time.time() * 1000)}
         v.update(kw)
         bridge.STATE["voice"] = v
@@ -694,13 +741,39 @@ def run_gui(wav_path: str | None = None) -> int:
             reply_var.set(reply)
         update_voice_state()
 
+    def chime(kind="wake"):
+        if state["mute"] or os.name != "nt":
+            return
+        try:
+            import winsound
+            if kind == "wake":
+                winsound.Beep(880, 70)
+                winsound.Beep(1245, 110)
+            else:
+                winsound.Beep(660, 70)
+        except Exception:
+            pass
+
     def say(text, log_it=True):
         text = str(text or "").strip()
         if not text:
             return
         if log_it:
             add_log("AURA: " + text)
-        speak(text, state["mute"])
+        proc = speak(text, state["mute"])
+        if proc is not None:
+            # ignore the microphone while Aura's own voice is playing (it is not a command)
+            state["speaking_until"] = time.time() + 25.0
+
+            def _watch_speech(p=proc):
+                try:
+                    p.wait(timeout=30)
+                except Exception:
+                    pass
+                time.sleep(0.35)
+                state["speaking_until"] = 0.0
+
+            threading.Thread(target=_watch_speech, daemon=True).start()
         show_exchange(None, text)
 
     def show_help():
@@ -758,6 +831,8 @@ def run_gui(wav_path: str | None = None) -> int:
             return {"say": cmd.get("say") or "", "action": cmd.get("action"), "args": cmd.get("args")}
         if cmd.get("action") == "deactivate":
             state["active_until"] = 0.0
+            state["tap_until"] = 0.0
+            state["always_paused"] = True
             update_voice_state(active=False)
         reply = execute(cmd)
         say(reply)
@@ -828,26 +903,40 @@ def run_gui(wav_path: str | None = None) -> int:
         now = time.time()
         is_wake, rest = wake_split(text)
         if is_wake:
-            state["active_until"] = now + 12
-            update_voice_state(active=True)
+            state["always_paused"] = False
+            state["tap_until"] = 0.0
             if rest:
                 state["active_until"] = 0.0
                 handle_command(rest, True)
             else:
-                set_status("Listening — yes?", GOOD)
-                say("Yes?", log_it=False)
-                add_log("Wake word heard.")
+                state["active_until"] = now + 12
+                chime("wake")
+                update_voice_state(active=True)
+                set_status("Listening, boss — go ahead", GOOD)
+                say("Yes boss?", log_it=False)
+                add_log("Wake word heard. Listening for your command.")
             return
-        if now <= state["active_until"]:
-            state["active_until"] = 0.0
-            update_voice_state(active=False)
-            handle_command(text, True)
+        if now < state.get("speaking_until", 0) and now > state["tap_until"]:
+            add_log("(ignored while Aura was speaking) " + text)
             return
         if state["pending"] and now - state["pending"]["at"] <= 20:
             handle_command(text, True)
             return
+        if now <= state["active_until"] or now <= state["tap_until"]:
+            state["active_until"] = 0.0
+            state["tap_until"] = 0.0
+            update_voice_state(active=False)
+            handle_command(text, True)
+            return
+        if state["always_active"] and not state["always_paused"]:
+            cmd = parse_command(text)
+            if cmd.get("action") == "none" and "did not catch" in str(cmd.get("say") or "").lower():
+                add_log("(heard, no command) " + text)
+                return
+            handle_command(text, True)
+            return
         add_log("(heard, waiting for wake word) " + text)
-        show_exchange(text + "  (say Aura first)", None)
+        show_exchange(text + "  (say Aura or tap Talk)", None)
 
     def poll_queue():
         try:
@@ -867,9 +956,16 @@ def run_gui(wav_path: str | None = None) -> int:
                     set_status("Audio test finished", DIM)
                     add_log("Audio test finished (WAV reached the end).")
                 elif line.startswith("READY"):
-                    set_status("Listening — say “Aura”", GOOD)
-                    add_log("Mic ready. Say “Aura”, then a command like “open notepad”.")
                     update_voice_state(listening=True)
+                    if state["always_active"] and not state["always_paused"]:
+                        set_status("Always active — just speak, boss", GOOD)
+                        add_log("Mic ready. Always active: just say your command, or say “Aura” first.")
+                    else:
+                        set_status("Listening — say “Aura” or tap Talk", GOOD)
+                        add_log("Mic ready. Say “Aura” or tap Talk, then your command.")
+                    if not state["greeted"]:
+                        state["greeted"] = True
+                        root.after(450, greet_boss)
                 elif line.startswith("ERROR"):
                     set_status("Mic error — see log", WARN)
                     add_log(line)
@@ -880,14 +976,17 @@ def run_gui(wav_path: str | None = None) -> int:
                     add_log(line)
         except queue.Empty:
             pass
-        # active window countdown
+        # active / tap window countdown
         if state["active_until"] and time.time() > state["active_until"]:
             state["active_until"] = 0.0
             update_voice_state(active=False)
             if state["want_listen"]:
-                set_status("Listening — say “Aura”", GOOD)
+                if state["always_active"] and not state["always_paused"]:
+                    set_status("Always active — just speak, boss", GOOD)
+                else:
+                    set_status("Listening — say “Aura” or tap Talk", GOOD)
         elif state["active_until"] and state["want_listen"]:
-            set_status("Active — listening for your command", ACC)
+            set_status("Listening, boss — go ahead", ACC)
         # pending confirmation countdown
         if state["pending"] and time.time() - state["pending"]["at"] > 20:
             state["pending"] = None
@@ -904,11 +1003,62 @@ def run_gui(wav_path: str | None = None) -> int:
         b.pack(side="left", padx=(0, 8))
         return b
 
-    toggle_btn = mkbtn(btns, "Start listening", lambda: (stop_mic(True) if state["want_listen"] and state["proc"] and state["proc"].poll() is None else start_mic()), bg="#0f6f9c", fg="#04121b")
+    def greet_boss():
+        text = "Hello boss. I am Aura. I am listening. Just tell me what you need, or tap Talk."
+        if state["wav_mode"]:
+            add_log("AURA: " + text)
+            return
+        chime("wake")
+        say(text)
+
+    def tap_to_talk():
+        if not (state["proc"] and state["proc"].poll() is None):
+            start_mic(auto=True)
+        state["always_paused"] = False
+        state["active_until"] = 0.0
+        state["speaking_until"] = 0.0
+        state["tap_until"] = time.time() + 15
+        chime("wake")
+        set_status("Listening, boss — speak now", ACC)
+        reply_var.set("Listening, boss. Say your command.")
+        add_log("Tap to talk: listening for your command.")
+        update_voice_state(active=True)
+
+    def refresh_always_btn():
+        if state["always_active"]:
+            always_btn.configure(text="Always active: ON", bg="#125a3a", fg="#eafff4")
+        else:
+            always_btn.configure(text="Always active: OFF", bg="#2a2f3a", fg=DIM)
+
+    def toggle_always():
+        state["always_active"] = not state["always_active"]
+        state["always_paused"] = False
+        cfg["always_active"] = state["always_active"]
+        save_cfg(cfg)
+        refresh_always_btn()
+        add_log("Always active mode " + ("ON — just speak, no wake word needed." if state["always_active"] else "OFF — say Aura or tap Talk first."))
+        if state["want_listen"]:
+            set_status("Always active — just speak, boss" if state["always_active"] else "Listening — say “Aura” or tap Talk", GOOD)
+        update_voice_state()
+
+    # big row: the two buttons that matter most
+    big_row = tk.Frame(root, bg=BG)
+    big_row.pack(fill="x", padx=16, pady=(4, 6))
+    tk.Button(big_row, text="●  Tap to talk", command=tap_to_talk, bg="#0f6f9c", fg="#04121b",
+              activebackground="#1aa0d8", activeforeground="#04121b", relief="flat",
+              font=("Segoe UI", 13, "bold"), padx=20, pady=12).pack(side="left", padx=(0, 8))
+    always_btn = tk.Button(big_row, text="Always active: ON", command=toggle_always, bg="#125a3a", fg="#eafff4",
+                           activebackground="#1a7a50", activeforeground="#fff", relief="flat",
+                           font=("Segoe UI", 11, "bold"), padx=16, pady=12)
+    always_btn.pack(side="left", padx=(0, 8))
+    tk.Label(big_row, text="Tap Talk, or just speak when Always active is ON", font=("Segoe UI", 9), fg=DIM, bg=BG).pack(side="left")
+
+    toggle_btn = mkbtn(btns, "Mic off", lambda: (stop_mic(True) if state["want_listen"] and state["proc"] and state["proc"].poll() is None else start_mic()), bg="#122331", fg=FG)
     mkbtn(btns, "Help", show_help)
-    mkbtn(btns, "Test voice", lambda: say("AURA desktop is ready."))
+    mkbtn(btns, "Test voice", lambda: say("Hello boss. Aura desktop is ready."))
     mkbtn(btns, "Copy token", copy_token)
     mkbtn(btns, "Copy phone link", copy_phone_link, bg="#125a3a")
+    refresh_always_btn()
 
     chips = tk.Frame(root, bg=BG)
     chips.pack(fill="x", padx=16, pady=(0, 6))
@@ -957,7 +1107,7 @@ def run_gui(wav_path: str | None = None) -> int:
 
     add_log(bridge_note)
     add_log("Token: " + cfg["token"] + " — paste it in Web AURA → Workbench → Desktop to use the same PC buttons and jobs there.")
-    add_log("Type a command below, press Help for the full list, or press Start listening and say “Aura”.")
+    add_log("Always active is " + ("ON: just speak a command, boss. " if state["always_active"] else "OFF: say “Aura” or tap Talk. ") + "Press Help for the full list.")
     update_voice_state()
     set_status("Ready", DIM)
     if cfg.get("voice_on", True):
@@ -984,6 +1134,10 @@ def selftest() -> int:
         "confirm", "cancel",
         # real Windows dictation shapes heard during the audio test
         "a open notepad", "assistance status", "lightly in 1 minute to take a break",
+        # greetings, updates and small talk
+        "hello boss", "hi aura", "good morning", "how are you", "thank you", "who are you",
+        "what's new", "work update", "stop listening",
+        "lightly in 5 seconds to stretch",
     ]
     out = []
     for s in samples:
@@ -992,7 +1146,8 @@ def selftest() -> int:
     wakes = []
     for w in ["Aura open notepad", "hey aura volume up", "Aura", "jarvis take a screenshot", "open notepad", "ora screenshot lo",
               "Or at open notepad", "or a system status", "Or remind me in 1 minute", "Or at", "a open notepad",
-              "or lightly in 1 minute to take a break"]:
+              "or lightly in 1 minute to take a break", "are lightly in 5 seconds to stretch",
+              "Or are lightly in 5 seconds to stretch"]:
         is_w, rest = wake_split(w)
         wakes.append({"text": w, "wake": is_w, "rest": rest})
     print(json.dumps({"commands": out, "wakes": wakes}, ensure_ascii=False, indent=1))
