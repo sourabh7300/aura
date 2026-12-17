@@ -20,9 +20,9 @@ try {
     'good morning', 'good evening', 'how are you', 'thank you', 'what can you do', 'what is new', 'whats new',
     'open notepad', 'open calculator', 'open paint', 'open browser', 'open chrome', 'open settings', 'open explorer',
     'open downloads', 'open spotify', 'open whatsapp', 'close window', 'show desktop', 'switch window', 'task manager',
-    'take a screenshot', 'volume up', 'volume down', 'set volume to 50', 'mute', 'play', 'pause', 'next track',
-    'system status', 'work update', 'what time is it', 'what is the date', 'search files', 'lock computer',
-    'stop listening', 'cancel', 'confirm', 'help'
+    'take a screenshot', 'volume up', 'volume down', 'next track',
+    'system status', 'work update', 'what time is it', 'what is the date', 'lock computer',
+    'stop listening'
   )
   $choices = New-Object System.Speech.Recognition.Choices
   foreach ($p in $phrases) { $choices.Add($p) }
@@ -42,7 +42,13 @@ try {
   while ($true) {
     try {
       $result = $engine.Recognize([TimeSpan]::FromSeconds(12))
-      if ($result -and $result.Text) { $out.WriteLine('HEARD ' + $result.Text); continue }
+      if ($result -and $result.Text) {
+        # low-confidence guesses are room noise, not speech: do not send them
+        $conf = 0.0
+        try { $conf = [double]$result.Confidence } catch {}
+        if ($conf -ge 0.35 -and $result.Text.Length -ge 2) { $out.WriteLine('HEARD ' + $result.Text) }
+        continue
+      }
       if ($eof) { break }
     } catch {
       if ($eof) { break }

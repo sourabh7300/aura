@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  60 checks). Service worker cache is `aura-shell-v12`.
+  64 checks). Service worker cache is `aura-shell-v12`.
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -428,12 +428,20 @@ practice, and explain every small step when the learner is stuck.
   `/health` now also reports `jobsRan` (count of fired jobs, no titles).
 - Always active, Tap to talk and a polite voice (17 Dec 2026, same request): the
   Aura Desktop window has a big "Tap to talk" button (chimes, listens for the next
-  command for 15 s, works in any mode) and an "Always active: ON/OFF" toggle (default
-  ON, saved as `always_active` in `desktop.json`). In always active mode every heard
-  sentence goes to `parse_command`; chatter that is not a command is logged, not
-  answered. While Aura's own voice is playing, heard text is ignored (until the speech
-  process exits plus 0.35 s) so the mic never hears Aura as a command; tap or wake
-  overrides that. On the first READY the window greets "Hello boss. I am Aura...".
+  command for 15 s, works in any mode) and an "Always active: ON/OFF" toggle. Since
+  the 17 Dec evening fix (owner: "baar baar screen par aa raha hai mere bina bole") it
+  is **OFF by default** and an old saved `always_active: true` config migrates once to
+  OFF (`cfg_version: 3` in `desktop.json`, migration keeps the token). Noise guards:
+  `aura-listener.ps1` drops results with Confidence < 0.35, short (< 2 chars) text and
+  risky one-word grammar entries (play, pause, mute, help, cancel, confirm); generic
+  wake tokens "or" / "are" only count when followed by another wake token or a real
+  command ("Or I open notepad" yes, "or something random" no); when not woken the
+  window logs the phrase quietly and does NOT change the heard/reply card or speak;
+  the start-up greeting "Hello boss. I am Aura..." is on-screen only (never spoken);
+  while Aura's own voice is playing, heard text is ignored (until the speech process
+  exits plus 0.35 s) so the mic never hears Aura as a command; tap or wake overrides
+  that. In always active mode every heard sentence goes to `parse_command`; chatter
+  that is not a command is logged, not answered.
   Greetings and small talk answer politely: hello/hi/hello boss/good morning,
   how are you, thank you, who are you, what's new (feature summary), work update
   (runs `system_status`), stop listening (pauses always-active until the wake word,
@@ -442,7 +450,11 @@ practice, and explain every small step when the learner is stuck.
   `bridge._speak` now selects Microsoft Zira Desktop (female) when present, rate -1,
   volume 100, and returns the speech process so the window can clear its mic guard.
   `wake_split` strips up to three leading wake-like words so doubled dictation like
-  "Or are lightly in 5 seconds to stretch" still leaves the reminder.
+  "Or are lightly in 5 seconds to stretch" still leaves the reminder; the filler strip
+  in `parse_command` also removes a leading "i" ("Or I open notepad"). Audio test
+  rerun: noise phrases ("or something random", "are you okay", "the weather is nice
+  today", "can you pass the salt") caused zero actions and no speech; "Aura open
+  notepad" opened Notepad from wake mode with always-active OFF.
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with

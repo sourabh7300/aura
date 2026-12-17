@@ -43,10 +43,11 @@ import aura_bridge as bridge  # noqa: E402
 WAKE_RE = re.compile(r"^(?:(?:hey|ok|okay|oye|suno)\s+)?(aura|aur|oura|ora|are|aara|aaroh|ara|jarvis|jarvish|or at|or a|or|जार्विस|ओरा|ऑरा)\b[\s,:!.\-।]*(.*)$", re.I)
 
 HELP_TEXT = """HOW TO TALK TO AURA
-  Always active is ON by default: just speak a command, boss. No wake word needed.
-  Say "Aura" or press the big "Tap to talk" button at any time (tap works in any mode).
+  Default mode: say "Aura" first, OR press the big "Tap to talk" button, then give a command.
+  Aura does not answer background noise or chatter on its own.
+  Always active is OFF by default. Turn it ON only when you want to speak commands with no wake word.
   Say "stop listening" to pause; say "Aura" or tap Talk to wake again.
-  Aura ignores its own voice while it is speaking and ignores chatter that is not a command.
+  Aura ignores its own voice while it is speaking and ignores low-confidence sound.
 
 Greetings and updates
   hello / hello boss / hi / hi boss / good morning / good evening
@@ -117,13 +118,25 @@ def _cfg_path() -> Path:
 
 
 def load_cfg() -> dict:
-    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False, "lan": True, "always_active": True}
+    cfg = {"token": "", "voice_on": True, "mute": False, "always_top": False, "lan": True, "always_active": False, "cfg_version": 3}
+    data = {}
     try:
-        data = json.loads(_cfg_path().read_text(encoding="utf-8"))
-        if isinstance(data, dict):
+        raw_data = json.loads(_cfg_path().read_text(encoding="utf-8"))
+        if isinstance(raw_data, dict):
+            data = raw_data
             cfg.update({k: data[k] for k in cfg if k in data})
     except (OSError, ValueError):
         pass
+    # v2: always-active is OFF by default. Migrate an old config once so a saved
+    # "true" from v1 does not keep answering background sounds.
+    try:
+        old_version = int(data.get("cfg_version") or 1)
+    except (TypeError, ValueError):
+        old_version = 1
+    if old_version < 3:
+        cfg["always_active"] = False
+        cfg["cfg_version"] = 3
+        save_cfg(cfg)
     if not cfg.get("token"):
         cfg["token"] = secrets.token_urlsafe(18)
         save_cfg(cfg)
@@ -183,16 +196,28 @@ def wake_split(text: str) -> tuple[bool, str]:
     cur = str(text or "").strip()
     rest = ""
     woke = False
+    generic = {"or", "are"}
     for _ in range(3):
         m = WAKE_RE.match(cur)
         if not m:
             break
+        token = m.group(1).lower()
+        cand = (m.group(2) or "").strip(" ,.!?।")
+        if token in generic:
+            # "or" / "are" are normal English words too: only count them as the wake
+            # word when followed by another wake token or a real command, never for
+            # random background talk.
+            if not cand:
+                break
+            if not WAKE_RE.match(cand):
+                c = parse_command(cand)
+                if c.get("action") == "none" and "did not catch" in str(c.get("say") or "").lower():
+                    break
         woke = True
-        rest = (m.group(2) or "").strip(" ,.!?।")
-        nxt = rest
-        if not nxt or nxt == cur:
+        rest = cand
+        if not rest or rest == cur:
             break
-        cur = nxt
+        cur = rest
     return (woke, rest) if woke else (False, "")
 
 
@@ -225,7 +250,7 @@ def parse_command(text: str) -> dict:
     """Turn one spoken/typed sentence into an action. Pure: no side effects."""
     raw = str(text or "").strip()
     # dictation often puts a filler syllable in front of a command ("a open notepad")
-    raw = re.sub(r"^(?:(?:a|uh|um|ah|eh|hmm)\s+)+", "", raw, flags=re.I)
+    raw = re.sub(r"^(?:(?:a|i|uh|um|ah|eh|hmm)\s+)+", "", raw, flags=re.I)
     t = re.sub(r"\s+", " ", raw).strip().lower().strip(" .!?।")
     out = {"say": "", "action": "none", "args": {}, "confirm": False}
     if not t:
@@ -619,7 +644,7 @@ def run_gui(wav_path: str | None = None) -> int:
 
     BG, CARD, FG, DIM, ACC, GOOD, WARN = "#0b1119", "#101b26", "#e6f4ff", "#8fa8ba", "#3fd2ff", "#54e39b", "#ffb86b"
     state = {"proc": None, "active_until": 0.0, "tap_until": 0.0, "speaking_until": 0.0,
-             "always_active": bool(cfg.get("always_active", True)), "always_paused": False, "greeted": False,
+             "always_active": bool(cfg.get("always_active", False)), "always_paused": False, "greeted": False,
              "want_listen": False, "mute": bool(cfg.get("mute")),
              "pending": None, "last_heard": "", "last_reply": "", "wav_mode": bool(wav_path)}
     q: queue.Queue = queue.Queue()
@@ -935,8 +960,8 @@ def run_gui(wav_path: str | None = None) -> int:
                 return
             handle_command(text, True)
             return
-        add_log("(heard, waiting for wake word) " + text)
-        show_exchange(text + "  (say Aura or tap Talk)", None)
+        # not woken: stay quiet on screen and in voice, just note it in the log
+        add_log("(heard, ignored — say Aura or tap Talk) " + text)
 
     def poll_queue():
         try:
@@ -1004,12 +1029,13 @@ def run_gui(wav_path: str | None = None) -> int:
         return b
 
     def greet_boss():
-        text = "Hello boss. I am Aura. I am listening. Just tell me what you need, or tap Talk."
-        if state["wav_mode"]:
-            add_log("AURA: " + text)
-            return
-        chime("wake")
-        say(text)
+        # A quiet, on-screen greeting only: Aura never speaks on its own at start-up.
+        text = "Hello boss. I am Aura. Say “Aura” or tap Talk, then tell me what you need."
+        if state["always_active"] and not state["always_paused"]:
+            text = "Hello boss. I am Aura. Always active is on, so just speak your command, or tap Talk."
+        add_log("AURA: " + text)
+        if not state["last_reply"]:
+            reply_var.set(text)
 
     def tap_to_talk():
         if not (state["proc"] and state["proc"].poll() is None):
@@ -1051,7 +1077,7 @@ def run_gui(wav_path: str | None = None) -> int:
                            activebackground="#1a7a50", activeforeground="#fff", relief="flat",
                            font=("Segoe UI", 11, "bold"), padx=16, pady=12)
     always_btn.pack(side="left", padx=(0, 8))
-    tk.Label(big_row, text="Tap Talk, or just speak when Always active is ON", font=("Segoe UI", 9), fg=DIM, bg=BG).pack(side="left")
+    tk.Label(big_row, text="Say “Aura” or tap Talk. Always active stays OFF unless you turn it on", font=("Segoe UI", 9), fg=DIM, bg=BG).pack(side="left")
 
     toggle_btn = mkbtn(btns, "Mic off", lambda: (stop_mic(True) if state["want_listen"] and state["proc"] and state["proc"].poll() is None else start_mic()), bg="#122331", fg=FG)
     mkbtn(btns, "Help", show_help)
@@ -1138,6 +1164,8 @@ def selftest() -> int:
         "hello boss", "hi aura", "good morning", "how are you", "thank you", "who are you",
         "what's new", "work update", "stop listening",
         "lightly in 5 seconds to stretch",
+        # noise and normal talk must not wake Aura
+        "or something random", "are you okay", "or", "are", "i open notepad",
     ]
     out = []
     for s in samples:
@@ -1147,7 +1175,8 @@ def selftest() -> int:
     for w in ["Aura open notepad", "hey aura volume up", "Aura", "jarvis take a screenshot", "open notepad", "ora screenshot lo",
               "Or at open notepad", "or a system status", "Or remind me in 1 minute", "Or at", "a open notepad",
               "or lightly in 1 minute to take a break", "are lightly in 5 seconds to stretch",
-              "Or are lightly in 5 seconds to stretch"]:
+              "Or are lightly in 5 seconds to stretch", "or something random", "are you okay", "or", "are",
+              "the weather is nice today", "can you pass the salt", "Or I open notepad"]:
         is_w, rest = wake_split(w)
         wakes.append({"text": w, "wake": is_w, "rest": rest})
     print(json.dumps({"commands": out, "wakes": wakes}, ensure_ascii=False, indent=1))
