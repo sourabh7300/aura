@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 112 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 113 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, `tools/data-lane-check.js` (the Excel/CSV reader), backend `answer-guard`, `freshness`, `search-focus`,
@@ -362,6 +362,15 @@ practice, and explain every small step when the learner is stuck.
   composer prefilled with `quiz me on `), `support` (Settings, scroll + highlight the
   Support card) and `share` (shared text/link in the composer), beside vision/voice/code.
   `tools/ui-shell-check.js` asserts all three in headless Chrome (22 checks).
+- Offline Workbench (17 Dec 2026): Anna review v0.2.175 asked for essential
+  functionality that works without invoking AI or spending AI credits. `hook.html`
+  now injects `#aura-workbench` (a Tools tab plus a welcome-screen button) with seven
+  local tools: notes (same `aura_notes_v1` store), tasks (`aura_tasks_v1`), flashcards
+  (`aura_decks_v1`), focus timer, calculator (recursive-descent parser, no `eval`),
+  unit converter and a CSV/TSV table reader that totals columns on the device. None
+  of them calls `fetch`, a model key or the backend; AI stays optional in Chat.
+  `tools/workbench-check.js` drives every tool in headless Chrome (12 checks, suite
+  `ui · workbench (no AI)` in `verify.js`). Service worker cache is `aura-shell-v9`.
 - The Microsoft Store listing is live (15 Dec 2026): **AURA Assistant**, Store ID
   `9MTCTX1DBQ4H`, package v1.0.1.0, publisher Sourabh Singh. The Store badge in the
   README points to this listing. A new package version must be built again with

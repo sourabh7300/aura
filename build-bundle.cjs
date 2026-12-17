@@ -71,7 +71,7 @@ fs.writeFileSync('bundle/index.html', h);
    those keys in manifest.json, and `anna-app apps sync-meta` reads app.json first. */
 const manifest = {
   schema: 4,
-  system_prompt_addendum: "When the user wants to use AURA or launch the 3D holographic AI assistant, open the main view via open_app_view('main').",
+  system_prompt_addendum: "When the user wants to use AURA or launch the 3D holographic AI assistant, open the main view via open_app_view('main'). AURA also has a Workbench tab (notes, tasks, flashcards, focus timer, calculator, unit converter, CSV table reader) that works on the device with no AI call.",
   ui: {
     bundle: {
       format: "static-spa",
@@ -87,7 +87,7 @@ const manifest = {
     views: [
       {
         name: "main",
-        title: "AURA — Multimodal AI Assistant",
+        title: "AURA — AI Assistant and Offline Workbench",
         default: true,
         min_size: { w: 480, h: 360 },
         default_size: { w: 960, h: 640 },

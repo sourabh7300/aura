@@ -642,6 +642,7 @@
   /* Release notes, reached from the About card. Static text on purpose: no network, so
      the panel still opens offline and inside the installed app. */
   var WHATS_NEW = [
+    ["Workbench without AI", "A new Tools tab runs on this device with no model and no key: notes, a to-do list, flashcards with study mode, a focus timer, a safe calculator, a unit converter and a CSV table reader that totals columns locally."],
     ["Spreadsheet lane", "Drop an .xlsx, .csv or .tsv file and AURA computes the totals on the device: sums, means, min, max, group totals. Open table for filter, sort, paging and CSV export."],
     ["Privacy panel", "Settings \u2192 Your data lists every record this browser holds and erases it in two presses. No timer wipes anything on its own."],
     ["Live model check", "GET /v1/models names only live models; a retired id shows up as retired instead of becoming a failed answer."],
@@ -720,7 +721,7 @@
     card.innerHTML = '<h4>About AURA</h4>' +
       '<div class="row" style="border:0;padding:12px 0"><div><b>AURA Assistant</b>' +
       '<p id="auraAboutVer">Version 1.0.1.0' + (build ? ' \u00b7 build ' + esc(build) : '') +
-      '. Laptop-first workspace with a spreadsheet lane, live research and one privacy panel.</p></div></div>' +
+      '. Laptop-first workspace with an offline workbench, a spreadsheet lane, live research and one privacy panel. AI chat is optional.</p></div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">' +
         '<button class="b" type="button" id="auraWhatsNew">What\u2019s new</button>' +
         '<a class="b" style="' + link + '" href="https://apps.microsoft.com/detail/9MTCTX1DBQ4H" target="_blank" rel="noopener">Microsoft Store</a>' +
