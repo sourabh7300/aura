@@ -96,6 +96,54 @@ that bounces or asks not to be contacted.
 | Coding Ninjas | Edtech | contact@codingninjas.com (codingninjas.com/press-release) | Coding students, open MIT code to learn from |
 | Unacademy | Edtech | press@unacademy.com (unacademy.com/about) | Hinglish-first learning, low-connectivity tools |
 
+### Replies and second wave sent (18 Dec 2026)
+
+**Replies handled**
+
+- **LambdaTest / TestMu AI:** Pooja Sharma is on leave 15–19 Dec and asked urgent
+  contacts to go to Nikhil Saxena (`nikhils@testmuai.com`). Sent a personalised note
+  to Nikhil on 18 Dec referencing Pooja. Kavya Nair is on medical leave until
+  21 Dec; follow up after 21 Dec, not before.
+- **FOSS United Grants:** auto-ack says grant requests are reviewed every other
+  week. No human decision yet. Submit the official Project Grant form next; do
+  not count the auto-ack as approval.
+- **Duolingo Partnerships:** auto-reply says partnerships@ is not actively managed
+  and asks to complete their partnership form. Treat as a form lead, not a human
+  reply.
+- **Coding Ninjas, Postman, ToolJet, Coursera, Supabase:** ticket/auto
+  acknowledgements only (Coding Ninjas ticket #752592). No action until a human
+  replies.
+- **Bounces / blocks:** `admissions@scaler.com` (Scaler), `press@notion.com`
+  (Notion) and `press@codecademy.com` (Codecademy) failed or were blocked. Remove
+  them from follow-ups. No confirmed Notion contact yet.
+
+**International + referral emails sent 18 Dec 2026**
+
+| Company / target | Recipient | Why / official source | Follow-up |
+|---|---|---|---|
+| LambdaTest / TestMu AI (warm referral) | nikhils@testmuai.com | Pooja Sharma's out-of-office referral; official TestMu AI domain | 25 Dec |
+| DeepL | press@deepl.com | Official DeepL press page; language/voice overlap | 25 Dec |
+| Otter.ai | press@otter.ai | Official Otter press contact; voice assistant overlap | 25 Dec |
+| Mozilla | press@mozilla.com | Official Mozilla press center; privacy/open-web fit | 25 Dec |
+| Automattic | press@automattic.com | Official Automattic press page; open-web/privacy fit | 25 Dec |
+| Replit | press@replit.com | Official Replit newsroom press contact; student builders | 25 Dec |
+| HackerRank | press@hackerrank.com | HackerRank press release contact; coding students | 25 Dec |
+
+These are press or general inboxes. Each email asks for a forward to the
+partnerships, community or developer-relations team. Follow up once after 5–7
+days, then stop. One recipient per email; no BCC.
+
+**Credit programs to apply next (no cash, lower build cost)**
+
+| Program | Official link | Status |
+|---|---|---|
+| Sentry for Open Source | https://sentry.io/for/open-source/ | Ready; needs a free Sentry org |
+| JetBrains OSS licence | https://www.jetbrains.com/shop/eform/opensource | Ready; repo is public and MIT |
+| Cloudflare Project Alexandria | https://www.cloudflare.com/lp/project-alexandria/ | Check non-commercial OSS rules |
+| GitLab for Open Source | https://customers.gitlab.com/subscriptions/community_program/coupons/new | Check eligibility rules |
+| Netlify Open Source | https://opensource-form.netlify.com/ | Needs a Code of Conduct and Netlify link |
+| Docker-Sponsored OSS | https://www.docker.com/community/open-source/application | Check no-commercial-path rule |
+
 ### D. Creators and educators
 
 - YouTube / Instagram coding creators and college tech clubs: offer a 60-second demo
@@ -220,9 +268,10 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 
 | Date | Target | Channel | Contact | Status | Next follow-up |
 |---|---|---|---|---|---|
-| 18 Dec | FOSS United Project Grant | Email sent; form pending | grants@fossunited.org | Enquiry email sent 18 Dec — waiting for reply; submit form with `docs/aura-grant-applications.md` | 7 days after email |
-| 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Ready to submit (MIT + Sponsors active) | 7 days after submit |
-| 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 if no reply |
+| 18 Dec | FOSS United Project Grant | Email sent; form pending | grants@fossunited.org | Auto-ack received 18 Dec: reviewed every other week; submit official form with `docs/aura-grant-applications.md` | Submit form; follow up 7 days after submit |
+| 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Not submitted — browser signup hit Cloudflare check; needs owner to finish signup/org ID | Retry after owner check |
+| 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena | Follow up 25 Dec 2026 if no reply; skip bounced addresses |
+| 18 Dec | 7 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 |
 | | | | | | |
 
 ## 6. After a sponsor says yes

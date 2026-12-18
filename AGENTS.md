@@ -685,8 +685,27 @@ practice, and explain every small step when the learner is stuck.
 - Anna publish (18 Dec 2026): `node publish-all.js --force-anna` succeeded end to end
   on the new bundle/blob protocol (anna-app 0.1.77): 24 files, 2672.0 KB staged with
   POST /bundles + POST /blobs and bound to PUT /working, cut v0.2.181 from server
-  latest v0.2.180, submitted for review. App status is `pending_review`; release waits
+  latest v0.2.180, submitted for review.   App status is `pending_review`; release waits
   on Anna admin approval. Pages, Firebase, backend mirror and CORS all passed.
+- Growth, wealth and IP (18 Dec 2026): handled the first inbox replies and sent a
+  second outreach wave. LambdaTest's Pooja Sharma was on leave and referred Nikhil
+  Saxena (`nikhils@testmuai.com`) — emailed him. Sent six more international
+  emails from official press contacts: DeepL (`press@deepl.com`), Otter.ai
+  (`press@otter.ai`), Mozilla (`press@mozilla.com`), Automattic
+  (`press@automattic.com`), Replit (`press@replit.com`), HackerRank
+  (`press@hackerrank.com`). FOSS United sent an auto-ack (reviewed every other
+  week); Coding Ninjas/Postman/ToolJet/Coursera/Supabase are ticket acks;
+  Scaler, Notion and Codecademy bounced/blocked. Tracker and next steps live in
+  `docs/aura-sponsor-outreach.md`. New: `docs/aura-wealth-plan.md` (grants +
+  sponsors + paid setup/support; never ads or user data; daily 15-minute growth
+  and health routine), `docs/aura-sponsor-one-pager.md`, `docs/aura-ip-protection.md`,
+  `TRADEMARK.md` and `NOTICE`. IP truth: MIT lets others reuse the code with the
+  copyright notice, so do not call MIT reuse theft; protect the AURA name, logo,
+  orb visual identity and private backend separately, and keep `TRADEMARK.md` true
+  (no registered-trademark claim unless a filing exists). Daily audit run 33
+  succeeded on 18 Dec; same-day check: `/health` ok, crashes 0, keys 3/3, vision
+  on, search tavily, push ready, accounts online, mirror in-sync; live and repo
+  build `4d5564b56cf6` match.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

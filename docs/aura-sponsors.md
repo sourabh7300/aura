@@ -8,8 +8,12 @@ have to take a claim on trust.
 - **Proof page:** <https://aura-live-81185.web.app/proof.html>
 - **Landing + sponsor strip:** <https://sourabh7300.github.io/aura/index.html#sponsor>
 - **Outreach kit (who to ask + messages):** [`docs/aura-sponsor-outreach.md`](aura-sponsor-outreach.md)
+- **Sponsor one-pager:** [`docs/aura-sponsor-one-pager.md`](aura-sponsor-one-pager.md)
+- **Wealth and revenue plan:** [`docs/aura-wealth-plan.md`](aura-wealth-plan.md)
 - **Grant form answers:** [`docs/aura-grant-applications.md`](aura-grant-applications.md)
+- **Brand and anti-copy rules:** [`TRADEMARK.md`](../TRADEMARK.md) and [`docs/aura-ip-protection.md`](aura-ip-protection.md)
 - **License:** MIT (OSI-approved), open-sourced on 18 Dec 2026 — see [`LICENSE`](../LICENSE)
+- **Daily health:** `.github/workflows/daily-aura.yml` runs every day at 04:23 UTC (09:53 IST); the record is in [`docs/aura-daily.md`](aura-daily.md).
 
 ## Current status — 17 Dec 2026
 

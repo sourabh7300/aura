@@ -1,0 +1,11 @@
+AURA — Adaptive Universal Reasoning Assistant
+Copyright (c) 2026 Sourabh Singh
+
+The source code in this repository is licensed under the MIT License. See LICENSE.
+
+The AURA name, logo and brand identity are owned by Sourabh Singh and are not
+licensed for use as another product's name or branding. See TRADEMARK.md and
+docs/aura-ip-protection.md.
+
+Third-party dependencies keep their own licences. Hosted backend keys, quota and
+private server configuration are not part of the public repository.
