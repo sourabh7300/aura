@@ -695,7 +695,13 @@ practice, and explain every small step when the learner is stuck.
   (`press@automattic.com`), Replit (`press@replit.com`), HackerRank
   (`press@hackerrank.com`). FOSS United sent an auto-ack (reviewed every other
   week); Coding Ninjas/Postman/ToolJet/Coursera/Supabase are ticket acks;
-  Scaler, Notion and Codecademy bounced/blocked. Tracker and next steps live in
+  Scaler, Notion and Codecademy bounced/blocked. Duolingo asked for its official
+  form; submitted the Partnership Interest Intake Form on 18 Dec 2026 and saved
+  the confirmation ("Your response has been recorded"). Later same day sent four
+  more international emails from official press pages: Superhuman/Grammarly
+  (`press@superhuman.com`), Udemy (`press@udemy.com`), Quizlet
+  (`press@quizlet.com`) and Khan Academy (`press@khanacademy.org`), for 11
+  international/referral emails that day. Tracker and next steps live in
   `docs/aura-sponsor-outreach.md`. New: `docs/aura-wealth-plan.md` (grants +
   sponsors + paid setup/support; never ads or user data; daily 15-minute growth
   and health routine), `docs/aura-sponsor-one-pager.md`, `docs/aura-ip-protection.md`,

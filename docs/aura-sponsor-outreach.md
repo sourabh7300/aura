@@ -108,8 +108,11 @@ that bounces or asks not to be contacted.
   week. No human decision yet. Submit the official Project Grant form next; do
   not count the auto-ack as approval.
 - **Duolingo Partnerships:** auto-reply says partnerships@ is not actively managed
-  and asks to complete their partnership form. Treat as a form lead, not a human
-  reply.
+  and asks to complete their partnership form. Submitted the official Duolingo
+  Partnership Interest Intake Form on 18 Dec 2026 (sponsorship; India; AURA
+  project; links + six-month term). Confirmation page: "Your response has been
+  recorded." Follow up once after 7 days if there is no reply. Save the Google
+  Form URL/confirmation in the tracker; do not submit a second time.
 - **Coding Ninjas, Postman, ToolJet, Coursera, Supabase:** ticket/auto
   acknowledgements only (Coding Ninjas ticket #752592). No action until a human
   replies.
@@ -117,7 +120,7 @@ that bounces or asks not to be contacted.
   (Notion) and `press@codecademy.com` (Codecademy) failed or were blocked. Remove
   them from follow-ups. No confirmed Notion contact yet.
 
-**International + referral emails sent 18 Dec 2026**
+**International + referral emails sent 18 Dec 2026 (11 total)**
 
 | Company / target | Recipient | Why / official source | Follow-up |
 |---|---|---|---|
@@ -128,6 +131,10 @@ that bounces or asks not to be contacted.
 | Automattic | press@automattic.com | Official Automattic press page; open-web/privacy fit | 25 Dec |
 | Replit | press@replit.com | Official Replit newsroom press contact; student builders | 25 Dec |
 | HackerRank | press@hackerrank.com | HackerRank press release contact; coding students | 25 Dec |
+| Superhuman / Grammarly | press@superhuman.com | Official Superhuman press page; Hinglish writing/student angle | 25 Dec |
+| Udemy | press@udemy.com | Official Udemy press page; India learning angle | 25 Dec |
+| Quizlet | press@quizlet.com | Official Quizlet press contact; study-tools angle | 25 Dec |
+| Khan Academy | press@khanacademy.org | Official Khan Academy press contact; offline study access | 25 Dec |
 
 These are press or general inboxes. Each email asks for a forward to the
 partnerships, community or developer-relations team. Follow up once after 5–7
@@ -271,7 +278,8 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | 18 Dec | FOSS United Project Grant | Email sent; form pending | grants@fossunited.org | Auto-ack received 18 Dec: reviewed every other week; submit official form with `docs/aura-grant-applications.md` | Submit form; follow up 7 days after submit |
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Not submitted — browser signup hit Cloudflare check; needs owner to finish signup/org ID | Retry after owner check |
 | 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena | Follow up 25 Dec 2026 if no reply; skip bounced addresses |
-| 18 Dec | 7 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 |
+| 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 |
+| 18 Dec | Duolingo Partnerships | Official form | https://forms.gle/9fZJgUeCy8UzjxmGA | Form submitted 18 Dec 2026; page said "Your response has been recorded" | Follow up once after 7 days if no reply |
 | | | | | | |
 
 ## 6. After a sponsor says yes
