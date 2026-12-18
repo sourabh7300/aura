@@ -27,8 +27,12 @@
                    firebase-deploy.js builds it from THIS aura.html and verifies
                    both live paths byte-for-byte.
    4. Anna       — the app is a static bundle (build-bundle.cjs) uploaded with the
-                   anna-app CLI. `release` only works once the app is APPROVED, so
-                   a pending review is reported, never forced.
+                   anna-app CLI (>= 0.1.77). The retired working/bundle/init upload
+                   returns HTTP 410; the new protocol stages the file_map with
+                   POST /bundles, uploads missing bytes with POST /blobs, and binds
+                   the bundle to the draft with PUT /working (bundle_digest) in one
+                   commit. `release` only works once the app is APPROVED, so a
+                   pending review is reported, never forced.
    ============================================================ */
 const { execSync, spawnSync } = require("child_process");
 const fs = require("fs");
@@ -76,6 +80,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function staged(cwd) { return spawnSync("git", ["diff", "--cached", "--quiet"], { cwd, encoding: "utf8" }).status !== 0; }
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const plain = s => s.replace(/\r\n/g, "\n");
+/* The old bundle/init protocol is gone (HTTP 410). @anna-ai/cli 0.1.77 is the first
+   release that speaks POST /bundles + POST /blobs + PUT /working, so refuse an older
+   CLI before it wastes a cut or leaves a half-pushed draft. */
+const ANNA_CLI_MIN = "0.1.77";
+function annaCliVersion() {
+  const out = cap("anna-app --version", ROOT);
+  const m = out.match(/(\d+)\.(\d+)\.(\d+)/);
+  return m ? m[0] : "";
+}
+function verCmp(a, b) {
+  const pa = a.split(".").map(n => parseInt(n, 10) || 0);
+  const pb = b.split(".").map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); }
+  return 0;
+}
 
 async function fetchText(url) {
   try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? plain(await r.text()) : null; }
@@ -289,9 +308,22 @@ async function firebase() {
 /* ---------- 5. Anna publish ---------- */
 async function anna() {
   if (!DO_ANNA) return;
-  if (DRY) { step("5/6 · Anna app"); console.log("  [dry] anna-app apps publish --bump " + BUMP + " && anna-app apps submit-review " + ANNA_SLUG); return ok("anna plan", "publish --bump " + BUMP + " then submit-review; release only if APPROVED"); }
-  step("5/6 · Anna app (bundle " + BUMP + " publish)");
+  if (DRY) {
+    step("5/6 · Anna app (bundle/blob upload protocol)");
+    const av = annaCliVersion();
+    if (!av) return bad("anna plan", "anna-app CLI not found — install @anna-ai/cli@" + ANNA_CLI_MIN);
+    if (verCmp(av, ANNA_CLI_MIN) < 0) return bad("anna plan", "anna-app v" + av + " still uses the retired upload protocol (HTTP 410) — needs >= " + ANNA_CLI_MIN);
+    ok("anna cli", "v" + av + " — POST /bundles + POST /blobs + PUT /working");
+    console.log("  [dry] POST /api/v1/developer/apps/<app_id>/bundles (stage file_map, get digest + missing sha256)");
+    console.log("  [dry] POST /api/v1/developer/apps/<app_id>/blobs (multipart missing blobs) -> PUT /working (manifest + bundle_digest)");
+    console.log("  [dry] anna-app apps cut <next " + BUMP + " version> && anna-app apps submit-review " + ANNA_SLUG);
+    return ok("anna plan", "bundle/blob upload via anna-app v" + av + ", then cut " + BUMP + " and submit-review; release only if APPROVED");
+  }
+  step("5/6 · Anna app (bundle/blob push, " + BUMP + " bump)");
   if (!fs.existsSync(path.join(ROOT, "manifest.json"))) return bad("anna publish", "manifest.json missing");
+  const av = annaCliVersion();
+  if (!av) return bad("anna cli", "anna-app not found — run npm i -g @anna-ai/cli@" + ANNA_CLI_MIN);
+  if (verCmp(av, ANNA_CLI_MIN) < 0) return bad("anna cli", "v" + av + " sends the retired bundle/init upload (HTTP 410) — run npm i -g @anna-ai/cli@" + ANNA_CLI_MIN);
 
   /* NO VERSION SPAM — while a review is open, cutting another version every publish
      only stacks pending versions (89 of them at one point) and nothing can go live
@@ -328,7 +360,13 @@ async function anna() {
 
   const push = spawnSync("anna-app apps push", { cwd: ROOT, encoding: "utf8", shell: true });
   const pushOut = ((push.stdout || "") + (push.stderr || "")).trim();
-  if (push.status !== 0) return bad("anna push", (pushOut.split("\n").filter(Boolean).pop() || "push failed").slice(0, 160));
+  if (push.status !== 0) {
+    const last = (pushOut.split("\n").filter(Boolean).pop() || "push failed");
+    const hint = /410|retired|upload protocol/i.test(pushOut) ? " (bundle/blob protocol needs anna-app >= " + ANNA_CLI_MIN + ")" : "";
+    return bad("anna push", (last + hint).slice(0, 220));
+  }
+  const stagedLine = (pushOut.match(/UI bundle:\s*([^\n]+)/) || [])[1];
+  if (stagedLine) ok("anna bundle staged", stagedLine.trim().slice(0, 160));
 
   const cutRes = spawnSync("anna-app apps cut " + nextVersion, { cwd: ROOT, encoding: "utf8", shell: true });
   const cutOut = ((cutRes.stdout || "") + (cutRes.stderr || "")).trim();
