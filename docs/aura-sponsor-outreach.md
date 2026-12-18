@@ -75,6 +75,27 @@ individual cannot take CSR money directly. Ask companies for **sponsorship or
 marketing/dev-rel budget** instead. If a company says "send an invoice", first check
 with a CA; GitHub Sponsors receipts work for individuals and many companies.
 
+### 10 company drafts ready in Gmail (18 Dec 2026, not sent)
+
+Each draft is personalised and has a recipient already added. Most addresses are
+press, support or general inboxes found on the company's own website, so each draft
+asks to forward the message to the partnerships, community or developer-relations
+team. Review each draft before sending. Do not send all on the same day; send 2 per
+day and never send to an address that bounces or asks not to be contacted.
+
+| Company | Type | Recipient (official page) | Angle |
+|---|---|---|---|
+| ToolJet | Dev tool / AI | hello@tooljet.com (tooljet.com) | Open-source, developer-first tool; original generic draft updated for ToolJet |
+| Zoho | Dev tool / SaaS | press@zohocorp.com (zoho.com/press.html) | India-built, privacy-first, no ads |
+| Freshworks | AI / SaaS | pr@freshworks.com (freshworks.com press release) | Multi-model fallback, origin-gated key proxy |
+| Postman | Dev tool | info@postman.com (postman.com/contact-us) | Student developers, API provider fallback |
+| BrowserStack | Dev tool | press@browserstack.com (browserstack.com/press) | Cross-browser and accessibility testing gap |
+| LambdaTest | Dev tool | press@lambdatest.com (lambdatest.com/contact-us) | India-built testing platform, real-device testing |
+| Hoppscotch | Open-source dev tool | support@hoppscotch.io (company.hoppscotch.io/contact) | Two MIT-licensed Indian open-source tools |
+| Scaler | Edtech | admissions@scaler.com (scaler.com/contact) | Hinglish study workbench for learners |
+| Coding Ninjas | Edtech | contact@codingninjas.com (codingninjas.com/press-release) | Coding students, open MIT code to learn from |
+| Unacademy | Edtech | press@unacademy.com (unacademy.com/about) | Hinglish-first learning, low-connectivity tools |
+
 ### D. Creators and educators
 
 - YouTube / Instagram coding creators and college tech clubs: offer a 60-second demo
@@ -201,6 +222,7 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 |---|---|---|---|---|---|
 | 18 Dec | FOSS United Project Grant | Email sent; form pending | grants@fossunited.org | Enquiry email sent 18 Dec — waiting for reply; submit form with `docs/aura-grant-applications.md` | 7 days after email |
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Ready to submit (MIT + Sponsors active) | 7 days after submit |
+| 18 Dec | 10 company sponsor drafts | Gmail drafts | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Drafts ready, not sent — send 2 per day | 5–7 days after sending |
 | | | | | | |
 
 ## 6. After a sponsor says yes

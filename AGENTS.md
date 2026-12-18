@@ -673,7 +673,12 @@ practice, and explain every small step when the learner is stuck.
   six-month FOSS United budget are in `docs/aura-grant-applications.md`; sponsor docs
   and outreach copy were updated to say "MIT licensed". Submit the real forms from
   the owner account — the Gmail enquiry to grants@fossunited.org was reviewed and sent
-  on 18 Dec 2026 (thread `1a28931d944f59e5`).
+  on 18 Dec 2026 (thread `1a28931d944f59e5`). On 18 Dec 2026 the generic company
+  sponsor Gmail draft got recipient hello@tooljet.com and was personalised for ToolJet;
+  nine more personalised drafts were created for Zoho, Freshworks, Postman,
+  BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas and Unacademy using
+  public addresses from their official pages (table in `docs/aura-sponsor-outreach.md`).
+  None of the company drafts were sent.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 
