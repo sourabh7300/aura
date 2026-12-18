@@ -113,9 +113,9 @@ that bounces or asks not to be contacted.
   project; links + six-month term). Confirmation page: "Your response has been
   recorded." Follow up once after 7 days if there is no reply. Save the Google
   Form URL/confirmation in the tracker; do not submit a second time.
-- **Coding Ninjas, Postman, ToolJet, Coursera, Supabase:** ticket/auto
-  acknowledgements only (Coding Ninjas ticket #752592). No action until a human
-  replies.
+- **Coding Ninjas, Postman, ToolJet, Coursera, Supabase, Udemy:** ticket/auto
+  acknowledgements only (Coding Ninjas ticket #752592; Udemy press auto-ack
+  18 Dec). No action until a human replies.
 - **Bounces / blocks:** `admissions@scaler.com` (Scaler), `press@notion.com`
   (Notion) and `press@codecademy.com` (Codecademy) failed or were blocked. Remove
   them from follow-ups. No confirmed Notion contact yet.
