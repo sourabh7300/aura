@@ -678,7 +678,10 @@ practice, and explain every small step when the learner is stuck.
   nine more personalised drafts were created for Zoho, Freshworks, Postman,
   BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas and Unacademy using
   public addresses from their official pages (table in `docs/aura-sponsor-outreach.md`).
-  None of the company drafts were sent.
+  All 10 company emails were sent on 18 Dec 2026 after the live demo, proof page and
+  backend health checks returned 200/ok. Follow up once after 5–7 days. Readiness gaps
+  still open (not blockers for sponsorship): persistent memory, bridge dry-run UI,
+  note summary, signed Windows installer, a paid chat/payment lane.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

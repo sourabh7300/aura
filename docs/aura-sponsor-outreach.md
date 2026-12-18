@@ -75,13 +75,13 @@ individual cannot take CSR money directly. Ask companies for **sponsorship or
 marketing/dev-rel budget** instead. If a company says "send an invoice", first check
 with a CA; GitHub Sponsors receipts work for individuals and many companies.
 
-### 10 company drafts ready in Gmail (18 Dec 2026, not sent)
+### 10 company sponsor emails sent (18 Dec 2026)
 
-Each draft is personalised and has a recipient already added. Most addresses are
-press, support or general inboxes found on the company's own website, so each draft
+All 10 personalised emails were reviewed and sent on 18 Dec 2026. Most addresses are
+press, support or general inboxes found on the company's own website, so each email
 asks to forward the message to the partnerships, community or developer-relations
-team. Review each draft before sending. Do not send all on the same day; send 2 per
-day and never send to an address that bounces or asks not to be contacted.
+team. Follow up once after 5–7 days if there is no reply. Never send to an address
+that bounces or asks not to be contacted.
 
 | Company | Type | Recipient (official page) | Angle |
 |---|---|---|---|
@@ -222,7 +222,7 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 |---|---|---|---|---|---|
 | 18 Dec | FOSS United Project Grant | Email sent; form pending | grants@fossunited.org | Enquiry email sent 18 Dec — waiting for reply; submit form with `docs/aura-grant-applications.md` | 7 days after email |
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Ready to submit (MIT + Sponsors active) | 7 days after submit |
-| 18 Dec | 10 company sponsor drafts | Gmail drafts | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Drafts ready, not sent — send 2 per day | 5–7 days after sending |
+| 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 if no reply |
 | | | | | | |
 
 ## 6. After a sponsor says yes
