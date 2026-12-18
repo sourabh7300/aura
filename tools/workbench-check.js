@@ -250,22 +250,45 @@ const STEP = `(async () => {
   out.socialTopics = document.querySelectorAll('#wbSocialTopics [data-stopic]').length;
   out.socialFeed = document.querySelectorAll('#wbSocialFeed [data-feed]').length === 1 && /Test headline for AURA/.test((document.getElementById('wbSocialFeed') || {}).textContent || '');
   out.socialCopy = /every 10 minutes while (this|that) tab stays active/i.test(document.body.textContent || '');
+  out.socialAdvanced = !!(document.getElementById('wbSocialSearch') && document.getElementById('wbSocialSource') && document.getElementById('wbSocialTone') && document.getElementById('wbSocialDraftSearch')) && /Trend words/.test((document.getElementById('wbSocialTrends') || {}).textContent || '');
+  const search = document.getElementById('wbSocialSearch');
+  search.value = 'zzzz-no-match';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  await wait(80);
+  out.socialFilter = document.querySelectorAll('#wbSocialFeed [data-feed]').length === 0 && /No headlines match/.test((document.getElementById('wbSocialFeed') || {}).textContent || '');
+  search.value = 'Test headline';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  await wait(80);
+  const saveBtn = document.querySelector('#wbSocialFeed [data-ssave]');
+  if (saveBtn) saveBtn.click();
+  await wait(80);
+  out.socialSaved = !!saveBtn && /Saved/.test((document.querySelector('#wbSocialFeed [data-ssave]') || {}).textContent || '') && (JSON.parse(localStorage.getItem('aura_social_saved_v1') || '[]') || []).length === 1;
+  search.value = '';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  await wait(80);
   out.socialApi = !!(W.socialPack && typeof W.socialPack === 'function');
-  const pack = W.socialPack ? W.socialPack('Open-source AI tools for students', 'student') : null;
-  out.socialPack = !!(pack && /Open-source AI tools/.test(pack.linkedin) && /HOOK/.test(pack.reel) && /aura/.test(pack.x) && /Quick read/.test(pack.whatsapp) && Array.isArray(pack.xParts) && pack.xParts.length === 3 && pack.xParts.every(t => typeof t === 'string' && t.length > 0 && t.length <= 280));
+  const pack = W.socialPack ? W.socialPack('Open-source AI tools for students', 'student', 'pro') : null;
+  out.socialPack = !!(pack && /Open-source AI tools/.test(pack.linkedin) && /HOOK/.test(pack.reel) && /aura/.test(pack.x) && /Quick read/.test(pack.whatsapp) && /Sourabh/.test(pack.pitch) && /Open-source AI tools/.test(pack.caption) && pack.tone === 'pro' && Array.isArray(pack.xParts) && pack.xParts.length === 3 && pack.xParts.every(t => typeof t === 'string' && t.length > 0 && t.length <= 280));
   document.getElementById('wbSocialTopic').value = 'Open-source AI tools for students';
+  document.getElementById('wbSocialTone').value = 'pro';
   document.getElementById('wbSocialMake').click();
   await wait(100);
   const xBoxes = Array.from(document.querySelectorAll('#wbSocialXList textarea.wbXTweetInput'));
   out.socialXThread = xBoxes.length === 3 && xBoxes.every(t => t.value.length > 0 && t.value.length <= 280 && t.maxLength === 280) && document.querySelectorAll('#wbSocialXList [data-xcopy]').length === 3 && document.querySelectorAll('#wbSocialXList [data-xpost]').length === 3;
-  out.socialStudio = /Open-source AI tools/.test(document.getElementById('wbSocialLinkedin').value) && /HOOK/.test(document.getElementById('wbSocialReel').value) && xBoxes.length === 3 && /Open-source AI tools/.test(xBoxes[0].value) && xBoxes[1].value.length <= 280 && xBoxes[2].value.length <= 280 && /Quick read/.test(document.getElementById('wbSocialWhatsapp').value);
+  out.socialStudio = /Open-source AI tools/.test(document.getElementById('wbSocialLinkedin').value) && /HOOK/.test(document.getElementById('wbSocialReel').value) && xBoxes.length === 3 && /Open-source AI tools/.test(xBoxes[0].value) && xBoxes[1].value.length <= 280 && xBoxes[2].value.length <= 280 && /Quick read/.test(document.getElementById('wbSocialWhatsapp').value) && /Open-source AI tools/.test(document.getElementById('wbSocialCaption').value) && /Sourabh/.test(document.getElementById('wbSocialPitch').value);
   document.getElementById('wbSocialSaveDraft').click();
   await wait(100);
   const savedDrafts = JSON.parse(localStorage.getItem('aura_social_drafts_v1') || '[]') || [];
-  out.socialDraft = savedDrafts.length === 1 && Array.isArray(savedDrafts[0].xParts) && savedDrafts[0].xParts.length === 3 && savedDrafts[0].xParts.every(t => t.length <= 280) && document.querySelectorAll('#wbSocialDrafts [data-draft]').length === 1;
+  out.socialDraft = savedDrafts.length === 1 && savedDrafts[0].tone === 'pro' && /Sourabh/.test(savedDrafts[0].pitch || '') && Array.isArray(savedDrafts[0].xParts) && savedDrafts[0].xParts.length === 3 && savedDrafts[0].xParts.every(t => t.length <= 280) && document.querySelectorAll('#wbSocialDrafts [data-draft]').length === 1;
   document.querySelector('#wbSocialFeed [data-use]').click();
   await wait(100);
   out.socialUse = document.getElementById('wbSocialTopic').value === 'Test headline for AURA' && /Test headline for AURA/.test(document.getElementById('wbSocialLinkedin').value) && /Test headline for AURA/.test(Array.from(document.querySelectorAll('#wbSocialXList textarea.wbXTweetInput'))[0].value);
+  const wbDashEl = document.getElementById('wbDash');
+  out.wbDash = !!wbDashEl && /Workbench overview/.test(wbDashEl.textContent || '') && document.querySelectorAll('#wbTiles [data-wbgo]').length === 6 && !!document.getElementById('wbTaskBar') && !!document.getElementById('wbFocusToday') && !!document.getElementById('wbNoteExport') && !!document.getElementById('wbTblExport') && !!document.getElementById('wbCalcHistClear');
+  const tileNotes = document.querySelector('#wbTiles [data-wbgo="notes"]');
+  if (tileNotes) tileNotes.click();
+  await wait(80);
+  out.wbDashJump = !!(document.querySelector('#wbTabs button[data-wb="notes"]') && document.querySelector('#wbTabs button[data-wb="notes"]').classList.contains('on'));
   window.fetch = realFetch;
 
   /* Desktop tool: PC buttons + local background reminder fallback */
@@ -290,6 +313,17 @@ const STEP = `(async () => {
     await wait(6500);
     out.jobFired = (JSON.parse(localStorage.getItem('aura_jobs_local_v1') || '[]') || []).length === 0;
   }
+
+  /* Voice navigation and chat starters */
+  out.wbOpenApi = false;
+  if (W && typeof W.open === 'function') {
+    const tab = W.open('calc');
+    await wait(120);
+    out.wbOpenApi = tab === 'calc' && document.querySelector('#wbTabs button[data-wb="calc"]').classList.contains('on') && document.getElementById('p-tools').classList.contains('on');
+  }
+  out.intentTime = false;
+  try { out.intentTime = window.__auraIntent('kitne baje hain') === true; } catch (e) {}
+  out.chatStarters = document.querySelectorAll('#qp [data-aura-extra]').length === 2;
 
   return out;
 })()`;
@@ -357,11 +391,16 @@ const STEP = `(async () => {
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
   check("the Social tab loads radar headlines through the public feed", out.socialTab === true && out.socialTopics === 5 && out.socialFeed === true && out.socialCopy === true, { tab: out.socialTab, topics: out.socialTopics, feed: out.socialFeed, copy: out.socialCopy });
   check("the Social content studio builds a real post pack and saves a draft", out.socialApi === true && out.socialPack === true && out.socialStudio === true && out.socialDraft === true && out.socialUse === true, { api: out.socialApi, pack: out.socialPack, studio: out.socialStudio, draft: out.socialDraft, use: out.socialUse });
+  check("the Social Radar filters and saves headlines, and the studio adds tone, captions and pitch", out.socialAdvanced === true && out.socialFilter === true && out.socialSaved === true, { advanced: out.socialAdvanced, filter: out.socialFilter, saved: out.socialSaved });
   check("the X thread is split into 280-character tweets with separate copy and share", out.socialXThread === true, out.socialXThread);
+  check("the Workbench overview has live tiles, quick jumps and export controls", out.wbDash === true && out.wbDashJump === true, { dash: out.wbDash, jump: out.wbDashJump });
   check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons >= 14 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
   check("the Desktop tool shows voice agent status and a command box", out.voiceStat === true && out.cmdBox === true, { voice: out.voiceStat, cmd: out.cmdBox });
   check("the Desktop tool shows the phone remote card", out.phoneBox === true, out.phoneBox);
   check("a browser reminder saves and fires on time without the bridge", out.jobSavedLocal === true && out.jobFired === true, { saved: out.jobSavedLocal, fired: out.jobFired });
+  check("Workbench opens a chosen tool for voice and chat", out.wbOpenApi === true, out.wbOpenApi);
+  check("voice commands understand Hinglish time and Workbench navigation", out.intentTime === true && out.wbOpenApi === true, { time: out.intentTime, wb: out.wbOpenApi });
+  check("chat welcome adds starter chips for quiz practice and social posts", out.chatStarters === true, out.chatStarters);
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " workbench checks passed"));
   process.exit(fail ? 1 : 0);

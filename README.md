@@ -135,6 +135,8 @@ They are gone, and both lanes now answer `"retired": []` with `"checked": true`.
 
 
 ## What AURA can do
+- 🧰 **Offline Workbench** — notes, tasks with progress, flashcards, focus timer with daily session count, safe calculator, unit converter, CSV/TSV table reader with CSV export, and Social Radar with a content studio (LinkedIn, X thread, Reel, Instagram, WhatsApp, sponsor pitch). Local tools need no AI key, account or network.
+- 💬 **Engaging chat** — copy and speak actions on answers, context-aware follow-up chips on the newest answer, and starter chips for quiz practice and social posts.
 - 📊 **Spreadsheet lane** — `.xlsx`, `.csv` and `.tsv` arrive as a table with columns, whole-file totals, means, min/max and category counts computed on the device, so an answer about a company sheet quotes real figures instead of guessing. Full viewer with filter, sort, paging and CSV export
 - 🔐 **Privacy panel** — one screen that lists what this browser stores, with real counts and a two-press erase (see [`docs/aura-data-security.md`](docs/aura-data-security.md))
 - 🔁 **Model roster check** — `GET /v1/models` names every shipped model id the account no longer offers, so a retired model cannot fail in silence

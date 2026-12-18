@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v13`.
+  64 checks). Service worker cache is `aura-shell-v14` (bumped 18 Dec 2026 after the voice + chat engagement build).
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -716,16 +716,26 @@ practice, and explain every small step when the learner is stuck.
   `GET /v1/social/radar?topic=ai|opensource|edtech|startups|partners`. Backend module
   `aura-backend/social-radar.js` reads only public Google News RSS (India) and Hacker
   News Algolia, caches 10 min in memory, returns source/link/date and no user text.
-  The tab shows public headlines, starter ideas when the feed is down, and an offline
-  template writer (`socialPack`) for an editable LinkedIn post, X thread split into
-  280-character tweets, Instagram Reel script and WhatsApp message; copy,
-  X/WhatsApp/LinkedIn/Instagram intents, Web Share and up to 20 drafts in
-  `localStorage` (`aura_social_drafts_v1`; feed cache `aura_social_feed_v1`). No
-  fake headlines, numbers or AI calls. Feed loads on Social tab open, topic change
-  or Refresh, and auto-refreshes every 10 minutes while the tab stays active; UI and
-  What's New copy say this. Cache `aura-shell-v13`.
+  The tab shows public headlines, starter ideas when the feed is down, local word
+  search, source filter, saved headlines (`aura_social_saved_v1`), trend-word chips
+  from the current feed, and an offline template writer (`socialPack`) for an
+  editable LinkedIn post, X thread split into 280-character tweets, Instagram Reel
+  script and caption, WhatsApp message and sponsor pitch email, with angle and tone
+  options (friendly, pro, bold, Hinglish); copy, X/WhatsApp/LinkedIn/Instagram
+  intents, Web Share, draft search and up to 20 drafts in `localStorage`
+  (`aura_social_drafts_v1`; feed cache `aura_social_feed_v1`). No fake headlines,
+  numbers or AI calls. Feed loads on Social tab open, topic change or Refresh, and
+  auto-refreshes every 10 minutes while the tab stays active; UI and What's New copy
+  say this. Cache `aura-shell-v14`.
   `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
-  (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI (19 checks).
+  (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI,
+  Workbench overview, public `AURA_WORKBENCH.open()` navigation, Hinglish time intent
+  and chat starter chips (24 checks). Workbench review kept all eight local tabs plus
+  Desktop because each has a distinct offline/student/outreach use; removed none.
+  Added a Workbench overview dashboard (notes, open tasks, cards, focus sessions,
+  saved headlines, drafts; tap tiles jump to tools), task progress bar, focus
+  sessions-per-day count (`aura_focus_sessions_v1`), notes .txt export, CSV table
+  export and calculator history clear.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

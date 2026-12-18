@@ -1,5 +1,15 @@
 # AURA — Microsoft Store listing, ready to paste
 
+> **Next Store package update (after 18 Dec 2026 web build):** the live web app at
+> https://sourabh7300.github.io/aura/aura.html already has the Workbench dashboard,
+> offline tools, Social Radar, improved voice sheet and chat follow-up chips. The
+> Store package still needs a new `.msixbundle` built with PWABuilder (use the same
+> Partner Center identity) and uploaded in Partner Center; the Store does not update
+> itself from GitHub Pages. Suggested "What's new" line:
+> "New offline Workbench: notes, tasks, flashcards, focus timer, calculator, converter,
+> table reader and Social Radar; clearer voice panel with quick commands; chat now
+> offers follow-up questions after every answer."
+
 **Status: live.** Listed as **AURA Assistant**, Store ID `9MTCTX1DBQ4H` —
 `https://apps.microsoft.com/detail/9MTCTX1DBQ4H`. Package v1.0.1.0. This file stays as
 the record of the listing text; a new package version needs the same text plus an

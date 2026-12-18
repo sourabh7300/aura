@@ -28,7 +28,7 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Background jobs | `localStorage` `aura_jobs_local_v1`; bridge file `%LOCALAPPDATA%\AURA\jobs.json` | reminders fire on time (browser fallback / desktop agent) | until they run, cancel or are erased | Workbench → Desktop → cancel, or Privacy panel → Erase |
 | Desktop voice settings | `%LOCALAPPDATA%\AURA\desktop.json` (bridge token, voice on/off, mute, always-on-top, phone remote on/off) | the local AURA Desktop window, the web Desktop tool and the phone remote page share one token | until the file is deleted | delete the file; the next start makes a new token |
 | Phone remote token | browser `localStorage` `aura_remote_token` on the phone | the phone page remembers the token the user opened the link with | until the phone browser is cleared | clear site data on the phone, or delete `desktop.json` on the PC |
-| App shell | Cache Storage `aura-shell-v13` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| App shell | Cache Storage `aura-shell-v14` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**
