@@ -196,6 +196,9 @@ const STEP1 = `(async () => {
   out.sponsorHref = sup ? ((sup.querySelector('#auraSponsorBtn') || {}).href || '') : '';
   out.proofHref = sup ? ((sup.querySelector('#auraProofLink') || {}).href || '') : '';
   out.sheetHref = sup ? ((sup.querySelector('#auraSheetLink') || {}).href || '') : '';
+  out.sponsorLive = sup ? ((sup.querySelector('#auraSponsorLive') || {}).textContent || '') : '';
+  out.shareHref = sup ? ((sup.querySelector('#auraShareX') || {}).href || '') : '';
+  out.outreachHref = sup ? ((sup.querySelector('#auraOutreachLink') || {}).href || '') : '';
 
   /* What's new notes open from About and close with the Close button */
   const wnBtn = document.getElementById('auraWhatsNew');
@@ -340,6 +343,7 @@ const STEP1 = `(async () => {
   check("About links the Store, GitHub and the policy", /9MTCTX1DBQ4H/.test(out.storeHref || "") && /github\.com\/sourabh7300\/aura/.test(out.githubHref || "") && /privacy-policy/.test(out.privacyHref || ""), { store: out.storeHref, gh: out.githubHref });
   check("the Keyboard card opens the list", out.scButton && out.openFromSettings && out.closeButton && out.closeButtonWorks, { open: out.openFromSettings, close: out.closeButtonWorks });
   check("Settings has the Support AURA card with real links", out.supportCard === true && /github\.com\/sponsors\/sourabh7300/.test(out.sponsorHref || "") && /proof\.html/.test(out.proofHref || "") && /aura-sponsors\.md/.test(out.sheetHref || ""), { sponsor: out.sponsorHref, proof: out.proofHref, sheet: out.sheetHref });
+  check("Support AURA shows GitHub Sponsors live and share buttons", /GitHub Sponsors is live/.test(out.sponsorLive || "") && /twitter\.com\/intent\/tweet/.test(out.shareHref || "") && /aura-sponsor-outreach\.md/.test(out.outreachHref || ""), { live: out.sponsorLive, share: out.shareHref, outreach: out.outreachHref });
   check("About opens the What's new notes", out.wnButton === true && out.wnOpen === true && out.wnRows >= 5 && out.wnClosed === true, { btn: out.wnButton, open: out.wnOpen, rows: out.wnRows, closed: out.wnClosed });
   check("the SVG brand mark is the favicon", /aura-mark\.svg/.test(out.brandHref || ""), out.brandHref);
   check("Settings has the Security card with a live panel", out.secCard === true && out.secOpen === true && out.secRows >= 6 && out.secMic === true && out.secExport === true, { card: out.secCard, open: out.secOpen, rows: out.secRows });

@@ -14481,14 +14481,23 @@ function makeQR(text) {
       : '';
     var card = document.createElement("div");
     card.className = "card2"; card.id = "auraSupportCard";
+    var shareUrl = encodeURIComponent("https://sourabh7300.github.io/aura/aura.html");
+    var shareText = encodeURIComponent("AURA — free voice-first desktop assistant. Offline study tools, spreadsheet reader, and a Windows voice agent that controls the PC + phone remote. No ads, no data selling. Sponsor: https://github.com/sponsors/sourabh7300");
     card.innerHTML = '<h4>Support AURA</h4>' +
       '<div class="row" style="border:0;padding:12px 0"><div><b>Sponsor AURA</b>' +
-      '<p>AURA is free, with no ads and no trackers. Sponsors pay for model keys, hosting and test devices. Every claim has a proof page.</p></div></div>' +
+      '<p>AURA is free, with no ads and no trackers. Sponsors pay for model keys, hosting and test devices. Every claim has a proof page.</p>' +
+      '<p id="auraSponsorLive" style="margin-top:6px;color:#8ff0c0"><b>GitHub Sponsors is live</b> · from $5/month or one-time at <a href="https://github.com/sponsors/sourabh7300" target="_blank" rel="noopener" style="color:#cfe9ff">github.com/sponsors/sourabh7300</a></p></div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">' +
         '<a class="b pr" id="auraSponsorBtn" style="' + link + '" href="https://github.com/sponsors/sourabh7300" target="_blank" rel="noopener">Sponsor on GitHub</a>' +
         '<a class="b" id="auraSponsorMail" style="' + link + ';color:#e8eef2" href="mailto:aashoksingh577@gmail.com?subject=AURA%20sponsorship" rel="noopener">Sponsor by email</a>' +
         '<a class="b" id="auraProofLink" style="' + link + ';color:#e8eef2" href="https://aura-live-81185.web.app/proof.html" target="_blank" rel="noopener">Proof page</a>' +
         '<a class="b" id="auraSheetLink" style="' + link + ';color:#e8eef2" href="https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md" target="_blank" rel="noopener">Sponsor sheet</a>' +
+        '<a class="b" id="auraOutreachLink" style="' + link + ';color:#e8eef2" href="https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsor-outreach.md" target="_blank" rel="noopener">Outreach kit</a>' +
+      '</div>' +
+      '<div id="auraSponsorShare" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px;font-size:12px;color:var(--dim)">Share AURA:' +
+        '<a class="b" id="auraShareX" style="' + link + ';color:#e8eef2" href="https://twitter.com/intent/tweet?text=' + shareText + '&url=' + shareUrl + '" target="_blank" rel="noopener">X</a>' +
+        '<a class="b" id="auraShareLinkedIn" style="' + link + ';color:#e8eef2" href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '" target="_blank" rel="noopener">LinkedIn</a>' +
+        '<a class="b" id="auraShareWhatsApp" style="' + link + ';color:#e8eef2" href="https://wa.me/?text=' + shareText + '%20' + shareUrl + '" target="_blank" rel="noopener">WhatsApp</a>' +
       '</div>' + backers;
     var grid = page.querySelector(".g2c");
     if(grid) grid.appendChild(card); else page.appendChild(card);

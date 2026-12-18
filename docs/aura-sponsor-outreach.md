@@ -1,0 +1,208 @@
+# AURA — sponsor outreach kit
+
+The GitHub Sponsors profile is live (17 Dec 2026): **https://github.com/sponsors/sourabh7300**
+This file is the practical plan to get the first sponsors, the first grant answer and
+the first "yes" from a company.
+
+Rules that keep it professional:
+
+- Ask people you actually know first. Never mass-BCC strangers.
+- One polite follow-up after 5–7 days. No answer after that = no. Stop.
+- Never invent numbers. Today: 1 GitHub star, 1 Store listing, 114 checks passing,
+  live demo links. Say "early project" and show the proof page.
+- Say the truth about the license: source-available right now, not OSI open source.
+  FOSS United / Neon / Sentry OSS / Cloudflare require open-sourcing the core.
+  Do not call it open source until `LICENSE` really is MIT/Apache.
+- Never put bank, PAN, Stripe or login details in chat, email or git.
+
+## 1. The links to share (always the same)
+
+- Sponsor: https://github.com/sponsors/sourabh7300
+- Demo: https://sourabh7300.github.io/aura/aura.html
+- Landing + sponsor strip: https://sourabh7300.github.io/aura/index.html#sponsor
+- Proof page: https://aura-live-81185.web.app/proof.html
+- Repo: https://github.com/sourabh7300/aura
+- Store: https://apps.microsoft.com/detail/9MTCTX1DBQ4H
+- Sponsor sheet: https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md
+
+## 2. Who to approach, in order
+
+### A. Programs with a real form (do these first, 15 minutes each)
+
+1. **GitHub Sponsors — live.** Share the link. Ask 10 people you know personally.
+2. **FOSS United Project Grants (India)** — up to ₹6 lakh, for FOSS projects and
+   individual developers in India. Form: <https://fossunited.org/grants/apply/new>
+   · questions: **grants@fossunited.org**. Needs FOSS license + clear plan + budget.
+3. **Neon Open Source Program** — monthly cash through GitHub Sponsors for 6 months
+   (from a $200K+/year pool) + Neon credits + AI Gateway credits. Form:
+   <https://neon.com/programs/open-source#openSource-form>. Needs public OSI license,
+   active repo, GitHub Sponsors enabled (done). You do **not** need to use Neon.
+4. **Sentry for Open Source** — free sponsored Sentry plan, apply at
+   <https://sentry.io/for/open-source/>. Students with a GitHub Education Pack can
+   also qualify via Sentry for Good.
+5. **Cloudflare Project Alexandria** — yearly Cloudflare credits for non-commercial
+   OSS: <https://www.cloudflare.com/lp/project-alexandria/>.
+6. **JetBrains OSS / student license** — <https://www.jetbrains.com/community/opensource/>.
+
+Decision needed from the owner: open-source the core under MIT or Apache-2.0. Until
+then only GitHub Sponsors is a clean fit; the four grant programs above stay "not
+yet". If the answer is yes, submit FOSS United and Neon in the same week.
+
+### B. Individuals (first 10 sponsors are people, not companies)
+
+- GitHub followers and anyone who starred/forked or gave feedback.
+- Classmates, seniors and teachers at JECRC University who saw the demo.
+- Developers in Indian communities: FOSS United city meetups, local Python/JS/React
+  meetups, college coding clubs, Discord servers you are already active in.
+- Ask for $5/month or a one-time ₹100–₹500. Small yes > big maybe.
+- Ask one person per message. Personalise the first line.
+
+### C. Companies and startups (after 3–5 individual sponsors exist)
+
+Where to look: Indian developer-tool startups, AI startups, edtech/coaching
+institutes, local software agencies, and companies that sell to students.
+
+What to offer: Backer ($100/month) or Partner ($500/month) tier. In return: name on
+the proof page and in the app, monthly one-page report, a demo call. No ads, no user
+data, no fake endorsement.
+
+Honest limits: CSR funding in India needs a registered entity and CSR-1; an
+individual cannot take CSR money directly. Ask companies for **sponsorship or
+marketing/dev-rel budget** instead. If a company says "send an invoice", first check
+with a CA; GitHub Sponsors receipts work for individuals and many companies.
+
+### D. Creators and educators
+
+- YouTube / Instagram coding creators and college tech clubs: offer a 60-second demo
+  of AURA Desktop (voice + PC control + phone remote) and ask for a mention with the
+  Sponsor link.
+- Coaching institutes: sponsor the "study tools" lane (Workbench: notes, flashcards,
+  quiz, focus timer) for their students, with their name on the proof page.
+
+## 3. Copy-paste messages
+
+### FOSS United grant email (draft ready in Gmail)
+
+To: grants@fossunited.org
+Subject: Project Grant enquiry — AURA, a voice-first desktop assistant (India)
+
+> Hello FOSS United team,
+>
+> I am Sourabh Singh, a B.Tech CSE student at JECRC University, Jaipur. I built AURA,
+> a voice-first desktop assistant that works in English and Hinglish, runs an offline
+> workbench (notes, tasks, flashcards, timer, calculator, spreadsheet reader), and has
+> a Windows desktop agent that controls the PC by voice and from the phone on the same
+> Wi-Fi.
+>
+> Live demo: https://sourabh7300.github.io/aura/aura.html
+> Repo: https://github.com/sourabh7300/aura
+> Proof page: https://aura-live-81185.web.app/proof.html
+> Store: https://apps.microsoft.com/detail/9MTCTX1DBQ4H
+>
+> One question before I apply: AURA's current LICENSE is source-available (view and
+> demo only). For the Project Grant I am ready to release the core under MIT or
+> Apache-2.0 if that is the right fit. Could you confirm whether an individual
+> student maintainer in India can apply, and what budget and plan format you prefer?
+>
+> Thank you,
+> Sourabh Singh
+> https://github.com/sourabh7300
+
+### Individual DM (English)
+
+> Hi <name>, I built AURA — a free desktop assistant that works offline (notes,
+> flashcards, spreadsheet reader) and controls your PC by voice, plus from your phone
+> on Wi-Fi. No ads, no data selling. I am trying to cover model keys and hosting.
+> If it looks useful, would you sponsor $5/month on GitHub?
+> https://github.com/sponsors/sourabh7300 — 30-second demo: https://sourabh7300.github.io/aura/aura.html
+
+### Individual DM (Hinglish)
+
+> Hi <name>, maine AURA banaya hai — ek free desktop assistant jo offline notes,
+> flashcards, timer aur Excel/CSV reader ke saath PC ko voice se control karta hai
+> (Notepad kholna, volume, screenshot, reminders, phone se bhi). Koi ad nahi, data
+> nahi bechta. Model keys aur hosting ke liye sponsor dhoondh raha hoon. Agar useful
+> lage to GitHub par $5/month sponsor kar do:
+> https://github.com/sponsors/sourabh7300 — demo: https://sourabh7300.github.io/aura/aura.html
+
+### Company / startup sponsor email
+
+To: <founder or dev-rel contact>
+Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
+
+> Hi <name>,
+>
+> I am Sourabh Singh, a CSE student at JECRC University and the developer of AURA, a
+> free assistant for Windows and the web. It has an offline study/work workbench, a
+> spreadsheet reader, and a voice-controlled Windows agent that opens apps, controls
+> volume and windows, sets reminders and works from the phone on the same Wi-Fi.
+>
+> AURA has no ads and sells no user data. Sponsors cover model keys, hosting, test
+> devices and the signed Windows build. Tiers start at $100/month (Backer) and
+> $500/month (Partner) with a named place on the public proof page and a monthly
+> one-page report. Details: https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md
+> Proof page: https://aura-live-81185.web.app/proof.html
+>
+> Could I send a 2-minute demo video, or show it live for 10 minutes this week?
+>
+> Thank you,
+> Sourabh Singh
+> https://github.com/sponsors/sourabh7300
+
+### College club / community message
+
+> Hi team, I am Sourabh from CSE. I built AURA, a free AI + desktop assistant that
+> works in Hinglish, runs offline tools and controls a Windows PC by voice (and from
+> a phone on Wi-Fi). I would love to show a 5-minute demo at the next club meetup.
+> If your club or college can support with a small sponsorship or a shout-out, here
+> is the page: https://github.com/sponsors/sourabh7300
+
+### LinkedIn post
+
+> I built AURA — a free desktop assistant for Windows and the web.
+> It works offline (notes, tasks, flashcards, spreadsheet reader), speaks English and
+> Hinglish, and has a real voice agent that controls my PC: opens apps, volume,
+> windows, typing, screenshots, reminders — and works from my phone on the same Wi-Fi.
+> No ads. No user data for sale.
+> I am looking for the first sponsors to cover model keys and hosting:
+> https://github.com/sponsors/sourabh7300
+> Demo: https://sourabh7300.github.io/aura/aura.html
+> #opensource #buildinpublic #AI #India #Jaipur
+
+### WhatsApp / X short
+
+> Built AURA — free voice assistant that actually controls your Windows PC (open apps,
+> volume, screenshots, reminders) + works from your phone. No ads. Sponsors welcome:
+> https://github.com/sponsors/sourabh7300
+
+### Follow-up (after 5–7 days, once)
+
+> Hi <name>, just following up on my note about sponsoring AURA. If now is not the
+> right time, no problem at all — a share with one friend who likes desktop tools
+> helps too. Thanks!
+
+## 4. 30-day plan (15 minutes a day)
+
+| Week | Goal | Daily action |
+|---|---|---|
+| Week 1 | First 3 individual sponsors | Enable 2FA, confirm tiers, post on LinkedIn + WhatsApp, DM 5 people you know, add backers when they agree |
+| Week 2 | First grant submitted | Decide license; fill FOSS United and Neon forms; submit; email FOSS United if a question is needed; demo at one club/meetup |
+| Week 3 | First company conversation | List 10 Indian dev-tool/AI/edtech companies; find founder or dev-rel email/contact form; send 2 personalised emails a day |
+| Week 4 | Convert and publish | Follow up once, add sponsor names to `SPONSORS` in `pages-block.html` + this repo's Backers list, publish, post a thank-you with real numbers |
+
+## 5. Tracker (copy to your notes)
+
+| Date | Target | Channel | Contact | Status | Next follow-up |
+|---|---|---|---|---|---|
+| 17 Dec | FOSS United grants | Email + form | grants@fossunited.org | Draft ready | after license call |
+| 17 Dec | Neon OSS | Form | neon.com/programs/open-source | Needs OSS license | after license call |
+| | | | | | |
+
+## 6. After a sponsor says yes
+
+1. Put their name and tier in `pages-block.html` → `SPONSORS` (only with written
+   permission for name and link).
+2. Add the name under **Backers** in `docs/aura-sponsors.md` and in `README.md`.
+3. Run the build steps and publish (`node publish-all.js --force-anna`).
+4. For Partner and above: send the monthly one-page report (uptime from `/health`,
+   `node verify.js` result, what shipped that month).

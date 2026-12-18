@@ -1,6 +1,6 @@
 [![Live Demo](https://img.shields.io/badge/LIVE_DEMO-verified_working-00d4aa?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sourabh7300.github.io/aura/aura.html)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-AURA_Assistant-0078d4?style=for-the-badge&logo=microsoft)](https://apps.microsoft.com/detail/9MTCTX1DBQ4H)
-[![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/license-source--available-4caf50?style=for-the-badge)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-AURA-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/sourabh7300)
 [![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
 
@@ -86,14 +86,22 @@ data on its own.
 AURA is free and has **no ads, no tracking pixels and no third-party file SDK**. The
 earning lane is sponsorship, not user data.
 
+**GitHub Sponsors is live (17 Dec 2026):** [github.com/sponsors/sourabh7300](https://github.com/sponsors/sourabh7300) — monthly from $5 or a one-time amount.
+
 - **Sponsor on GitHub:** [github.com/sponsors/sourabh7300](https://github.com/sponsors/sourabh7300)
 - **Sponsor by email:** [aashoksingh577@gmail.com](mailto:aashoksingh577@gmail.com?subject=AURA%20sponsorship)
-- **Sponsor sheet** (tiers and what the money buys): [`docs/aura-sponsors.md`](docs/aura-sponsors.md)
+- **Sponsor sheet** (tiers, what the money buys, open applications): [`docs/aura-sponsors.md`](docs/aura-sponsors.md)
+- **Outreach kit** (who to ask, copy-paste messages, 30-day plan): [`docs/aura-sponsor-outreach.md`](docs/aura-sponsor-outreach.md)
 - **Proof page** (live score, capabilities and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
-- **In the app:** Settings → **Support AURA** names the backers and links to the same three places.
+- **In the app:** Settings → **Support AURA** names the backers, links the same pages and has share buttons.
 
 Money goes to model keys, hosting and test devices. A sponsor is named in the app and
 on this page only after they agree. No user text, camera frame, audio or badge is for sale.
+
+License note: the current `LICENSE` is source-available (view and demo), not OSI open
+source. Some grant programs (FOSS United, Neon, Sentry for OSS, Cloudflare Alexandria)
+need an OSI-approved license; the sponsor sheet lists what fits today and what unlocks
+if the core is open-sourced.
 
 ## 🔁 Model names, keys and live data — three things that go stale
 

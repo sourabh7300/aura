@@ -361,7 +361,7 @@ practice, and explain every small step when the learner is stuck.
   The app shell in `hook.html` (`AURA_APP_SHELL.runAction`) handles `study` (Chat tab,
   composer prefilled with `quiz me on `), `support` (Settings, scroll + highlight the
   Support card) and `share` (shared text/link in the composer), beside vision/voice/code.
-  `tools/ui-shell-check.js` asserts all three in headless Chrome (22 checks).
+  `tools/ui-shell-check.js` asserts all three in headless Chrome (23 checks).
 - Offline Workbench (17 Dec 2026): Anna review v0.2.175 asked for essential
   functionality that works without invoking AI or spending AI credits. `hook.html`
   now injects `#aura-workbench` (a Tools tab plus a welcome-screen button) with seven
@@ -654,6 +654,21 @@ practice, and explain every small step when the learner is stuck.
   sponsor agrees, then publish). `.github/FUNDING.yml` turns on GitHub's own Sponsor
   button. The command palette has a "Support AURA" entry. Still zero third-party ad or
   tracker code: `privacy-policy.html` and `docs/aura-data-security.md` promise none.
+- Sponsor drive (17 Dec 2026): GitHub Sponsors profile is **live and Active**
+  (`https://github.com/sponsors/sourabh7300`, all requirements met; owner should still
+  enable 2FA and confirm tiers/payouts in the dashboard). `.github/FUNDING.yml` also
+  points to the landing `#sponsor` strip. The Support AURA card now shows a live
+  status line, an Outreach kit link (`docs/aura-sponsor-outreach.md`) and X / LinkedIn /
+  WhatsApp share buttons (asserted by `ui-shell-check.js`, 23 checks); `index.html`
+  `#sponsor` has the same status plus share buttons. `docs/aura-sponsors.md` lists
+  verified programs (FOSS United grants, Neon OSS, Sentry for OSS, Cloudflare Project
+  Alexandria, JetBrains) and marks which need an OSI license.
+- License truth: `LICENSE` is source-available (view/demo), not MIT. README badge and
+  `package.json` were corrected to "source-available" / `SEE LICENSE IN LICENSE` on
+  17 Dec 2026. Do not call AURA open source or use "MIT" in sponsor copy unless the
+  owner actually relicenses the core under an OSI license. Two Gmail drafts were
+  created for the owner (FOSS United grant enquiry; generic company sponsor email) —
+  not sent.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 
