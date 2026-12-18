@@ -102,8 +102,12 @@ that bounces or asks not to be contacted.
 
 - **LambdaTest / TestMu AI:** Pooja Sharma is on leave 15–19 Dec and asked urgent
   contacts to go to Nikhil Saxena (`nikhils@testmuai.com`). Sent a personalised note
-  to Nikhil on 18 Dec referencing Pooja. Kavya Nair is on medical leave until
-  21 Dec; follow up after 21 Dec, not before.
+  to Nikhil on 18 Dec referencing Pooja, and replied to Pooja's note confirming the
+  referral and that I will reconnect after 19 Dec. Kavya Nair is on medical leave
+  until 21 Dec; replied with a short recovery wish and will follow up after 21 Dec,
+  not before.
+- **T-Hub:** SmartDesk auto-reply with resource links and a support form
+  (`contact@t-hub.co`). No human reply yet; no follow-up needed until 5–7 days.
 - **FOSS United Grants:** auto-ack says grant requests are reviewed every other
   week. No human decision yet. Submit the official Project Grant form next; do
   not count the auto-ack as approval.

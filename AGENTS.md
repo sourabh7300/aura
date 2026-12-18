@@ -717,12 +717,15 @@ practice, and explain every small step when the learner is stuck.
   `aura-backend/social-radar.js` reads only public Google News RSS (India) and Hacker
   News Algolia, caches 10 min in memory, returns source/link/date and no user text.
   The tab shows public headlines, starter ideas when the feed is down, and an offline
-  template writer (`socialPack`) for an editable LinkedIn post, X thread, Instagram
-  Reel script and WhatsApp message; copy, X/WhatsApp/LinkedIn/Instagram intents, Web
-  Share and up to 20 drafts in `localStorage` (`aura_social_drafts_v1`; feed cache
-  `aura_social_feed_v1`). No fake headlines, numbers or AI calls. Cache `aura-shell-v13`.
+  template writer (`socialPack`) for an editable LinkedIn post, X thread split into
+  280-character tweets, Instagram Reel script and WhatsApp message; copy,
+  X/WhatsApp/LinkedIn/Instagram intents, Web Share and up to 20 drafts in
+  `localStorage` (`aura_social_drafts_v1`; feed cache `aura_social_feed_v1`). No
+  fake headlines, numbers or AI calls. Feed loads on Social tab open, topic change
+  or Refresh, and auto-refreshes every 10 minutes while the tab stays active; UI and
+  What's New copy say this. Cache `aura-shell-v13`.
   `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
-  (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI (18 checks).
+  (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI (19 checks).
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

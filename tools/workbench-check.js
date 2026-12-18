@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 /* ============================================================
-   AURA tools/workbench-check.js — the offline Workbench, checked in a real browser.
+   AURA tools/workbench-check.js — the Workbench, checked in a real browser.
 
      node tools/workbench-check.js              quiet, one line at the end
      node tools/workbench-check.js --verbose    print every measurement
 
    The Anna review (17 Dec 2026) asked for essential functionality that works
    without invoking AI or spending AI credits. The Tools tab is that surface:
-   notes, tasks, flashcards, focus timer, calculator, unit converter and a CSV
-   table reader. This check drives each one in headless Chrome and asserts it
-   works with no account, no key and no backend call.
+   notes, tasks, flashcards, focus timer, calculator, unit converter, CSV table
+   reader and Social Radar + content studio. Local tools work on this device
+   with no account and no key. Only Social Radar uses the network: it fetches
+   public headlines when opened, on topic change or Refresh, and auto-refreshes
+   every 10 minutes while that tab stays active. This check stubs that fetch so
+   no real network call is needed.
 
    With no browser it prints SKIPPED and exits 0, like ui-shell-check.js.
    ============================================================ */
@@ -246,19 +249,23 @@ const STEP = `(async () => {
   out.socialTab = !!(document.querySelector('#wbTabs button[data-wb="social"]') && document.querySelector('#wbTabs button[data-wb="social"]').classList.contains('on'));
   out.socialTopics = document.querySelectorAll('#wbSocialTopics [data-stopic]').length;
   out.socialFeed = document.querySelectorAll('#wbSocialFeed [data-feed]').length === 1 && /Test headline for AURA/.test((document.getElementById('wbSocialFeed') || {}).textContent || '');
+  out.socialCopy = /every 10 minutes while (this|that) tab stays active/i.test(document.body.textContent || '');
   out.socialApi = !!(W.socialPack && typeof W.socialPack === 'function');
   const pack = W.socialPack ? W.socialPack('Open-source AI tools for students', 'student') : null;
-  out.socialPack = !!(pack && /Open-source AI tools/.test(pack.linkedin) && /HOOK/.test(pack.reel) && /aura/.test(pack.x) && /Quick read/.test(pack.whatsapp));
+  out.socialPack = !!(pack && /Open-source AI tools/.test(pack.linkedin) && /HOOK/.test(pack.reel) && /aura/.test(pack.x) && /Quick read/.test(pack.whatsapp) && Array.isArray(pack.xParts) && pack.xParts.length === 3 && pack.xParts.every(t => typeof t === 'string' && t.length > 0 && t.length <= 280));
   document.getElementById('wbSocialTopic').value = 'Open-source AI tools for students';
   document.getElementById('wbSocialMake').click();
   await wait(100);
-  out.socialStudio = /Open-source AI tools/.test(document.getElementById('wbSocialLinkedin').value) && /HOOK/.test(document.getElementById('wbSocialReel').value) && /aura\.html/.test(document.getElementById('wbSocialX').value) && /Quick read/.test(document.getElementById('wbSocialWhatsapp').value);
+  const xBoxes = Array.from(document.querySelectorAll('#wbSocialXList textarea.wbXTweetInput'));
+  out.socialXThread = xBoxes.length === 3 && xBoxes.every(t => t.value.length > 0 && t.value.length <= 280 && t.maxLength === 280) && document.querySelectorAll('#wbSocialXList [data-xcopy]').length === 3 && document.querySelectorAll('#wbSocialXList [data-xpost]').length === 3;
+  out.socialStudio = /Open-source AI tools/.test(document.getElementById('wbSocialLinkedin').value) && /HOOK/.test(document.getElementById('wbSocialReel').value) && xBoxes.length === 3 && /Open-source AI tools/.test(xBoxes[0].value) && xBoxes[1].value.length <= 280 && xBoxes[2].value.length <= 280 && /Quick read/.test(document.getElementById('wbSocialWhatsapp').value);
   document.getElementById('wbSocialSaveDraft').click();
   await wait(100);
-  out.socialDraft = (JSON.parse(localStorage.getItem('aura_social_drafts_v1') || '[]') || []).length === 1 && document.querySelectorAll('#wbSocialDrafts [data-draft]').length === 1;
+  const savedDrafts = JSON.parse(localStorage.getItem('aura_social_drafts_v1') || '[]') || [];
+  out.socialDraft = savedDrafts.length === 1 && Array.isArray(savedDrafts[0].xParts) && savedDrafts[0].xParts.length === 3 && savedDrafts[0].xParts.every(t => t.length <= 280) && document.querySelectorAll('#wbSocialDrafts [data-draft]').length === 1;
   document.querySelector('#wbSocialFeed [data-use]').click();
   await wait(100);
-  out.socialUse = document.getElementById('wbSocialTopic').value === 'Test headline for AURA' && /Test headline for AURA/.test(document.getElementById('wbSocialLinkedin').value);
+  out.socialUse = document.getElementById('wbSocialTopic').value === 'Test headline for AURA' && /Test headline for AURA/.test(document.getElementById('wbSocialLinkedin').value) && /Test headline for AURA/.test(Array.from(document.querySelectorAll('#wbSocialXList textarea.wbXTweetInput'))[0].value);
   window.fetch = realFetch;
 
   /* Desktop tool: PC buttons + local background reminder fallback */
@@ -348,8 +355,9 @@ const STEP = `(async () => {
   check("calculator keys and Enter work in the UI", out.calcUI === true && out.calcClear === true && out.calcKey === true, { eq: out.calcUI, clear: out.calcClear, key: out.calcKey });
   check("converter UI shows 1 km = 1000 m", out.convUI === true, out.convUI);
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
-  check("the Social tab loads radar headlines through the public feed", out.socialTab === true && out.socialTopics === 5 && out.socialFeed === true, { tab: out.socialTab, topics: out.socialTopics, feed: out.socialFeed });
+  check("the Social tab loads radar headlines through the public feed", out.socialTab === true && out.socialTopics === 5 && out.socialFeed === true && out.socialCopy === true, { tab: out.socialTab, topics: out.socialTopics, feed: out.socialFeed, copy: out.socialCopy });
   check("the Social content studio builds a real post pack and saves a draft", out.socialApi === true && out.socialPack === true && out.socialStudio === true && out.socialDraft === true && out.socialUse === true, { api: out.socialApi, pack: out.socialPack, studio: out.socialStudio, draft: out.socialDraft, use: out.socialUse });
+  check("the X thread is split into 280-character tweets with separate copy and share", out.socialXThread === true, out.socialXThread);
   check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons >= 14 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
   check("the Desktop tool shows voice agent status and a command box", out.voiceStat === true && out.cmdBox === true, { voice: out.voiceStat, cmd: out.cmdBox });
   check("the Desktop tool shows the phone remote card", out.phoneBox === true, out.phoneBox);
