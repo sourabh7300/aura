@@ -238,6 +238,29 @@ const STEP = `(async () => {
   const statsText = document.getElementById('wbTblStats').textContent || '';
   out.tableUI = /6 data rows/.test(statsText) && /17960/.test(statsText) && document.querySelectorAll('#wbTblWrap tbody tr').length === 6;
 
+  /* Social radar + content studio: stub the public feed, no real network */
+  const realFetch = window.fetch;
+  window.fetch = async () => ({ ok: true, json: async () => ({ ok: true, topic: "ai", updatedAt: "2026-12-18T10:00:00.000Z", items: [{ title: "Test headline for AURA", url: "https://example.com/story", source: "Test News", dateText: "18 Dec 2026", snippet: "A test summary." }] }) });
+  document.querySelector('#wbTabs button[data-wb="social"]').click();
+  await wait(350);
+  out.socialTab = !!(document.querySelector('#wbTabs button[data-wb="social"]') && document.querySelector('#wbTabs button[data-wb="social"]').classList.contains('on'));
+  out.socialTopics = document.querySelectorAll('#wbSocialTopics [data-stopic]').length;
+  out.socialFeed = document.querySelectorAll('#wbSocialFeed [data-feed]').length === 1 && /Test headline for AURA/.test((document.getElementById('wbSocialFeed') || {}).textContent || '');
+  out.socialApi = !!(W.socialPack && typeof W.socialPack === 'function');
+  const pack = W.socialPack ? W.socialPack('Open-source AI tools for students', 'student') : null;
+  out.socialPack = !!(pack && /Open-source AI tools/.test(pack.linkedin) && /HOOK/.test(pack.reel) && /aura/.test(pack.x) && /Quick read/.test(pack.whatsapp));
+  document.getElementById('wbSocialTopic').value = 'Open-source AI tools for students';
+  document.getElementById('wbSocialMake').click();
+  await wait(100);
+  out.socialStudio = /Open-source AI tools/.test(document.getElementById('wbSocialLinkedin').value) && /HOOK/.test(document.getElementById('wbSocialReel').value) && /aura\.html/.test(document.getElementById('wbSocialX').value) && /Quick read/.test(document.getElementById('wbSocialWhatsapp').value);
+  document.getElementById('wbSocialSaveDraft').click();
+  await wait(100);
+  out.socialDraft = (JSON.parse(localStorage.getItem('aura_social_drafts_v1') || '[]') || []).length === 1 && document.querySelectorAll('#wbSocialDrafts [data-draft]').length === 1;
+  document.querySelector('#wbSocialFeed [data-use]').click();
+  await wait(100);
+  out.socialUse = document.getElementById('wbSocialTopic').value === 'Test headline for AURA' && /Test headline for AURA/.test(document.getElementById('wbSocialLinkedin').value);
+  window.fetch = realFetch;
+
   /* Desktop tool: PC buttons + local background reminder fallback */
   for (let i = 0; i < 30 && !document.getElementById('wbDesktopBtn'); i++) await wait(120);
   const dbtn = document.getElementById('wbDesktopBtn');
@@ -325,6 +348,8 @@ const STEP = `(async () => {
   check("calculator keys and Enter work in the UI", out.calcUI === true && out.calcClear === true && out.calcKey === true, { eq: out.calcUI, clear: out.calcClear, key: out.calcKey });
   check("converter UI shows 1 km = 1000 m", out.convUI === true, out.convUI);
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
+  check("the Social tab loads radar headlines through the public feed", out.socialTab === true && out.socialTopics === 5 && out.socialFeed === true, { tab: out.socialTab, topics: out.socialTopics, feed: out.socialFeed });
+  check("the Social content studio builds a real post pack and saves a draft", out.socialApi === true && out.socialPack === true && out.socialStudio === true && out.socialDraft === true && out.socialUse === true, { api: out.socialApi, pack: out.socialPack, studio: out.socialStudio, draft: out.socialDraft, use: out.socialUse });
   check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons >= 14 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
   check("the Desktop tool shows voice agent status and a command box", out.voiceStat === true && out.cmdBox === true, { voice: out.voiceStat, cmd: out.cmdBox });
   check("the Desktop tool shows the phone remote card", out.phoneBox === true, out.phoneBox);

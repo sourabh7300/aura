@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 114 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 115 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, `tools/data-lane-check.js` (the Excel/CSV reader), backend `answer-guard`, `freshness`, `search-focus`,
@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v12`.
+  64 checks). Service worker cache is `aura-shell-v13`.
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -712,6 +712,17 @@ practice, and explain every small step when the learner is stuck.
   succeeded on 18 Dec; same-day check: `/health` ok, crashes 0, keys 3/3, vision
   on, search tavily, push ready, accounts online, mirror in-sync; live and repo
   build `4d5564b56cf6` match.
+- Social Radar + content studio (18 Dec 2026): new Workbench `Social` tab and public
+  `GET /v1/social/radar?topic=ai|opensource|edtech|startups|partners`. Backend module
+  `aura-backend/social-radar.js` reads only public Google News RSS (India) and Hacker
+  News Algolia, caches 10 min in memory, returns source/link/date and no user text.
+  The tab shows public headlines, starter ideas when the feed is down, and an offline
+  template writer (`socialPack`) for an editable LinkedIn post, X thread, Instagram
+  Reel script and WhatsApp message; copy, X/WhatsApp/LinkedIn/Instagram intents, Web
+  Share and up to 20 drafts in `localStorage` (`aura_social_drafts_v1`; feed cache
+  `aura_social_feed_v1`). No fake headlines, numbers or AI calls. Cache `aura-shell-v13`.
+  `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
+  (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI (18 checks).
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

@@ -45,7 +45,7 @@ the same Wi-Fi.
 
 | Number | What it means | Check |
 |---|---|---|
-| 114 checks pass | Every suite green before a deploy | `node verify.js` |
+| 115 checks pass | Every suite green before a deploy | `node verify.js` |
 | 25/25 · 100% · grade A+ | Product-layer benchmark (identity, script, grounding, evidence gate, memory) | `node aura-backend/benchmark.js` |
 | Live build stamp | The code answering is the code in the repo | `node aura-backend/check-live-build.js` |
 | Capabilities live / total | Which features work now, and what is missing | `curl …/v1/capabilities` |

@@ -83,7 +83,7 @@ work on the device, has no ads and sells no user data.
 **What is already working (with proof)?**
 - Live demo: https://sourabh7300.github.io/aura/aura.html
 - Proof page: https://aura-live-81185.web.app/proof.html
-- `node verify.js` — 114 checks pass, covering syntax, backend security, data
+- `node verify.js` — 115 checks pass, covering syntax, backend security, data
   lane, offline mode, voice, PWA, privacy and UI shell.
 - `node tools/desktop-agent-check.js` — 64 checks pass for the desktop bridge,
   allowlist, voice command parser, reminder jobs and phone remote.
