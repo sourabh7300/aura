@@ -672,8 +672,8 @@ practice, and explain every small step when the learner is stuck.
   the Neon Open Source Program. Prepared grant form answers and the ₹3,00,000
   six-month FOSS United budget are in `docs/aura-grant-applications.md`; sponsor docs
   and outreach copy were updated to say "MIT licensed". Submit the real forms from
-  the owner account — a Gmail draft to grants@fossunited.org exists for review and was
-  not sent.
+  the owner account — the Gmail enquiry to grants@fossunited.org was reviewed and sent
+  on 18 Dec 2026 (thread `1a28931d944f59e5`).
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 

@@ -293,5 +293,5 @@ Subject: Neon Open Source Program — AURA (MIT, GitHub Sponsors active)
 
 | Date | Programme | Ask | Status | Confirmation / notes |
 |---|---|---|---|---|
-| | FOSS United Project Grant | ₹3,00,000 / 6 months | To submit | https://fossunited.org/grants/projects/apply |
+| 18 Dec 2026 | FOSS United Project Grant | ₹3,00,000 / 6 months | Enquiry email sent to grants@fossunited.org; form to submit | Gmail thread `1a28931d944f59e5`; form: https://fossunited.org/grants/projects/apply |
 | | Neon Open Source Program | Sponsorship + credits / 6 months | To submit | https://neon.com/programs/open-source#openSource-form |

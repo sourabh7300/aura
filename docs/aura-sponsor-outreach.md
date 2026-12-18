@@ -199,7 +199,7 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 
 | Date | Target | Channel | Contact | Status | Next follow-up |
 |---|---|---|---|---|---|
-| 18 Dec | FOSS United Project Grant | Form + email | fossunited.org/grants/projects/apply | Ready to submit — ₹3,00,000 / 6 months | 7 days after submit |
+| 18 Dec | FOSS United Project Grant | Email sent; form pending | grants@fossunited.org | Enquiry email sent 18 Dec — waiting for reply; submit form with `docs/aura-grant-applications.md` | 7 days after email |
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Ready to submit (MIT + Sponsors active) | 7 days after submit |
 | | | | | | |
 
