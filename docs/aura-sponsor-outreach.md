@@ -1,8 +1,10 @@
 # AURA — sponsor outreach kit
 
 The GitHub Sponsors profile is live (17 Dec 2026): **https://github.com/sponsors/sourabh7300**
+The core is MIT licensed (18 Dec 2026), so FOSS United and Neon are now eligible.
 This file is the practical plan to get the first sponsors, the first grant answer and
-the first "yes" from a company.
+the first "yes" from a company. Ready-to-fill grant answers are in
+[`docs/aura-grant-applications.md`](aura-grant-applications.md).
 
 Rules that keep it professional:
 
@@ -10,9 +12,8 @@ Rules that keep it professional:
 - One polite follow-up after 5–7 days. No answer after that = no. Stop.
 - Never invent numbers. Today: 1 GitHub star, 1 Store listing, 114 checks passing,
   live demo links. Say "early project" and show the proof page.
-- Say the truth about the license: source-available right now, not OSI open source.
-  FOSS United / Neon / Sentry OSS / Cloudflare require open-sourcing the core.
-  Do not call it open source until `LICENSE` really is MIT/Apache.
+- License: AURA is **MIT licensed** since 18 Dec 2026 (OSI-approved). Say "MIT
+  licensed". Do not say Apache-2.0, because the repo uses MIT.
 - Never put bank, PAN, Stripe or login details in chat, email or git.
 
 ## 1. The links to share (always the same)
@@ -30,13 +31,16 @@ Rules that keep it professional:
 ### A. Programs with a real form (do these first, 15 minutes each)
 
 1. **GitHub Sponsors — live.** Share the link. Ask 10 people you know personally.
-2. **FOSS United Project Grants (India)** — up to ₹6 lakh, for FOSS projects and
-   individual developers in India. Form: <https://fossunited.org/grants/apply/new>
-   · questions: **grants@fossunited.org**. Needs FOSS license + clear plan + budget.
-3. **Neon Open Source Program** — monthly cash through GitHub Sponsors for 6 months
-   (from a $200K+/year pool) + Neon credits + AI Gateway credits. Form:
-   <https://neon.com/programs/open-source#openSource-form>. Needs public OSI license,
-   active repo, GitHub Sponsors enabled (done). You do **not** need to use Neon.
+2. **FOSS United Project Grants (India)** — non-thematic grants for FOSS projects
+   and individual developers in India (recent grants about ₹1.05L–₹8L). Project form:
+   <https://fossunited.org/grants/projects/apply> · questions:
+   **grants@fossunited.org**. Ask: ₹3,00,000 for 6 months, milestone-based; answers
+   are in `docs/aura-grant-applications.md`.
+3. **Neon Open Source Program** — GitHub Sponsors payment (monthly or one-time) for
+   a 6-month term from a $200K+/year pool + Neon platform credits + AI Gateway
+   credits. Form: <https://neon.com/programs/open-source#openSource-form>. Needs
+   public OSI license (MIT ✓), active repo (✓), active GitHub Sponsors (✓). You do
+   **not** need to use Neon or Postgres.
 4. **Sentry for Open Source** — free sponsored Sentry plan, apply at
    <https://sentry.io/for/open-source/>. Students with a GitHub Education Pack can
    also qualify via Sentry for Good.
@@ -44,9 +48,9 @@ Rules that keep it professional:
    OSS: <https://www.cloudflare.com/lp/project-alexandria/>.
 6. **JetBrains OSS / student license** — <https://www.jetbrains.com/community/opensource/>.
 
-Decision needed from the owner: open-source the core under MIT or Apache-2.0. Until
-then only GitHub Sponsors is a clean fit; the four grant programs above stay "not
-yet". If the answer is yes, submit FOSS United and Neon in the same week.
+The license decision is done: the core is MIT licensed. Submit the FOSS United
+Project Grant and the Neon OSS form in the same week, then follow up once after 7
+days if there is no reply.
 
 ### B. Individuals (first 10 sponsors are people, not companies)
 
@@ -99,10 +103,11 @@ Subject: Project Grant enquiry — AURA, a voice-first desktop assistant (India)
 > Proof page: https://aura-live-81185.web.app/proof.html
 > Store: https://apps.microsoft.com/detail/9MTCTX1DBQ4H
 >
-> One question before I apply: AURA's current LICENSE is source-available (view and
-> demo only). For the Project Grant I am ready to release the core under MIT or
-> Apache-2.0 if that is the right fit. Could you confirm whether an individual
-> student maintainer in India can apply, and what budget and plan format you prefer?
+> AURA is open source under the MIT License. I am applying to the Project Grant
+> with a six-month, ₹3,00,000 milestone plan (open-source docs, persistent memory
+> and accessibility, signed Windows installer and a public no-key demo). Could you
+> confirm whether an individual student maintainer in India can apply through the
+> Project Grant form, and what budget format you prefer?
 >
 > Thank you,
 > Sourabh Singh
@@ -186,7 +191,7 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | Week | Goal | Daily action |
 |---|---|---|
 | Week 1 | First 3 individual sponsors | Enable 2FA, confirm tiers, post on LinkedIn + WhatsApp, DM 5 people you know, add backers when they agree |
-| Week 2 | First grant submitted | Decide license; fill FOSS United and Neon forms; submit; email FOSS United if a question is needed; demo at one club/meetup |
+| Week 2 | First grant submitted | Fill FOSS United Project Grant and Neon OSS forms from `docs/aura-grant-applications.md`; submit both; demo at one club/meetup |
 | Week 3 | First company conversation | List 10 Indian dev-tool/AI/edtech companies; find founder or dev-rel email/contact form; send 2 personalised emails a day |
 | Week 4 | Convert and publish | Follow up once, add sponsor names to `SPONSORS` in `pages-block.html` + this repo's Backers list, publish, post a thank-you with real numbers |
 
@@ -194,8 +199,8 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 
 | Date | Target | Channel | Contact | Status | Next follow-up |
 |---|---|---|---|---|---|
-| 17 Dec | FOSS United grants | Email + form | grants@fossunited.org | Draft ready | after license call |
-| 17 Dec | Neon OSS | Form | neon.com/programs/open-source | Needs OSS license | after license call |
+| 18 Dec | FOSS United Project Grant | Form + email | fossunited.org/grants/projects/apply | Ready to submit — ₹3,00,000 / 6 months | 7 days after submit |
+| 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Ready to submit (MIT + Sponsors active) | 7 days after submit |
 | | | | | | |
 
 ## 6. After a sponsor says yes

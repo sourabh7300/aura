@@ -8,7 +8,7 @@
     "email": "aashoksingh577@gmail.com",
     "url": "https://github.com/sourabh7300/aura"
   },
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "scripts": {
     "verify": "node verify.js",
     "syntax": "node syntax-check.js",

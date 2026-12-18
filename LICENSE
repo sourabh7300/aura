@@ -1,31 +1,21 @@
-AURA — Adaptive Universal Reasoning Assistant
+MIT License
+
 Copyright (c) 2026 Sourabh Singh
-https://sourabh7300.github.io · github.com/sourabh7300
 
-Proprietary and confidential. All rights reserved.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Permission is hereby granted to VIEW and DEMO this software for
-educational evaluation and portfolio review purposes only.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-You may NOT, without the author's prior written permission:
-  1. copy, clone, fork or re-host this software (in whole or in
-     substantial part) under any name;
-  2. remove, alter or obscure the authorship notices, provenance
-     seal, copyright header or console attestation;
-  3. present this software, or a derivative of it, as your own work
-     or as the work of any party other than the author;
-  4. use this software for commercial purposes.
-
-The companion backend is an integral part of this system and is
-origin-gated: it answers only requests from the author's own
-properties. Copies of the front-end are non-functional by design.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
-IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
-
-Authorship is publicly proven by the commit history at
-https://github.com/sourabh7300/aura and by the runtime attestation
-(window.__AURA_PROVENANCE__.verified()) in any authentic build.
-
-Contact: Sourabh Singh · github.com/sourabh7300
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

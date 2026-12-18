@@ -8,6 +8,8 @@ have to take a claim on trust.
 - **Proof page:** <https://aura-live-81185.web.app/proof.html>
 - **Landing + sponsor strip:** <https://sourabh7300.github.io/aura/index.html#sponsor>
 - **Outreach kit (who to ask + messages):** [`docs/aura-sponsor-outreach.md`](aura-sponsor-outreach.md)
+- **Grant form answers:** [`docs/aura-grant-applications.md`](aura-grant-applications.md)
+- **License:** MIT (OSI-approved), open-sourced on 18 Dec 2026 — see [`LICENSE`](../LICENSE)
 
 ## Current status — 17 Dec 2026
 
@@ -79,24 +81,27 @@ In order:
 
 ## Grants and sponsor programs — what fits, what does not
 
-Verified on official pages on 17 Dec 2026. **License check first:** the current
-`LICENSE` is source-available (view and demo only), not OSI open source. Programs
-marked "needs OSS" require changing the core license to MIT/Apache-2.0 — that is the
-owner's decision, not a paperwork trick.
+Verified on official pages on 17 Dec 2026. **License (18 Dec 2026):** the core is open
+source under the **MIT License** (OSI-approved). Every program below now passes the
+license rule; selection still depends on the project and the review committee. Ready
+to fill answers for FOSS United and Neon are in
+[`docs/aura-grant-applications.md`](aura-grant-applications.md).
 
 | Program | What it gives | Apply | Needs OSS? | Fit today |
 |---|---|---|---|---|
 | GitHub Sponsors | Monthly / one-time from individuals and companies, paid through Stripe Connect | <https://github.com/sponsors/sourabh7300> | No (active now) | **Yes, live** |
-| FOSS United Project Grants (India) | Up to ₹6 lakh per grant for FOSS projects and individual developers in India | Form: <https://fossunited.org/grants/apply/new> · questions: <grants@fossunited.org> | Yes (FOSS in India) | After open-sourcing, or ask them directly |
-| Neon Open Source Program | Monthly cash sponsorship through GitHub Sponsors for a 6-month term from a $200K+/year pool, plus Neon and AI Gateway credits (up to $5,000 each) | Form on <https://neon.com/programs/open-source#openSource-form> | Yes (OSI-approved license, active repo, GitHub Sponsors enabled) | After open-sourcing |
-| Sentry for Open Source | Sponsored Sentry plan (errors, logs, traces, replays, cron) — product credits, not cash | <https://sentry.io/for/open-source/> | Yes (or GitHub Education Pack for students / non-profits) | After open-sourcing or via student pack |
-| Cloudflare Project Alexandria | Recurring annual Cloudflare credits for non-commercial OSS projects | <https://www.cloudflare.com/lp/project-alexandria/> | Yes (non-profit basis) | After open-sourcing |
+| FOSS United Project Grants (India) | Non-thematic project grants for FOSS projects and individual developers in India; recent grants shown on the site range about ₹1,05,000–₹8,00,000 | Project form: <https://fossunited.org/grants/projects/apply> · questions: <grants@fossunited.org> | Yes — MIT ✓ | Eligible now — ask ₹3,00,000 for 6 months |
+| Neon Open Source Program | Monthly or one-time GitHub Sponsors payment for a 6-month term from a $200K+/year pool, plus Neon platform credits, extended Free plan and AI Gateway credits | Form on <https://neon.com/programs/open-source#openSource-form> | Yes — MIT ✓, active repo, GitHub Sponsors active | Eligible now — submit form |
+| Sentry for Open Source | Sponsored Sentry plan (errors, logs, traces, replays, cron) — product credits, not cash | <https://sentry.io/for/open-source/> | Yes — MIT ✓ (or student pack) | Eligible now — save as follow-up |
+| Cloudflare Project Alexandria | Recurring annual Cloudflare credits for non-commercial OSS projects | <https://www.cloudflare.com/lp/project-alexandria/> | Yes — MIT ✓ (non-profit basis) | Eligible now — save as follow-up |
 | JetBrains OSS / student licenses | Free JetBrains tool licenses for OSS projects or students | <https://www.jetbrains.com/community/opensource/> | OSS or student | Check with GitHub Student Pack first |
 | NLnet (NGI / Restack) | Project grants; next call deadline 3 Jan 2027, 12:00 CET | <https://nlnet.nl/propose> | Yes + strong European dimension | Usually low fit for an India-only project |
 
-Action order: (1) keep GitHub Sponsors live and share it; (2) decide on open-source
-license; (3) if yes, submit Neon and FOSS United in the same week; (4) save Sentry,
-Cloudflare and JetBrains as follow-ups. Details and copy-paste messages are in
+Action order: (1) keep GitHub Sponsors live and share it; (2) submit the FOSS United
+Project Grant (₹3,00,000 / 6 months) and the Neon OSS form in the same week using
+[`docs/aura-grant-applications.md`](aura-grant-applications.md); (3) follow up once
+by email after 7 days; (4) apply for Sentry, Cloudflare and JetBrains as follow-ups.
+Details and copy-paste messages are in
 [`docs/aura-sponsor-outreach.md`](aura-sponsor-outreach.md).
 
 ## What is not for sale

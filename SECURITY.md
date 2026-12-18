@@ -1,7 +1,8 @@
-# Security and copying
+# Security and responsible disclosure
 
-AURA is a proprietary project. This page says exactly what is protected, what is
-not, and how to report a problem.
+AURA is open source under the [MIT License](LICENSE). This page says what the
+hosted service protects, what the license lets anyone do, and how to report a
+problem.
 
 ## Reporting
 
@@ -9,36 +10,37 @@ Email **aashoksingh577@gmail.com** with the URL, the steps, and what you saw.
 Please do not open a public issue for a live vulnerability. You get an answer
 within 72 hours.
 
-## What is protected
+## What the hosted service protects
 
 | Area | How |
 |---|---|
-| Backend access | Origin gate: only the author's properties, Anna, localhost and sandboxed frames are served; everything else gets `403`. A copied front-end has no working brain. |
+| Backend access | Origin gate: only the author's properties, Anna, localhost and sandboxed frames are served by the hosted backend; everything else gets `403`. Self-hosted copies use their own backend and keys. |
 | API keys | Only in the hosting environment. Never in the repo, the HTML, the Anna bundle or any response. Key slots are reported by number and last four characters only. |
 | Integration tokens | Encrypted at rest (AES-256-GCM), never returned to the browser, scoped to the verified account or the browser's device key. |
 | Personal data | `no-store` on every personal path, account-scoped privacy report, `POST /v1/privacy/purge` deletes the account document, its documents and its connections. |
 | Media | Camera and microphone frames are processed and not stored; the permissions policy limits capture to this origin. |
 | Admin | Server-verified owner session, own lock, `no-store`, `X-Frame-Options: DENY`. |
 
-## What is NOT protected
+## What is public
 
-The front-end is a public static file — anyone can download it. That is true of
-every web app. Copied pages are inert:
+The source code, front-end files and documentation are public under the MIT
+License. Anyone may use, copy, modify, merge, publish, distribute, sublicense
+or sell copies, as long as the copyright and permission notice stay in the
+copies. See [LICENSE](LICENSE).
 
-- they cannot call the backend (foreign origin is refused);
-- they carry no key, because none is ever shipped to a browser;
-- the authentic build proves itself with `window.__AURA_PROVENANCE__.verified()`.
+The author's hosted backend and API keys are not part of the license. A copy
+can run its own backend with its own credentials; it cannot use the author's
+hosted keys or quota.
 
-Whoever is running a copy still shows up: every rejected request is counted by
-hostname and listed in the control room under **sites**.
+## Clones and misuse
 
-## Copying policy
-
-Copying, re-hosting or rebranding this project, or presenting it as your own
-work, is not permitted. See [LICENSE](LICENSE). If you find a clone, send the
-URL and the hostname will be blocked and the report kept.
+If you find a site that uses the author's hosted backend without permission,
+or exposes the author's keys or personal data, send the URL and hostname. The
+hostname can be blocked on the hosted backend and the report kept. Ordinary
+use of the MIT-licensed code is allowed and is not a problem.
 
 ## Repository
 
-Keep this repository **private**. If it is public, every clone is a copy that no
-code change can take back — visibility is the strongest control there is.
+The repository is public by design. Secrets, `.env` files, service account
+JSON, private keys and personal documents must stay out of commits. Rotate a
+credential immediately if it is ever committed.

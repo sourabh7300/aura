@@ -1,6 +1,6 @@
 [![Live Demo](https://img.shields.io/badge/LIVE_DEMO-verified_working-00d4aa?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sourabh7300.github.io/aura/aura.html)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-AURA_Assistant-0078d4?style=for-the-badge&logo=microsoft)](https://apps.microsoft.com/detail/9MTCTX1DBQ4H)
-[![License](https://img.shields.io/badge/license-source--available-4caf50?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-AURA-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/sourabh7300)
 [![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
 
@@ -98,10 +98,13 @@ earning lane is sponsorship, not user data.
 Money goes to model keys, hosting and test devices. A sponsor is named in the app and
 on this page only after they agree. No user text, camera frame, audio or badge is for sale.
 
-License note: the current `LICENSE` is source-available (view and demo), not OSI open
-source. Some grant programs (FOSS United, Neon, Sentry for OSS, Cloudflare Alexandria)
-need an OSI-approved license; the sponsor sheet lists what fits today and what unlocks
-if the core is open-sourced.
+**License:** AURA is open source under the [MIT License](LICENSE) (since 18 Dec 2026).
+Anyone can use, modify, share and self-host it, including commercially, if the
+copyright and permission notice stay in the copies. The author's hosted backend and
+API keys are separate: copies must use their own keys and backend. Third-party
+dependencies keep their own MIT/Apache-2.0 licences. The MIT licence makes AURA
+eligible for FOSS United Project Grants and the Neon Open Source Program; prepared
+form answers are in [`docs/aura-grant-applications.md`](docs/aura-grant-applications.md).
 
 ## 🔁 Model names, keys and live data — three things that go stale
 

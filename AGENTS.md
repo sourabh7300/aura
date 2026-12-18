@@ -663,11 +663,16 @@ practice, and explain every small step when the learner is stuck.
   `#sponsor` has the same status plus share buttons. `docs/aura-sponsors.md` lists
   verified programs (FOSS United grants, Neon OSS, Sentry for OSS, Cloudflare Project
   Alexandria, JetBrains) and marks which need an OSI license.
-- License truth: `LICENSE` is source-available (view/demo), not MIT. README badge and
-  `package.json` were corrected to "source-available" / `SEE LICENSE IN LICENSE` on
-  17 Dec 2026. Do not call AURA open source or use "MIT" in sponsor copy unless the
-  owner actually relicenses the core under an OSI license. Two Gmail drafts were
-  created for the owner (FOSS United grant enquiry; generic company sponsor email) —
+- License truth (18 Dec 2026): the owner chose to open-source the core. `LICENSE` is
+  now the standard **MIT License** (Copyright (c) 2026 Sourabh Singh); `package.json`,
+  `aura-backend/package.json`, lockfiles, README badge, `provenance.html`,
+  `aura-classic.html` and `SECURITY.md` all say MIT. Do not call it Apache-2.0 or
+  source-available. The hosted backend keys/quota stay private; copies must use their
+  own backend and keys. MIT makes AURA eligible for FOSS United Project Grants and
+  the Neon Open Source Program. Prepared grant form answers and the ₹3,00,000
+  six-month FOSS United budget are in `docs/aura-grant-applications.md`; sponsor docs
+  and outreach copy were updated to say "MIT licensed". Submit the real forms from
+  the owner account — a Gmail draft to grants@fossunited.org exists for review and was
   not sent.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
