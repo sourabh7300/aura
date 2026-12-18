@@ -682,6 +682,11 @@ practice, and explain every small step when the learner is stuck.
   backend health checks returned 200/ok. Follow up once after 5–7 days. Readiness gaps
   still open (not blockers for sponsorship): persistent memory, bridge dry-run UI,
   note summary, signed Windows installer, a paid chat/payment lane.
+- Anna publish (18 Dec 2026): `node publish-all.js --force-anna` succeeded end to end
+  on the new bundle/blob protocol (anna-app 0.1.77): 24 files, 2672.0 KB staged with
+  POST /bundles + POST /blobs and bound to PUT /working, cut v0.2.181 from server
+  latest v0.2.180, submitted for review. App status is `pending_review`; release waits
+  on Anna admin approval. Pages, Firebase, backend mirror and CORS all passed.
 
 ## Errors: an empty catch must leave a line (10 Dec 2026)
 
