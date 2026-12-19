@@ -289,6 +289,51 @@ const STEP = `(async () => {
   if (tileNotes) tileNotes.click();
   await wait(80);
   out.wbDashJump = !!(document.querySelector('#wbTabs button[data-wb="notes"]') && document.querySelector('#wbTabs button[data-wb="notes"]').classList.contains('on'));
+
+  /* Backup & restore: pack every Workbench key, reject bad files, restore, and drive the UI */
+  localStorage.setItem('aura_notes_v1', JSON.stringify([{ title: 'Backup note', content: 'copy me', at: '2026-12-19T00:00:00.000Z' }]));
+  localStorage.setItem('aura_tasks_v1', JSON.stringify([{ t: 'Backup task', done: false, at: '2026-12-19T00:00:00.000Z' }]));
+  localStorage.setItem('aura_decks_v1', JSON.stringify([{ name: 'Backup deck', cards: [{ q: 'Q1', a: 'A1' }] }]));
+  localStorage.setItem('aura_calc_v1', JSON.stringify([{ e: '2+2', r: '4' }]));
+  localStorage.setItem('aura_focus_sessions_v1', JSON.stringify([{ day: '2026-12-19', at: '2026-12-19T00:00:00.000Z', mins: 25 }]));
+  localStorage.setItem('aura_social_saved_v1', JSON.stringify([{ title: 'Saved headline', url: 'https://example.com/a' }]));
+  localStorage.setItem('aura_social_drafts_v1', JSON.stringify([{ id: 'd1', at: '2026-12-19T00:00:00.000Z', topic: 'Backup draft', angle: 'student', tone: 'friendly', linkedin: 'Li', x: 'X', xParts: ['X'], reel: 'R', caption: 'C', whatsapp: 'W', pitch: 'P' }]));
+  localStorage.setItem('aura_jobs_local_v1', JSON.stringify([{ id: 'j1', title: 'Backup reminder', at: Date.now() + 60000 }]));
+  const bkPackObj = W.backupPack ? W.backupPack() : null;
+  out.bkPack = !!(bkPackObj && bkPackObj.format === 'aura-workbench-backup' && bkPackObj.version === 1 && bkPackObj.data && Array.isArray(bkPackObj.data.aura_notes_v1) && bkPackObj.data.aura_notes_v1.length === 1 && bkPackObj.data.aura_tasks_v1.length === 1 && bkPackObj.data.aura_decks_v1[0].cards.length === 1 && bkPackObj.data.aura_calc_v1.length === 1 && bkPackObj.data.aura_focus_sessions_v1.length === 1 && bkPackObj.data.aura_social_saved_v1.length === 1 && bkPackObj.data.aura_social_drafts_v1.length === 1 && bkPackObj.data.aura_jobs_local_v1.length === 1 && bkPackObj.summary && bkPackObj.summary.notes === 1 && bkPackObj.summary.cards === 1 && bkPackObj.summary.drafts === 1 && bkPackObj.summary.jobs === 1);
+  const badPack = W.backupCheck ? W.backupCheck({ format: 'other', version: 1, data: {} }) : null;
+  const badType = W.backupCheck ? W.backupCheck({ format: 'aura-workbench-backup', version: 1, data: { aura_notes_v1: 'oops' } }) : null;
+  out.bkReject = !!(badPack && badPack.ok === false && badType && badType.ok === false);
+  const bkKeys = ['aura_notes_v1','aura_tasks_v1','aura_decks_v1','aura_calc_v1','aura_focus_sessions_v1','aura_social_saved_v1','aura_social_drafts_v1','aura_jobs_local_v1'];
+  bkKeys.forEach(k => localStorage.removeItem(k));
+  const applied = W.backupApply && bkPackObj ? W.backupApply(bkPackObj) : null;
+  const bkParts = {
+    ok: !!(applied && applied.ok === true),
+    notes: /Backup note/.test(localStorage.getItem('aura_notes_v1') || ''), tasks: /Backup task/.test(localStorage.getItem('aura_tasks_v1') || ''),
+    decks: /Backup deck/.test(localStorage.getItem('aura_decks_v1') || ''), calc: String(localStorage.getItem('aura_calc_v1') || '').indexOf('2+2') >= 0,
+    focus: /2026-12-19/.test(localStorage.getItem('aura_focus_sessions_v1') || ''), saved: /Saved headline/.test(localStorage.getItem('aura_social_saved_v1') || ''),
+    drafts: /Backup draft/.test(localStorage.getItem('aura_social_drafts_v1') || ''), jobs: /Backup reminder/.test(localStorage.getItem('aura_jobs_local_v1') || ''),
+    dom: /Backup note/.test((document.getElementById('wbNoteList') || {}).textContent || '')
+  };
+  out.bkDebug = bkParts;
+  out.bkRound = Object.keys(bkParts).every(k => bkParts[k] === true);
+  const bkExp = document.getElementById('wbBkExport'), bkFileEl = document.getElementById('wbBkFile'), bkImp = document.getElementById('wbBkImport'), bkNoteEl = document.getElementById('wbBkNote');
+  out.bkUI = !!(bkExp && bkFileEl && bkImp && bkNoteEl && bkImp.disabled === true && /No backup file chosen/.test(bkNoteEl.textContent || ''));
+  out.bkPreview = false; out.bkImport = false;
+  if (bkPackObj && bkFileEl && bkImp && bkNoteEl) {
+    const bkFileObj = new File([JSON.stringify(bkPackObj)], 'aura-workbench-backup-test.json', { type: 'application/json' });
+    const bkDt = new DataTransfer(); bkDt.items.add(bkFileObj);
+    bkFileEl.files = bkDt.files;
+    bkFileEl.dispatchEvent(new Event('change', { bubbles: true }));
+    await wait(350);
+    out.bkPreview = /1 note/.test(bkNoteEl.textContent || '') && /1 flashcard/.test(bkNoteEl.textContent || '') && /Backup from/.test(bkNoteEl.textContent || '') && bkImp.disabled === false;
+    localStorage.removeItem('aura_notes_v1');
+    bkImp.click();
+    await wait(200);
+    out.bkImport = /Backup imported/.test(bkNoteEl.textContent || '') && /Backup note/.test(localStorage.getItem('aura_notes_v1') || '') && bkImp.disabled === true;
+  }
+  bkKeys.forEach(k => localStorage.removeItem(k));
+  if (bkNoteEl) bkNoteEl.textContent = 'No backup file chosen yet.';
   window.fetch = realFetch;
 
   /* Desktop tool: PC buttons + local background reminder fallback */
@@ -394,6 +439,8 @@ const STEP = `(async () => {
   check("the Social Radar filters and saves headlines, and the studio adds tone, captions and pitch", out.socialAdvanced === true && out.socialFilter === true && out.socialSaved === true, { advanced: out.socialAdvanced, filter: out.socialFilter, saved: out.socialSaved });
   check("the X thread is split into 280-character tweets with separate copy and share", out.socialXThread === true, out.socialXThread);
   check("the Workbench overview has live tiles, quick jumps and export controls", out.wbDash === true && out.wbDashJump === true, { dash: out.wbDash, jump: out.wbDashJump });
+  check("Workbench backup packs, validates and restores all local Workbench data", out.bkPack === true && out.bkReject === true && out.bkRound === true, { pack: out.bkPack, reject: out.bkReject, round: out.bkRound, dbg: out.bkDebug });
+  check("the Backup card previews a chosen file and imports only after confirm", out.bkUI === true && out.bkPreview === true && out.bkImport === true, { ui: out.bkUI, preview: out.bkPreview, imp: out.bkImport });
   check("the Desktop tool exists with PC buttons and a reminder form", out.desktopTab === true && out.desktopOpen === true && out.pcButtons >= 14 && out.jobForm === true, { tab: out.desktopTab, open: out.desktopOpen, buttons: out.pcButtons, form: out.jobForm });
   check("the Desktop tool shows voice agent status and a command box", out.voiceStat === true && out.cmdBox === true, { voice: out.voiceStat, cmd: out.cmdBox });
   check("the Desktop tool shows the phone remote card", out.phoneBox === true, out.phoneBox);

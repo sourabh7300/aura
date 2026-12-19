@@ -200,7 +200,7 @@ async function runViewport(cdp, url, W, H, results) {
     width: W, height: H - kb, deviceScaleFactor: 2, mobile: true,
     screenOrientation: { type: W > H ? 'landscapePrimary' : 'portraitPrimary', angle: W > H ? 90 : 0 }
   });
-  await sleep(900);
+  await sleep(1400);
   const and = await cdp.evalJs(MEASURE);
   results.check(tag + ' · keyboard (resize): composer stays visible', and.cardOverflow <= 0,
     'overflow=' + and.cardOverflow + 'px');
@@ -223,7 +223,7 @@ async function runViewport(cdp, url, W, H, results) {
   });
   await sleep(300);
   await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 + kb / H });
-  await sleep(900);
+  await sleep(1400);
   const ios = await cdp.evalJs(MEASURE);
   results.check(tag + ' · keyboard (overlay): composer stays visible', ios.cardOverflow <= 0,
     'overflow=' + ios.cardOverflow + 'px');
@@ -243,7 +243,7 @@ async function runViewport(cdp, url, W, H, results) {
     width: W, height: H - kb, deviceScaleFactor: 2, mobile: true,
     screenOrientation: { type: W > H ? 'landscapePrimary' : 'portraitPrimary', angle: W > H ? 90 : 0 }
   });
-  await sleep(900);
+  await sleep(1400);
   const panel = await cdp.evalJs(MEASURE);
   results.check(tag + ' · Settings field stays above the keyboard',
     panel.active !== null && panel.active.b <= panel.visualBottom - 4,

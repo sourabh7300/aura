@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v14` (bumped 18 Dec 2026 after the voice + chat engagement build).
+  64 checks). Service worker cache is `aura-shell-v15` (bumped 19 Dec 2026 after the Workbench backup + restore build; v14 was the voice + chat engagement build).
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -726,7 +726,7 @@ practice, and explain every small step when the learner is stuck.
   (`aura_social_drafts_v1`; feed cache `aura_social_feed_v1`). No fake headlines,
   numbers or AI calls. Feed loads on Social tab open, topic change or Refresh, and
   auto-refreshes every 10 minutes while the tab stays active; UI and What's New copy
-  say this. Cache `aura-shell-v14`.
+  say this. Cache `aura-shell-v15`.
   `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
   (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI,
   Workbench overview, public `AURA_WORKBENCH.open()` navigation, Hinglish time intent

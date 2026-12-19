@@ -16999,9 +16999,9 @@ function makeQR(text) {
     set("wbStatFocus", fmtTime(timer.left)); set("wbStatFocusSub", focusSessionsToday() + " session" + (focusSessionsToday() === 1 ? "" : "s") + " today");
     set("wbStatSaved", saved.length); set("wbStatDrafts", drafts.length);
   }
-  function downloadText(name, text){
+  function downloadText(name, text, mime){
     try{
-      var b = new Blob([String(text || "")], { type: "text/plain;charset=utf-8" });
+      var b = new Blob([String(text || "")], { type: mime || "text/plain;charset=utf-8" });
       var u = URL.createObjectURL(b);
       var a = document.createElement("a"); a.href = u; a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
@@ -17020,6 +17020,104 @@ function makeQR(text) {
     var lines = [W.table.headers.map(esc).join(",")].concat(W.table.rows.map(function(r){ return W.table.headers.map(function(_, i){ return esc(r[i]); }).join(","); }));
     downloadText("aura-table.csv", lines.join("\n"));
     toast("Table exported as CSV");
+  }
+
+  /* ================= 10. BACKUP & RESTORE =================
+     One JSON file for every Workbench record kept on this device. Nothing is
+     uploaded. Import validates the file, shows a preview, then replaces the
+     Workbench keys only; chat, settings and sign-in stay untouched. */
+  var BACKUP_FORMAT = "aura-workbench-backup";
+  var BACKUP_MAX = 3 * 1024 * 1024;
+  var BACKUP_KEYS = ["aura_notes_v1", "aura_tasks_v1", "aura_decks_v1", "aura_calc_v1", "aura_focus_sessions_v1", "aura_social_saved_v1", "aura_social_drafts_v1", "aura_jobs_local_v1"];
+  var backupPending = null;
+  function backupCounts(data){
+    var arr = function(k){ return Array.isArray(data[k]) ? data[k] : []; };
+    var notes = arr("aura_notes_v1"), tasks = arr("aura_tasks_v1"), ds = arr("aura_decks_v1"),
+        calc = arr("aura_calc_v1"), focus = arr("aura_focus_sessions_v1"), saved = arr("aura_social_saved_v1"),
+        drafts = arr("aura_social_drafts_v1"), jobs = arr("aura_jobs_local_v1");
+    var cards = 0; ds.forEach(function(d){ if(d && Array.isArray(d.cards)) cards += d.cards.length; });
+    var open = tasks.filter(function(t){ return t && !t.done; }).length;
+    return { notes: notes.length, tasks: tasks.length, openTasks: open, decks: ds.length, cards: cards, calc: calc.length, focus: focus.length, saved: saved.length, drafts: drafts.length, jobs: jobs.length };
+  }
+  function backupSummary(c){
+    return c.notes + " note" + (c.notes === 1 ? "" : "s") +
+      ", " + c.tasks + " task" + (c.tasks === 1 ? "" : "s") + " (" + c.openTasks + " open)" +
+      ", " + c.cards + " flashcard" + (c.cards === 1 ? "" : "s") + " in " + c.decks + " deck" + (c.decks === 1 ? "" : "s") +
+      ", " + c.saved + " saved headline" + (c.saved === 1 ? "" : "s") +
+      ", " + c.drafts + " draft" + (c.drafts === 1 ? "" : "s") +
+      ", " + c.calc + " calculator entr" + (c.calc === 1 ? "y" : "ies") +
+      ", " + c.focus + " focus session" + (c.focus === 1 ? "" : "s") +
+      ", " + c.jobs + " reminder" + (c.jobs === 1 ? "" : "s");
+  }
+  function backupPack(){
+    var data = {};
+    BACKUP_KEYS.forEach(function(k){ var v = lsJson(k, null); data[k] = Array.isArray(v) ? v : []; });
+    var pack = { app: "AURA", format: BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), summary: backupCounts(data), data: data };
+    return pack;
+  }
+  function backupCheck(obj){
+    if(!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, error: "This is not an AURA backup file" };
+    if(obj.format !== BACKUP_FORMAT) return { ok: false, error: "This is not an AURA Workbench backup file" };
+    if(Number(obj.version) !== 1) return { ok: false, error: "This backup version is not supported" };
+    var d = obj.data;
+    if(!d || typeof d !== "object" || Array.isArray(d)) return { ok: false, error: "The backup has no data" };
+    var out = {};
+    for(var i = 0; i < BACKUP_KEYS.length; i++){
+      var k = BACKUP_KEYS[i], v = d[k];
+      if(v == null){ out[k] = []; continue; }
+      if(!Array.isArray(v)) return { ok: false, error: "The backup is damaged (" + k + ")" };
+      out[k] = v;
+    }
+    return { ok: true, data: out };
+  }
+  function backupApply(obj){
+    var ck = backupCheck(obj);
+    if(!ck.ok) return ck;
+    BACKUP_KEYS.forEach(function(k){ lsSet(k, JSON.stringify(ck.data[k] || [])); });
+    study.on = false;
+    renderNotes(); renderTasks(); renderDecks(); studyPaint(); timerPaint();
+    renderCalcHist(); renderSocialDrafts(); renderWorkbenchStats();
+    try{ if(typeof renderSocialFeed === "function") renderSocialFeed(); }catch(e){}
+    return { ok: true, summary: backupCounts(ck.data) };
+  }
+  function backupExport(){
+    var pack = backupPack();
+    var d = new Date();
+    var day = d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+    downloadText("aura-workbench-backup-" + day + ".json", JSON.stringify(pack, null, 2), "application/json");
+    var note = $("#wbBkNote"); if(note) note.textContent = "Backup downloaded: " + backupSummary(pack.summary) + ".";
+    toast("Workbench backup downloaded");
+  }
+  function backupSetNote(msg){ var n = $("#wbBkNote"); if(n) n.textContent = msg; }
+  function backupEnableImport(on){ var b = $("#wbBkImport"); if(b) b.disabled = !on; }
+  function backupReset(){
+    backupPending = null; backupEnableImport(false);
+    var f = $("#wbBkFile"); if(f) f.value = "";
+  }
+  function backupReadFile(file){
+    if(!file) return;
+    if(file.size > BACKUP_MAX){ backupReset(); backupSetNote("That file is larger than 3 MB. A Workbench backup is much smaller."); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var obj;
+      try{ obj = JSON.parse(String(reader.result || "")); }catch(e){ backupReset(); backupSetNote("This file is not valid JSON."); return; }
+      var ck = backupCheck(obj);
+      if(!ck.ok){ backupReset(); backupSetNote(ck.error + "."); return; }
+      backupPending = obj; backupEnableImport(true);
+      var when = obj.exportedAt ? new Date(obj.exportedAt) : null;
+      var whenTxt = when && !isNaN(when.getTime()) ? when.toLocaleString() : "unknown date";
+      backupSetNote("Backup from " + whenTxt + ": " + backupSummary(backupCounts(ck.data)) + ". Press the button to replace the Workbench data on this device.");
+    };
+    reader.onerror = function(){ backupReset(); backupSetNote("Could not read that file."); };
+    reader.readAsText(file);
+  }
+  function backupImport(){
+    if(!backupPending){ toast("Choose a backup file first"); return; }
+    var r = backupApply(backupPending);
+    if(!r.ok){ backupSetNote(r.error + "."); return; }
+    backupReset();
+    backupSetNote("Backup imported on this device: " + backupSummary(r.summary) + ".");
+    toast("Workbench backup restored");
   }
 
   /* ================= boot ================= */
@@ -17182,6 +17280,16 @@ function makeQR(text) {
               '<div id="wbSocialDrafts" class="lst"></div></div>' +
           '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="card2" id="wbBackupCard" style="margin-top:14px">' +
+        '<h4>Backup &amp; restore</h4>' +
+        '<p style="color:var(--dim);font-size:12.5px;line-height:1.5;margin-bottom:10px">Download all Workbench data on this device in one JSON file: notes, tasks, flashcards, calculator history, focus sessions, saved headlines, drafts and reminders. Move that file to another device and import it there. Nothing is uploaded. The file is not encrypted, so keep it private. Import replaces the Workbench data on this device; chat and settings stay as they are.</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<button class="b pr" id="wbBkExport" type="button">Download backup</button>' +
+          '<input type="file" id="wbBkFile" accept=".json,application/json" class="fi" style="flex:1 1 190px;width:auto;padding:8px" aria-label="Choose a Workbench backup file">' +
+          '<button class="b" id="wbBkImport" type="button" disabled>Replace data with backup</button>' +
+        '</div>' +
+        '<div id="wbBkNote" style="color:var(--dim);font-size:12px;margin-top:8px" role="status">No backup file chosen yet.</div>' +
       '</div>';
   }
 
@@ -17340,6 +17448,10 @@ function makeQR(text) {
     });
     var ts = q("#wbTblSample"); if(ts) ts.addEventListener("click", function(){ renderTable(SAMPLE_CSV); });
     var texport = q("#wbTblExport"); if(texport) texport.addEventListener("click", exportTableCsv);
+    // backup & restore
+    var bkexp = q("#wbBkExport"); if(bkexp) bkexp.addEventListener("click", backupExport);
+    var bkfile = q("#wbBkFile"); if(bkfile) bkfile.addEventListener("change", function(){ backupReadFile(bkfile.files && bkfile.files[0]); });
+    var bkimp = q("#wbBkImport"); if(bkimp) bkimp.addEventListener("click", backupImport);
     var tc = q("#wbTblClear"); if(tc) tc.addEventListener("click", function(){
       q("#wbTblStats").innerHTML = ""; q("#wbTblWrap").innerHTML = ""; if(tf) tf.value = "";
     });
@@ -17379,6 +17491,9 @@ function makeQR(text) {
   W.convert = convert;
   W.socialPack = socialPack;
   W.socialTopics = function(){ return SOCIAL_TOPICS.slice(); };
+  W.backupPack = backupPack;
+  W.backupCheck = backupCheck;
+  W.backupApply = backupApply;
   /* one public entry so Chat, voice commands and tests open a tool the same way */
   W.open = function(name){
     var key = String(name || "").toLowerCase().replace(/\s+/g, " ").trim();
