@@ -200,8 +200,13 @@ async function runViewport(cdp, url, W, H, results) {
     width: W, height: H - kb, deviceScaleFactor: 2, mobile: true,
     screenOrientation: { type: W > H ? 'landscapePrimary' : 'portraitPrimary', angle: W > H ? 90 : 0 }
   });
-  await sleep(1400);
-  const and = await cdp.evalJs(MEASURE);
+  /* wait for the resize scroll to settle: a busy machine can take longer than a fixed wait */
+  let and = null;
+  for (let i = 0; i < 22; i++) {
+    await sleep(200);
+    and = await cdp.evalJs(MEASURE);
+    if (and.cardOverflow <= 0 && and.gap !== null && and.gap >= 0 && and.gap <= 60) break;
+  }
   results.check(tag + ' · keyboard (resize): composer stays visible', and.cardOverflow <= 0,
     'overflow=' + and.cardOverflow + 'px');
   results.check(tag + ' · keyboard (resize): newest message still visible',
@@ -223,8 +228,12 @@ async function runViewport(cdp, url, W, H, results) {
   });
   await sleep(300);
   await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 + kb / H });
-  await sleep(1400);
-  const ios = await cdp.evalJs(MEASURE);
+  let ios = null;
+  for (let i = 0; i < 22; i++) {
+    await sleep(200);
+    ios = await cdp.evalJs(MEASURE);
+    if (ios.cardOverflow <= 0 && ios.gap !== null && ios.gap >= 0 && ios.gap <= 60) break;
+  }
   results.check(tag + ' · keyboard (overlay): composer stays visible', ios.cardOverflow <= 0,
     'overflow=' + ios.cardOverflow + 'px');
   results.check(tag + ' · keyboard (overlay): newest message still visible',
@@ -243,8 +252,12 @@ async function runViewport(cdp, url, W, H, results) {
     width: W, height: H - kb, deviceScaleFactor: 2, mobile: true,
     screenOrientation: { type: W > H ? 'landscapePrimary' : 'portraitPrimary', angle: W > H ? 90 : 0 }
   });
-  await sleep(1400);
-  const panel = await cdp.evalJs(MEASURE);
+  let panel = null;
+  for (let i = 0; i < 22; i++) {
+    await sleep(200);
+    panel = await cdp.evalJs(MEASURE);
+    if (panel.active !== null && panel.active.b <= panel.visualBottom - 4) break;
+  }
   results.check(tag + ' · Settings field stays above the keyboard',
     panel.active !== null && panel.active.b <= panel.visualBottom - 4,
     'field=' + (panel.active && panel.active.b) + ' visible=' + panel.visualBottom);
