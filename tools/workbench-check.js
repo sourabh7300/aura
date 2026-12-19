@@ -247,6 +247,9 @@ const STEP = `(async () => {
   document.querySelector('#wbTabs button[data-wb="social"]').click();
   await wait(350);
   out.socialTab = !!(document.querySelector('#wbTabs button[data-wb="social"]') && document.querySelector('#wbTabs button[data-wb="social"]').classList.contains('on'));
+  const tabsBox = document.getElementById('wbTabs');
+  const tabBtnEls = Array.from(document.querySelectorAll('#wbTabs button'));
+  out.socialTabsVisible = !!tabsBox && tabsBox.getBoundingClientRect().height >= 30 && tabBtnEls.length >= 9 && tabBtnEls.every(b => { const r = b.getBoundingClientRect(); return r.height >= 24 && r.width >= 30; });
   out.socialTopics = document.querySelectorAll('#wbSocialTopics [data-stopic]').length;
   out.socialFeed = document.querySelectorAll('#wbSocialFeed [data-feed]').length === 1 && /Test headline for AURA/.test((document.getElementById('wbSocialFeed') || {}).textContent || '');
   out.socialCopy = /every 10 minutes while (this|that) tab stays active/i.test(document.body.textContent || '');
@@ -488,7 +491,7 @@ const STEP = `(async () => {
   check("calculator keys and Enter work in the UI", out.calcUI === true && out.calcClear === true && out.calcKey === true, { eq: out.calcUI, clear: out.calcClear, key: out.calcKey });
   check("converter UI shows 1 km = 1000 m", out.convUI === true, out.convUI);
   check("table tab reads the sample CSV and totals Revenue", out.tableUI === true, out.tableUI);
-  check("the Social tab loads radar headlines through the public feed", out.socialTab === true && out.socialTopics === 5 && out.socialFeed === true && out.socialCopy === true, { tab: out.socialTab, topics: out.socialTopics, feed: out.socialFeed, copy: out.socialCopy });
+  check("the Social tab loads radar headlines through the public feed and keeps every tool tab visible", out.socialTab === true && out.socialTopics === 5 && out.socialFeed === true && out.socialCopy === true && out.socialTabsVisible === true, { tab: out.socialTab, topics: out.socialTopics, feed: out.socialFeed, copy: out.socialCopy, tabs: out.socialTabsVisible });
   check("the Social content studio builds a real post pack and saves a draft", out.socialApi === true && out.socialPack === true && out.socialStudio === true && out.socialDraft === true && out.socialUse === true, { api: out.socialApi, pack: out.socialPack, studio: out.socialStudio, draft: out.socialDraft, use: out.socialUse });
   check("the Social Radar filters and saves headlines, and the studio adds tone, captions and pitch", out.socialAdvanced === true && out.socialFilter === true && out.socialSaved === true, { advanced: out.socialAdvanced, filter: out.socialFilter, saved: out.socialSaved });
   check("the X thread is split into 280-character tweets with separate copy and share", out.socialXThread === true, out.socialXThread);
