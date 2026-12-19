@@ -283,6 +283,57 @@ const STEP = `(async () => {
   document.querySelector('#wbSocialFeed [data-use]').click();
   await wait(100);
   out.socialUse = document.getElementById('wbSocialTopic').value === 'Test headline for AURA' && /Test headline for AURA/.test(document.getElementById('wbSocialLinkedin').value) && /Test headline for AURA/.test(Array.from(document.querySelectorAll('#wbSocialXList textarea.wbXTweetInput'))[0].value);
+  /* Social workspace extras: brand kit, planner, hashtags, counters, post check, exports */
+  typeInto(document.getElementById('wbBrandName'), 'Test Builder');
+  typeInto(document.getElementById('wbBrandHandle'), '@testbuilder');
+  typeInto(document.getElementById('wbBrandNiche'), 'AI tools, study');
+  typeInto(document.getElementById('wbBrandCta'), 'https://example.com/demo');
+  typeInto(document.getElementById('wbBrandTags'), '#Aura #TestTag #Students');
+  typeInto(document.getElementById('wbBrandSig'), 'Built in public');
+  document.getElementById('wbBrandSave').click();
+  await wait(120);
+  const brandObj = JSON.parse(localStorage.getItem('aura_social_brand_v1') || '{}') || {};
+  out.socialBrandSaved = brandObj.name === 'Test Builder' && /Brand kit saved/.test((document.getElementById('wbBrandNote') || {}).textContent || '');
+  const pack2 = W.socialPack ? W.socialPack('Open-source AI tools for students', 'student', 'friendly') : null;
+  out.socialBrandApplied = !!(pack2 && /#Aura/.test(pack2.linkedin) && /Built in public/.test(pack2.linkedin) && pack2.whatsapp.indexOf('https://example.com/demo') >= 0 && /Test Builder/.test(pack2.pitch) && /@testbuilder/.test(pack2.pitch));
+  const tagsSuite = W.socialHashtags ? W.socialHashtags('Open-source AI tools for students') : [];
+  out.socialTags = Array.isArray(tagsSuite) && tagsSuite.indexOf('#Aura') >= 0 && tagsSuite.length > 0 && tagsSuite.length <= 8 && tagsSuite.every(t => /^#[A-Za-z0-9]+$/.test(t));
+  typeInto(document.getElementById('wbPlanTitle'), 'Post AURA planner');
+  document.getElementById('wbPlanPlatform').value = 'linkedin';
+  document.getElementById('wbPlanStatus').value = 'idea';
+  document.getElementById('wbPlanDate').value = '2026-12-22T10:30';
+  document.getElementById('wbPlanAdd').click();
+  await wait(120);
+  const planObj = JSON.parse(localStorage.getItem('aura_social_plan_v1') || '[]') || [];
+  out.socialPlan = planObj.length === 1 && planObj[0].title === 'Post AURA planner' && planObj[0].status === 'scheduled' && planObj[0].when === '2026-12-22T10:30' && document.querySelectorAll('#wbSocialPlan [data-plan]').length === 1 && /scheduled/.test((document.getElementById('wbSocialPlanStat') || {}).textContent || '');
+  const pm = document.querySelector('#wbSocialPlan [data-planmove]');
+  if (pm) pm.click();
+  await wait(120);
+  const planAfter = JSON.parse(localStorage.getItem('aura_social_plan_v1') || '[]') || [];
+  out.socialPlanMove = planAfter.length === 1 && planAfter[0].status === 'posted';
+  const csvOut = W.socialPlanCsv ? W.socialPlanCsv() : '';
+  const mdOut = W.socialDraftsMarkdown ? W.socialDraftsMarkdown() : '';
+  out.socialExports = /^title,platform,status,when,created/m.test(csvOut) && /Post AURA planner/.test(csvOut) && /# AURA Social drafts/.test(mdOut) && /### LinkedIn/.test(mdOut) && /### X thread/.test(mdOut) && !!document.getElementById('wbSocialExpCsv') && !!document.getElementById('wbSocialExpMd');
+  typeInto(document.getElementById('wbSocialTopic'), 'Open-source AI tools');
+  document.getElementById('wbSocialMake').click();
+  await wait(120);
+  const cntL = (document.getElementById('wbCntLinkedin') || {}).textContent || '', cntC = (document.getElementById('wbCntCaption') || {}).textContent || '', cntW = (document.getElementById('wbCntWhatsapp') || {}).textContent || '', cntR = (document.getElementById('wbCntReel') || {}).textContent || '';
+  out.socialCounters = cntL.indexOf(' / 3000') >= 0 && cntC.indexOf(' / 2200') >= 0 && cntW.indexOf(' / 1000') >= 0 && /no limit/.test(cntR);
+  const liEl = document.getElementById('wbSocialLinkedin');
+  const liGood = liEl.value;
+  typeInto(liEl, 'x'.repeat(3005));
+  await wait(80);
+  out.socialOver = /over by 5/.test((document.getElementById('wbCntLinkedin') || {}).textContent || '');
+  typeInto(liEl, liGood);
+  await wait(80);
+  const checkTxt = (document.getElementById('wbSocialCheck') || {}).textContent || '';
+  out.socialCheck = /LinkedIn post is within 3000/.test(checkTxt) && /tweets are non-empty/.test(checkTxt) && /HOOK and a CTA/.test(checkTxt) && document.querySelectorAll('#wbSocialCheck li').length >= 6;
+  document.getElementById('wbSocialTags').click();
+  await wait(80);
+  out.socialTagsUI = !!document.querySelector('#wbSocialTagOut [data-tagcopy]') && !!document.querySelector('#wbSocialTagOut [data-tagadd]') && /#Aura/.test((document.getElementById('wbSocialTagOut') || {}).textContent || '');
+  document.getElementById('wbBrandReset').click();
+  await wait(80);
+  out.socialBrandReset = !localStorage.getItem('aura_social_brand_v1') || JSON.parse(localStorage.getItem('aura_social_brand_v1') || '{}').name !== 'Test Builder';
   const wbDashEl = document.getElementById('wbDash');
   out.wbDash = !!wbDashEl && /Workbench overview/.test(wbDashEl.textContent || '') && document.querySelectorAll('#wbTiles [data-wbgo]').length === 6 && !!document.getElementById('wbTaskBar') && !!document.getElementById('wbFocusToday') && !!document.getElementById('wbNoteExport') && !!document.getElementById('wbTblExport') && !!document.getElementById('wbCalcHistClear');
   const tileNotes = document.querySelector('#wbTiles [data-wbgo="notes"]');
@@ -299,12 +350,15 @@ const STEP = `(async () => {
   localStorage.setItem('aura_social_saved_v1', JSON.stringify([{ title: 'Saved headline', url: 'https://example.com/a' }]));
   localStorage.setItem('aura_social_drafts_v1', JSON.stringify([{ id: 'd1', at: '2026-12-19T00:00:00.000Z', topic: 'Backup draft', angle: 'student', tone: 'friendly', linkedin: 'Li', x: 'X', xParts: ['X'], reel: 'R', caption: 'C', whatsapp: 'W', pitch: 'P' }]));
   localStorage.setItem('aura_jobs_local_v1', JSON.stringify([{ id: 'j1', title: 'Backup reminder', at: Date.now() + 60000 }]));
+  localStorage.setItem('aura_social_brand_v1', JSON.stringify({ name: 'Backup brand', handle: '@bk' }));
+  localStorage.setItem('aura_social_plan_v1', JSON.stringify([{ id: 'p1', title: 'Backup plan', platform: 'x', status: 'ready', when: '', at: '2026-12-19T00:00:00.000Z' }]));
   const bkPackObj = W.backupPack ? W.backupPack() : null;
-  out.bkPack = !!(bkPackObj && bkPackObj.format === 'aura-workbench-backup' && bkPackObj.version === 1 && bkPackObj.data && Array.isArray(bkPackObj.data.aura_notes_v1) && bkPackObj.data.aura_notes_v1.length === 1 && bkPackObj.data.aura_tasks_v1.length === 1 && bkPackObj.data.aura_decks_v1[0].cards.length === 1 && bkPackObj.data.aura_calc_v1.length === 1 && bkPackObj.data.aura_focus_sessions_v1.length === 1 && bkPackObj.data.aura_social_saved_v1.length === 1 && bkPackObj.data.aura_social_drafts_v1.length === 1 && bkPackObj.data.aura_jobs_local_v1.length === 1 && bkPackObj.summary && bkPackObj.summary.notes === 1 && bkPackObj.summary.cards === 1 && bkPackObj.summary.drafts === 1 && bkPackObj.summary.jobs === 1);
+  out.bkPack = !!(bkPackObj && bkPackObj.format === 'aura-workbench-backup' && bkPackObj.version === 1 && bkPackObj.data && Array.isArray(bkPackObj.data.aura_notes_v1) && bkPackObj.data.aura_notes_v1.length === 1 && bkPackObj.data.aura_tasks_v1.length === 1 && bkPackObj.data.aura_decks_v1[0].cards.length === 1 && bkPackObj.data.aura_calc_v1.length === 1 && bkPackObj.data.aura_focus_sessions_v1.length === 1 && bkPackObj.data.aura_social_saved_v1.length === 1 && bkPackObj.data.aura_social_drafts_v1.length === 1 && bkPackObj.data.aura_social_brand_v1 && bkPackObj.data.aura_social_brand_v1.name === 'Backup brand' && Array.isArray(bkPackObj.data.aura_social_plan_v1) && bkPackObj.data.aura_social_plan_v1.length === 1 && bkPackObj.data.aura_jobs_local_v1.length === 1 && bkPackObj.summary && bkPackObj.summary.notes === 1 && bkPackObj.summary.cards === 1 && bkPackObj.summary.drafts === 1 && bkPackObj.summary.plan === 1 && bkPackObj.summary.brand === 1 && bkPackObj.summary.jobs === 1);
   const badPack = W.backupCheck ? W.backupCheck({ format: 'other', version: 1, data: {} }) : null;
   const badType = W.backupCheck ? W.backupCheck({ format: 'aura-workbench-backup', version: 1, data: { aura_notes_v1: 'oops' } }) : null;
-  out.bkReject = !!(badPack && badPack.ok === false && badType && badType.ok === false);
-  const bkKeys = ['aura_notes_v1','aura_tasks_v1','aura_decks_v1','aura_calc_v1','aura_focus_sessions_v1','aura_social_saved_v1','aura_social_drafts_v1','aura_jobs_local_v1'];
+  const badBrand = W.backupCheck ? W.backupCheck({ format: 'aura-workbench-backup', version: 1, data: { aura_social_brand_v1: [] } }) : null;
+  out.bkReject = !!(badPack && badPack.ok === false && badType && badType.ok === false && badBrand && badBrand.ok === false);
+  const bkKeys = ['aura_notes_v1','aura_tasks_v1','aura_decks_v1','aura_calc_v1','aura_focus_sessions_v1','aura_social_saved_v1','aura_social_drafts_v1','aura_social_brand_v1','aura_social_plan_v1','aura_jobs_local_v1'];
   bkKeys.forEach(k => localStorage.removeItem(k));
   const applied = W.backupApply && bkPackObj ? W.backupApply(bkPackObj) : null;
   const bkParts = {
@@ -312,7 +366,7 @@ const STEP = `(async () => {
     notes: /Backup note/.test(localStorage.getItem('aura_notes_v1') || ''), tasks: /Backup task/.test(localStorage.getItem('aura_tasks_v1') || ''),
     decks: /Backup deck/.test(localStorage.getItem('aura_decks_v1') || ''), calc: String(localStorage.getItem('aura_calc_v1') || '').indexOf('2+2') >= 0,
     focus: /2026-12-19/.test(localStorage.getItem('aura_focus_sessions_v1') || ''), saved: /Saved headline/.test(localStorage.getItem('aura_social_saved_v1') || ''),
-    drafts: /Backup draft/.test(localStorage.getItem('aura_social_drafts_v1') || ''), jobs: /Backup reminder/.test(localStorage.getItem('aura_jobs_local_v1') || ''),
+    drafts: /Backup draft/.test(localStorage.getItem('aura_social_drafts_v1') || ''), brand: /Backup brand/.test(localStorage.getItem('aura_social_brand_v1') || '') && /Backup brand/.test((document.getElementById('wbBrandName') || {}).value || ''), plan: /Backup plan/.test(localStorage.getItem('aura_social_plan_v1') || '') && /Backup plan/.test((document.getElementById('wbSocialPlan') || {}).textContent || ''), jobs: /Backup reminder/.test(localStorage.getItem('aura_jobs_local_v1') || ''),
     dom: /Backup note/.test((document.getElementById('wbNoteList') || {}).textContent || '')
   };
   out.bkDebug = bkParts;
@@ -438,6 +492,9 @@ const STEP = `(async () => {
   check("the Social content studio builds a real post pack and saves a draft", out.socialApi === true && out.socialPack === true && out.socialStudio === true && out.socialDraft === true && out.socialUse === true, { api: out.socialApi, pack: out.socialPack, studio: out.socialStudio, draft: out.socialDraft, use: out.socialUse });
   check("the Social Radar filters and saves headlines, and the studio adds tone, captions and pitch", out.socialAdvanced === true && out.socialFilter === true && out.socialSaved === true, { advanced: out.socialAdvanced, filter: out.socialFilter, saved: out.socialSaved });
   check("the X thread is split into 280-character tweets with separate copy and share", out.socialXThread === true, out.socialXThread);
+  check("the Social brand kit saves and new post packs use its tags, link and signature", out.socialBrandSaved === true && out.socialBrandApplied === true && out.socialBrandReset === true, { saved: out.socialBrandSaved, applied: out.socialBrandApplied, reset: out.socialBrandReset });
+  check("the Social planner adds a dated post, moves status and exports CSV and Markdown", out.socialPlan === true && out.socialPlanMove === true && out.socialExports === true, { plan: out.socialPlan, move: out.socialPlanMove, exp: out.socialExports });
+  check("the Social studio shows live character counters, over-limit warning, post check and hashtags", out.socialCounters === true && out.socialOver === true && out.socialCheck === true && out.socialTags === true && out.socialTagsUI === true, { counters: out.socialCounters, over: out.socialOver, check: out.socialCheck, tags: out.socialTags, ui: out.socialTagsUI });
   check("the Workbench overview has live tiles, quick jumps and export controls", out.wbDash === true && out.wbDashJump === true, { dash: out.wbDash, jump: out.wbDashJump });
   check("Workbench backup packs, validates and restores all local Workbench data", out.bkPack === true && out.bkReject === true && out.bkRound === true, { pack: out.bkPack, reject: out.bkReject, round: out.bkRound, dbg: out.bkDebug });
   check("the Backup card previews a chosen file and imports only after confirm", out.bkUI === true && out.bkPreview === true && out.bkImport === true, { ui: out.bkUI, preview: out.bkPreview, imp: out.bkImport });

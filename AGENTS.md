@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v15` (bumped 19 Dec 2026 after the Workbench backup + restore build; v14 was the voice + chat engagement build).
+  64 checks). Service worker cache is `aura-shell-v16` (bumped 19 Dec 2026 for the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -726,11 +726,21 @@ practice, and explain every small step when the learner is stuck.
   (`aura_social_drafts_v1`; feed cache `aura_social_feed_v1`). No fake headlines,
   numbers or AI calls. Feed loads on Social tab open, topic change or Refresh, and
   auto-refreshes every 10 minutes while the tab stays active; UI and What's New copy
-  say this. Cache `aura-shell-v15`.
+  say this. Social workspace upgrade (19 Dec 2026): brand kit in
+  `aura_social_brand_v1` (name, handle, niche, audience, CTA link, default hashtags,
+  signature) read by `socialPack`; local content planner in `aura_social_plan_v1`
+  with platform, Idea/Ready/Scheduled/Posted status and optional date; live
+  character counters for LinkedIn 3000, X 280, caption 2200 and WhatsApp 1000 plus a
+  local post check; suggested hashtags from brand tags, niche and topic words;
+  Markdown draft export and CSV planner export; both new keys are in the Workbench
+  backup pack/check/apply (`aura_social_brand_v1` is an object, the rest arrays).
+  Feed loading waits up to 25 s for a sleeping server, ignores stale responses from
+  an older topic and waits 90 s after a failure before an automatic retry, so it
+  does not reload in a loop. Cache `aura-shell-v16`.
   `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
   (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI,
   Workbench overview, public `AURA_WORKBENCH.open()` navigation, Hinglish time intent
-  and chat starter chips (24 checks). Workbench review kept all eight local tabs plus
+  and chat starter chips (29 checks). Workbench review kept all eight local tabs plus
   Desktop because each has a distinct offline/student/outreach use; removed none.
   Added a Workbench overview dashboard (notes, open tasks, cards, focus sessions,
   saved headlines, drafts; tap tiles jump to tools), task progress bar, focus
