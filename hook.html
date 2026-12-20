@@ -16326,6 +16326,7 @@ function makeQR(text) {
     var host = $("#wbCardList"); if(!host) return;
     renderWorkbenchStats();
     var d = decks(), dk = d[deckIdx];
+    var cc = $("#wbCardCount"); if(cc) cc.textContent = String((dk && dk.cards && dk.cards.length) || 0);
     host.innerHTML = "";
     if(!dk || !dk.cards || !dk.cards.length){ host.appendChild(el("div", { id: "wbEmpty" }, "No cards in this deck yet.")); return; }
     dk.cards.forEach(function(c, i){
@@ -19100,5 +19101,105 @@ function makeQR(text) {
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
   setTimeout(mount, 1200);
+})();
+</script>
+<script id="aura-ui-fixes">
+/* ================= SMALL UI FIXES (20 Dec 2026) =================
+   1. Accent colour swatches and the AURA/ZEUS switch also recolour the welcome orb,
+      so the core visibly follows the colour the user picked.
+   2. The Code starter chip opens Code Forge instead of sending "write code" to chat.
+   3. Orb row highlight stays in sync when the colour changes from elsewhere. */
+(function(){
+  "use strict";
+  var ORB_BY_HEX = {
+    "#3fd2ff": "cyan", "#7a8cff": "violet", "#5cf0a8": "emerald", "#ff7ad9": "rose",
+    "#ff4a2e": "portfolio", "#ff9a3c": "gold", "#ffd070": "gold", "#f2f2f2": "mono"
+  };
+  var ORB_LABEL = { portfolio: "Portfolio amber", auto: "Auto (mood)", cyan: "Cyan", gold: "Gold", violet: "Violet", rose: "Rose", emerald: "Emerald", mono: "Mono" };
+  function syncOrbRow(name){
+    try{
+      [].forEach.call(document.querySelectorAll("#auraOrbRow button[data-orb]"), function(b){
+        var on = b.getAttribute("data-orb") === name;
+        b.style.borderColor = on ? "#ffffff" : "rgba(255,255,255,.18)";
+        b.style.boxShadow = on ? "0 0 0 3px rgba(120,215,255,.28)" : "none";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }catch(e){}
+  }
+  function applyOrb(theme, quiet){
+    if(!theme) return;
+    try{
+      if(!window.AURA_CORE || typeof window.AURA_CORE.orb !== "function") return;
+      window.AURA_CORE.orb(theme);
+      syncOrbRow(theme);
+      if(!quiet && typeof window.toast === "function") window.toast("Orb colour \u00b7 " + (ORB_LABEL[theme] || theme));
+      try{ if(window.__auraIrisDraw) window.__auraIrisDraw(16); }catch(e){}
+    }catch(e){}
+  }
+  function themeForAccent(hex, mode){
+    var key = String(hex || "").trim().toLowerCase();
+    if(ORB_BY_HEX[key]) return ORB_BY_HEX[key];
+    try{
+      var ac = getComputedStyle(document.getElementById("app") || document.body).getPropertyValue("--ac").trim().toLowerCase();
+      if(ORB_BY_HEX[ac]) return ORB_BY_HEX[ac];
+    }catch(e){}
+    return mode === "zeus" ? "portfolio" : "cyan";
+  }
+  /* capture phase: the reference button handler rebuilds the swatches, so by bubble time
+     the clicked button is detached from the DOM and closest() finds nothing */
+  document.addEventListener("click", function(e){
+    try{
+      var t = e.target;
+      if(!t || !t.closest) return;
+      var sw = t.closest("#sws button");
+      if(sw){
+        var hex = sw.getAttribute("data-c") || "";
+        var mode = (document.getElementById("app") || {}).dataset ? document.getElementById("app").dataset.mode : "aura";
+        var th = themeForAccent(hex, mode);
+        setTimeout(function(){ applyOrb(th); }, 60);
+        return;
+      }
+      var mb = t.closest("#msw2 button[data-m], #permenu button[data-m]");
+      if(mb){
+        var wanted = mb.getAttribute("data-m") || "aura";
+        /* the cinematic activation changes --ac only when it reaches the new mode, so
+           wait for dataset.mode to flip instead of guessing a delay */
+        (function waitMode(n){
+          var app = document.getElementById("app");
+          if(app && app.dataset && app.dataset.mode === wanted){
+            setTimeout(function(){ applyOrb(themeForAccent("", wanted)); }, 150);
+            return;
+          }
+          if(n < 60) setTimeout(function(){ waitMode(n + 1); }, 200);
+        })(0);
+      }
+    }catch(err){}
+  }, true);
+
+  /* the Code starter chip belongs to the Code Forge, not to a "write code" chat prompt */
+  function wireChips(){
+    try{
+      var qp = document.getElementById("qp"); if(!qp) return;
+      [].forEach.call(qp.querySelectorAll("button"), function(b){
+        if((b.textContent || "").trim() !== "Code") return;
+        if(b.dataset.auraCodeWired) return;
+        b.dataset.auraCodeWired = "1";
+        b.title = "Open Code Forge";
+        b.onclick = function(e){ if(e) e.stopPropagation(); try{ if(typeof window.goTab === "function") window.goTab("code"); }catch(err){} };
+      });
+    }catch(e){}
+  }
+  wireChips(); setTimeout(wireChips, 500); setTimeout(wireChips, 1500); setTimeout(wireChips, 2600);
+  try{
+    var qp0 = document.getElementById("qp");
+    if(qp0 && window.MutationObserver) new MutationObserver(wireChips).observe(qp0, { childList: true });
+  }catch(e){}
+
+  /* keep the Settings orb highlight in sync with the stored theme on load */
+  function syncOnLoad(){
+    try{ if(window.AURA_CORE && typeof window.AURA_CORE.orb === "function") syncOrbRow(window.AURA_CORE.orb()); }catch(e){}
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(syncOnLoad, 400); });
+  else setTimeout(syncOnLoad, 400);
 })();
 </script>
