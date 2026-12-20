@@ -8,6 +8,7 @@ have to take a claim on trust.
 - **Proof page:** <https://aura-live-81185.web.app/proof.html>
 - **Landing + sponsor strip:** <https://sourabh7300.github.io/aura/index.html#sponsor>
 - **Outreach kit (who to ask + messages):** [`docs/aura-sponsor-outreach.md`](aura-sponsor-outreach.md)
+- **Small, reachable sponsors, builders and foundations (20 Dec 2026):** [`docs/aura-small-sponsors-20dec.md`](aura-small-sponsors-20dec.md)
 - **Sponsor one-pager:** [`docs/aura-sponsor-one-pager.md`](aura-sponsor-one-pager.md)
 - **Wealth and revenue plan:** [`docs/aura-wealth-plan.md`](aura-wealth-plan.md)
 - **Grant form answers:** [`docs/aura-grant-applications.md`](aura-grant-applications.md)

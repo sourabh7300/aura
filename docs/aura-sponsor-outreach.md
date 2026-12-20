@@ -3,7 +3,9 @@
 The GitHub Sponsors profile is live (17 Dec 2026): **https://github.com/sponsors/sourabh7300**
 The core is MIT licensed (18 Dec 2026), so FOSS United and Neon are now eligible.
 This file is the practical plan to get the first sponsors, the first grant answer and
-the first "yes" from a company. Ready-to-fill grant answers are in
+the first "yes" from a company. The 20 Dec 2026 wave of small, reachable sponsors,
+Jaipur incubators and Indian dev educators (with sent threads) is in
+[`docs/aura-small-sponsors-20dec.md`](aura-small-sponsors-20dec.md). Ready-to-fill grant answers are in
 [`docs/aura-grant-applications.md`](aura-grant-applications.md).
 
 Rules that keep it professional:
@@ -284,6 +286,8 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena | Follow up 25 Dec 2026 if no reply; skip bounced addresses |
 | 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 |
 | 18 Dec | Duolingo Partnerships | Official form | https://forms.gle/9fZJgUeCy8UzjxmGA | Form submitted 18 Dec 2026; page said "Your response has been recorded" | Follow up once after 7 days if no reply |
+| 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 |
+| 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 |
 | | | | | | |
 
 ## 6. After a sponsor says yes
