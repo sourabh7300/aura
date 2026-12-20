@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v16` (bumped 19 Dec 2026 for the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
+  64 checks). Service worker cache is `aura-shell-v17` (bumped 20 Dec 2026 for the Settings fix + own-key (BYOK) build; v16 was the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -736,7 +736,21 @@ practice, and explain every small step when the learner is stuck.
   backup pack/check/apply (`aura_social_brand_v1` is an object, the rest arrays).
   Feed loading waits up to 25 s for a sleeping server, ignores stale responses from
   an older topic and waits 90 s after a failure before an automatic retry, so it
-  does not reload in a loop. Cache `aura-shell-v16`.
+  does not reload in a loop. Cache `aura-shell-v17`.
+- Settings fix + own AI key (BYOK), 20 Dec 2026: orb colour now feeds the real
+  `#core3d` orb through `AURA_CORE.orbRGB()` in `coreUpdate` (Settings → Orb colour,
+  key `aura_orb`); voice replies, UI sounds, voice speed, voice pitch and language are
+  saved (`aura_voice_on`, `aura_ui_sounds`, `aura_voice_rate`, `aura_voice_pitch`,
+  `aura_lang`) and restored on boot; the mic no longer turns voice back on when the
+  saved setting is off; the legacy iris stops retrying when `#core3d` exists. A new
+  "Your own AI key" Settings card (`auraSetSec-own-key`, hidden key `aura_user_key_v1`)
+  saves a Gemini, OpenRouter or OpenAI-compatible key in this browser and wraps
+  `window.fetch` so plain-text POSTs to `/v1/chat/completions` go straight to that
+  provider (identical in-flight requests coalesce, 60 s timeout, answer cache cleared
+  on save/remove, backup excludes the key). Reload guard: `window.__auraBusy()`,
+  `window.__auraUpdateChip()` and `window.__auraSoftReload()` replace the hard reload
+  in the SW promote path and the stay-current check; auto reload runs only when idle,
+  at most once per 30 minutes per session, otherwise a "New version ready" chip shows.
   `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
   (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI,
   Workbench overview, public `AURA_WORKBENCH.open()` navigation, Hinglish time intent

@@ -2,6 +2,54 @@
 /* The interface is the reference file, untouched. This block is the only addition:
    1. plugs AURA's real backend into the reference's own hook (window.AURA_HOOKS.send)
    2. adds Mesh + Attach to its + menu, using the reference's own markup and classes   */
+/* shared soft-reload guard: a deploy must never pull the page out from under the
+   user. Reload only when idle, at most once per 30 minutes per session; otherwise
+   show a small chip the user can press when they are ready. */
+window.__auraLastAct = 0;
+try{
+  ["pointerdown", "keydown", "touchstart", "input"].forEach(function(ev){
+    window.addEventListener(ev, function(){ window.__auraLastAct = Date.now(); }, true);
+  });
+}catch(e){}
+window.__auraBusy = function(){
+  try{
+    if(Date.now() - (window.__auraLastAct || 0) < 20000) return true;
+    if(document.querySelector(".ov.on")) return true;
+    var a = document.activeElement;
+    if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    if(document.querySelector("#think.on")) return true;
+    if(document.body && document.body.classList.contains("actcore")) return true;
+  }catch(e){}
+  return false;
+};
+window.__auraPendingReload = window.__auraPendingReload || "";
+window.__auraUpdateChip = function(url){
+  try{
+    if(url) window.__auraPendingReload = url;
+    if(document.getElementById("auraUpdateChip")) return;
+    var b = document.createElement("button");
+    b.id = "auraUpdateChip";
+    b.type = "button";
+    b.textContent = "New version ready \u00b7 Reload";
+    b.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;padding:9px 15px;border-radius:999px;cursor:pointer;font:600 12px/1 system-ui,sans-serif;color:#03202e;background:#8fdcff;border:1px solid #d6f2ff;box-shadow:0 8px 24px rgba(0,0,0,.35)";
+    b.onclick = function(){
+      try{ location.replace(window.__auraPendingReload || (location.pathname + "?v=" + Date.now())); }
+      catch(e){ try{ location.reload(); }catch(e2){} }
+    };
+    (document.body || document.documentElement).appendChild(b);
+  }catch(e){}
+};
+window.__auraReloadOnce = function(url){
+  var target = url || (location.pathname + "?v=" + Date.now());
+  var last = 0, n = 0;
+  try{ last = +(sessionStorage.getItem("aura_reload_at") || 0); n = +(sessionStorage.getItem("aura_reload_n") || 0); }catch(e){}
+  var recent = (Date.now() - last) < 30 * 60 * 1000;
+  if(recent && n >= 1){ window.__auraUpdateChip(target); return false; }
+  if(window.__auraBusy && window.__auraBusy()){ window.__auraUpdateChip(target); return false; }
+  try{ sessionStorage.setItem("aura_reload_at", String(Date.now())); sessionStorage.setItem("aura_reload_n", String(recent ? (n + 1) : 1)); }catch(e){}
+  try{ location.replace(target); return true; }catch(e){ return false; }
+};
+window.__auraSoftReload = function(url){ return window.__auraReloadOnce(url); };
 (function(){
   var BASE = (localStorage.getItem("aura_backend_url") || "https://aura-backend-jomj.onrender.com").replace(/\/+$/, "");
 
@@ -341,6 +389,8 @@
       var o = opts || {};
       if(!sp) { lastError = "no speech synthesis"; return false; }
       if(auraMuted() && o.force !== true) return false;
+      /* the Settings voice switch is respected here too */
+      try{ if(o.force !== true && typeof vOn !== "undefined" && !vOn) return false; }catch(e){}
       /* NOTHING SPEAKS WITHOUT A DELIBERATE PRESS.
          Three modules used to reach this engine (the reply watcher, the co-pilot and the
          quantum lane), and any one of them talking over a silent user reads as "AURA is
@@ -364,7 +414,7 @@
         u.lang = tagFor(lang, o.lang, v);
         if(v) u.voice = v;
         u.rate = typeof o.rate === "number" ? o.rate : rateFor(lang);
-        u.pitch = typeof o.pitch === "number" ? o.pitch : 1.06;
+        u.pitch = typeof o.pitch === "number" ? o.pitch : (function(){ try{ var _p = parseFloat(localStorage.getItem("aura_voice_pitch")); if(_p >= 0.2 && _p <= 1.8) return _p; }catch(e){} return 1.06; })();
         u.volume = typeof o.volume === "number" ? o.volume : 1;
         if(i === 0 && typeof o.onstart === "function") u.onstart = o.onstart;
         if(i === list.length - 1 && typeof o.onend === "function") u.onend = o.onend;
@@ -4007,7 +4057,7 @@ function makeQR(text) {
     var micBtn = document.getElementById("mic");
     if(micBtn) micBtn.addEventListener("click", function(){
       try{
-        if(typeof vOn !== "undefined" && !vOn){
+        if(typeof vOn !== "undefined" && !vOn && (function(){ try{ return localStorage.getItem("aura_voice_on") !== "0"; }catch(e){ return true; } })()){
           vOn = true;
           var tv = document.getElementById("tv");
           if(tv) tv.classList.add("on");
@@ -4781,7 +4831,7 @@ function makeQR(text) {
             /* one reload per 30 seconds, so a worker that keeps reinstalling cannot loop the page */
             try{ var swAt = +(sessionStorage.getItem('aura_sw_reload_at') || 0); if(Date.now() - swAt < 30000) return; sessionStorage.setItem('aura_sw_reload_at', String(Date.now())); }catch(e){}
             try{ w.postMessage({ type: 'skip-waiting' }); }catch(e){}
-            setTimeout(function(){ try{ location.reload(); }catch(e){} }, 1200);
+            setTimeout(function(){ if(window.__auraSoftReload) window.__auraSoftReload(); else { try{ location.reload(); }catch(e){} } }, 1200);
           }
           if(reg.waiting) promote(reg.waiting);
           reg.addEventListener('updatefound', function(){
@@ -7772,6 +7822,7 @@ function makeQR(text) {
           .then(function(t){
             var mm = t.match(/name="aura-build" content="([^"]+)"/);
             if(!mm || !mm[1] || mm[1] === mine) return;
+            if(window.__auraReloadOnce){ window.__auraReloadOnce(location.pathname + '?v=' + Date.now()); return; }
             var last = 0, tries = 0;
             try{ last = +(sessionStorage.getItem('aura_reload_at') || 0); tries = +(sessionStorage.getItem('aura_reload_n') || 0); }catch(e){}
             if(Date.now() - last < 15000) return;
@@ -8960,6 +9011,16 @@ function makeQR(text) {
         moodName: function(){ return moodName; },
         /* orb colour: read it, or pass a name to set one */
         orb: function(n){ return arguments.length ? setOrb(n) : orbName; },
+        /* normalized [deep, mid, hot] for the reference 3D orb, or null for auto */
+        orbRGB: function(){
+          if(orbName === 'auto') return null;
+          var th = ORB_THEMES[orbName];
+          if(!th) return null;
+          var n = function(a){ return [a[0] / 255, a[1] / 255, a[2] / 255]; };
+          var d = n(th.deep), h = n(th.hot);
+          var m = [d[0] * 0.35 + h[0] * 0.65, d[1] * 0.35 + h[1] * 0.65, d[2] * 0.35 + h[2] * 0.65];
+          return [d, m, h];
+        },
         palette: function(){
           easeMood();
           var r3 = function(a){ return [Math.round(a[0]), Math.round(a[1]), Math.round(a[2])]; };
@@ -9113,7 +9174,13 @@ function makeQR(text) {
   try{
     (function iris(){
       var wrap = document.getElementById('coreStageWrap');
-      if(!wrap){ setTimeout(iris, 150); return; }
+      if(!wrap){
+        /* the reference page draws its own #core3d orb; this legacy iris is not needed there */
+        if(document.getElementById('core3d')) return;
+        iris.tries = (iris.tries || 0) + 1;
+        if(iris.tries > 10) return;
+        setTimeout(iris, 150); return;
+      }
       var old = document.getElementById('coreCanvas');
       if(old) old.style.opacity = '0';
       var cv = document.getElementById('auraIris');
@@ -14521,6 +14588,7 @@ function makeQR(text) {
   /* Release notes, reached from the About card. Static text on purpose: no network, so
      the panel still opens offline and inside the installed app. */
   var WHATS_NEW = [
+    ["Settings fixed, and your own AI key", "Orb colour now changes the real orb: amber, cyan, gold, violet, rose, emerald, mono, or auto mood. Voice replies, voice speed, voice pitch, UI sounds and language now stay saved after a reload. Settings has a new Your own AI key card: save a Gemini, OpenRouter or OpenAI-compatible key in this browser and plain-text chat goes straight to that provider; Test key checks it before you use it. The key is kept only in this browser. Deploys no longer reload the page while you type or have a menu open: a small New version ready chip appears instead, and auto reload runs at most once per 30 minutes per session."],
     ["Social workspace: brand kit, planner and post checks", "The Social tab now keeps a brand kit (name, handle, niche, audience, CTA link, default hashtags, signature) that every new post pack uses. A local content planner keeps post ideas across LinkedIn, X, Instagram, Reels and WhatsApp with Idea, Ready, Scheduled and Posted states and optional dates. Live character counters warn before the LinkedIn 3000, X 280, Instagram caption 2200 and WhatsApp 1000 limits; a post check, suggested hashtags, Markdown draft export, CSV planner export and backup coverage for all of it are included. The public feed waits up to 25 seconds for a slow server and does not retry in a loop. The Workbench tool tabs no longer shrink or hide when a tool is opened; the row sticks to the top while you scroll and the selected tab is scrolled into view."],
     ["Voice and chat, easier to talk to", "The voice panel shows a Stop state while the mic is live, offers one-tap examples (time, Workbench, notes) and answers greetings in English or Hinglish. Voice commands now open Workbench tools such as Notes, Calculator or Social Radar, and the old self-calling intent wrapper was removed. Chat answers offer follow-up question chips, and the welcome screen adds Quiz me and Social post starters."],
     ["Workbench command center", "The Tools page now opens with a live overview of notes, open tasks, flashcards, focus sessions, saved headlines and drafts; tap a tile to jump to that tool. Tasks show a progress bar, notes export as .txt, CSV tables export, calculator history can be cleared, and completed focus sessions are counted per day on this device."],
@@ -18392,5 +18460,356 @@ function makeQR(text) {
     var qp0 = document.getElementById("qp");
     if(qp0 && window.MutationObserver) new MutationObserver(addStarters).observe(qp0, { childList: true });
   }catch(e){}
+})();
+
+/* ---------------- YOUR OWN AI KEY (BYOK) ----------------
+   A visitor can save a key for Gemini, OpenRouter or any OpenAI-compatible endpoint.
+   When a key is saved, plain-text chat requests go straight from this browser to that
+   provider. The key stays in localStorage in this browser and is sent only to the
+   provider the user picked. Image or file requests still use the AURA backend. */
+(function(){
+  var LS = "aura_user_key_v1";
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  if(!realFetch) return;
+  function getCfg(){
+    try{
+      var c = JSON.parse(localStorage.getItem(LS) || "null");
+      if(c && c.provider && c.key && c.model) return c;
+    }catch(e){}
+    return null;
+  }
+  function purgeCache(){
+    try{
+      var kill = [];
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf("aura_ans_") === 0) kill.push(k);
+      }
+      kill.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    }catch(e){}
+  }
+  function modelList(p){
+    if(p === "gemini") return ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
+    if(p === "openrouter") return ["openai/gpt-oss-120b", "openrouter/auto", "google/gemini-2.5-flash"];
+    return [];
+  }
+  function buildReq(c, messages, maxTok, temp){
+    var prov = String(c.provider || "gemini"), key = String(c.key || "").trim(), model = String(c.model || "").trim();
+    if(prov === "gemini"){
+      var sys = [], contents = [];
+      (messages || []).forEach(function(m){
+        var role = String((m && m.role) || "user");
+        var text = String(m && m.content != null ? m.content : "");
+        if(!text) return;
+        if(role === "system" || role === "developer"){ sys.push(text); return; }
+        contents.push({ role: role === "assistant" ? "model" : "user", parts: [{ text: text }] });
+      });
+      var body = { contents: contents };
+      if(sys.length) body.system_instruction = { parts: [{ text: sys.join("\n\n") }] };
+      body.generationConfig = { temperature: typeof temp === "number" ? temp : 0.45 };
+      if(maxTok) body.generationConfig.maxOutputTokens = maxTok;
+      return { url: "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key),
+               headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    }
+    var base, extra = {};
+    if(prov === "openrouter"){
+      base = "https://openrouter.ai/api/v1";
+      extra = { "HTTP-Referer": location.origin || "https://sourabh7300.github.io", "X-Title": "AURA" };
+    } else {
+      base = String(c.base || "https://api.openai.com/v1").trim().replace(/\/+$/, "");
+    }
+    var url = /\/chat\/completions$/.test(base) ? base : base + "/chat/completions";
+    var oai = [];
+    (messages || []).forEach(function(m){
+      var role = String((m && m.role) || "user");
+      if(role === "developer") role = "system";
+      if(!/^(system|user|assistant)$/.test(role)) role = "user";
+      oai.push({ role: role, content: String(m && m.content != null ? m.content : "") });
+    });
+    var ob = { model: model, messages: oai, temperature: typeof temp === "number" ? temp : 0.45 };
+    if(maxTok) ob.max_tokens = maxTok;
+    var h = { "Content-Type": "application/json", "Authorization": "Bearer " + key };
+    for(var k in extra) h[k] = extra[k];
+    return { url: url, headers: h, body: JSON.stringify(ob) };
+  }
+  function extract(prov, j){
+    if(!j) return "";
+    if(prov === "gemini"){
+      var cand = j.candidates && j.candidates[0];
+      var parts = (cand && cand.content && cand.content.parts) || [];
+      return parts.map(function(p){ return (p && p.text) || ""; }).join("").trim();
+    }
+    return String((((j.choices || [])[0] || {}).message || {}).content || "").trim();
+  }
+  function providerErr(prov, status, msg){
+    var name = prov === "gemini" ? "Gemini" : prov === "openrouter" ? "OpenRouter" : "Your provider";
+    var low = String(msg || "").toLowerCase();
+    if(status === 401 || status === 403 || low.indexOf("api key") >= 0 || low.indexOf("api_key") >= 0 || low.indexOf("invalid key") >= 0 || low.indexOf("unauthorized") >= 0)
+      return "Your own key was rejected by " + name + ". Check the key in Settings \u2192 Your own AI key.";
+    if(status === 429) return name + " rate limit reached for your key. Wait a minute or change the model in Settings.";
+    if(status === 404 || low.indexOf("not found") >= 0 || low.indexOf("does not exist") >= 0)
+      return name + " did not find that model. Change the model name in Settings.";
+    if(status === 400) return name + " refused the request: " + String(msg || "bad request").slice(0, 160);
+    return name + " error" + (status ? " " + status : "") + ": " + String(msg || "no reply").slice(0, 160);
+  }
+  var inflight = {};
+  function callProvider(c, messages, maxTok, temp){
+    var req = buildReq(c, messages, maxTok, temp);
+    var k = req.url + "|" + req.body;
+    if(inflight[k]) return inflight[k];
+    var p = new Promise(function(resolve){
+      var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 60000);
+      realFetch(req.url, { method: "POST", headers: req.headers, body: req.body, signal: ctrl ? ctrl.signal : undefined })
+        .then(function(r){
+          return r.text().then(function(t){
+            var j = null; try{ j = JSON.parse(t); }catch(e){}
+            clearTimeout(timer);
+            if(!r.ok || !j){
+              var m = "";
+              if(j) m = (j.error && (j.error.message || j.error)) || j.message || (typeof j.error === "string" ? j.error : "");
+              if(!m) m = String(t || "").slice(0, 140);
+              resolve({ ok: false, status: r.status || 0, msg: providerErr(c.provider, r.status || 0, m) });
+              return;
+            }
+            var text = extract(c.provider, j);
+            if(!text) resolve({ ok: false, status: 0, msg: "The provider returned an empty answer." });
+            else resolve({ ok: true, text: text });
+          });
+        })
+        .catch(function(e){
+          clearTimeout(timer);
+          var m = String((e && e.message) || e || "");
+          if(/abort/i.test(m)) resolve({ ok: false, status: 0, msg: "The provider took more than 60 seconds. Try again." });
+          else if(/failed to fetch|network|load failed/i.test(m)) resolve({ ok: false, status: 0, msg: "Could not reach the provider. Check the base URL and your connection." });
+          else resolve({ ok: false, status: 0, msg: "Could not reach the provider: " + m.slice(0, 120) });
+        });
+    }).then(function(res){
+      try{ delete inflight[k]; }catch(e){}
+      return res;
+    });
+    inflight[k] = p;
+    return p;
+  }
+  try{
+    window.fetch = function(input, init){
+      try{
+        var c = getCfg();
+        if(c && realFetch){
+          var url = typeof input === "string" ? input : ((input && input.url) || "");
+          var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+          if(method === "POST" && /\/v1\/chat\/completions(?:\?|$)/.test(url) && init && typeof init.body === "string"){
+            var b = JSON.parse(init.body);
+            var msgs = b && Array.isArray(b.messages) ? b.messages : null;
+            if(msgs && msgs.length && msgs.every(function(m){ return m && (typeof m.content === "string" || m.content == null); })){
+              return callProvider(c, msgs, b.max_tokens, b.temperature).then(function(res){
+                if(res.ok){
+                  return new Response(JSON.stringify({ choices: [{ index: 0, message: { role: "assistant", content: res.text } }] }),
+                    { status: 200, headers: { "Content-Type": "application/json" } });
+                }
+                return new Response(JSON.stringify({ error: res.msg, message: res.msg, hint: res.msg }),
+                  { status: (res.status && res.status >= 400) ? res.status : 502, headers: { "Content-Type": "application/json" } });
+              });
+            }
+          }
+        }
+      }catch(e){}
+      return realFetch(input, init);
+    };
+  }catch(e){}
+
+  function inputStyle(){
+    return "width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid rgba(130,200,255,.25);" +
+      "background:rgba(4,16,28,.55);color:#e8f4ff;font:500 12px/1.3 system-ui,sans-serif";
+  }
+  function keyCard(page){
+    if(!page || !page.querySelector) return;
+    var grid = page.querySelector(".g2c") || page;
+    if(!grid || grid.querySelector("#auraSetSec-own-key")) return;
+    var card = document.createElement("div");
+    card.className = "card2";
+    card.id = "auraSetSec-own-key";
+    var h = document.createElement("h4");
+    h.textContent = "Your own AI key";
+    card.appendChild(h);
+    var p = document.createElement("p");
+    p.textContent = "Add your own key from Gemini, OpenRouter, or any OpenAI-compatible API. Plain text questions then go straight from this browser to that provider, not through the AURA backend. The key stays in this browser storage and is sent only to the provider you pick. Photos and files still use the AURA backend.";
+    p.style.cssText = "margin:6px 0 10px;font-size:12px;line-height:1.55;color:rgba(200,220,235,.72)";
+    card.appendChild(p);
+
+    var saved = {};
+    try{ saved = JSON.parse(localStorage.getItem(LS) || "{}") || {}; }catch(e){ saved = {}; }
+
+    function label(text, forId){
+      var l = document.createElement("label");
+      l.textContent = text;
+      l.setAttribute("for", forId);
+      l.style.cssText = "display:block;margin:9px 0 4px;font:600 11px/1.2 system-ui,sans-serif;color:rgba(200,220,235,.85)";
+      return l;
+    }
+    var sel = document.createElement("select");
+    sel.id = "auraKeyProvider";
+    sel.style.cssText = inputStyle();
+    [["gemini", "Google Gemini"], ["openrouter", "OpenRouter"], ["custom", "Custom (OpenAI-compatible)"]].forEach(function(o){
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      sel.appendChild(op);
+    });
+    sel.value = (saved.provider === "openrouter" || saved.provider === "custom") ? saved.provider : "gemini";
+    card.appendChild(label("Provider", "auraKeyProvider"));
+    card.appendChild(sel);
+
+    var modelIn = document.createElement("input");
+    modelIn.id = "auraKeyModel";
+    modelIn.type = "text";
+    modelIn.autocomplete = "off";
+    modelIn.spellcheck = false;
+    modelIn.style.cssText = inputStyle();
+    modelIn.value = saved.model || modelList(sel.value)[0] || "";
+    card.appendChild(label("Model", "auraKeyModel"));
+    card.appendChild(modelIn);
+    var dl = document.createElement("datalist");
+    dl.id = "auraKeyModels";
+    modelIn.setAttribute("list", "auraKeyModels");
+    card.appendChild(dl);
+    function fillModels(){
+      dl.innerHTML = "";
+      modelList(sel.value).forEach(function(m){ var o = document.createElement("option"); o.value = m; dl.appendChild(o); });
+      modelIn.placeholder = modelList(sel.value)[0] || "gpt-4o-mini";
+    }
+
+    var baseIn = document.createElement("input");
+    baseIn.id = "auraKeyBase";
+    baseIn.type = "url";
+    baseIn.autocomplete = "off";
+    baseIn.spellcheck = false;
+    baseIn.placeholder = "https://api.openai.com/v1";
+    baseIn.style.cssText = inputStyle();
+    baseIn.value = saved.base || "";
+    var baseLabel = label("Base URL (must include /v1 for most providers)", "auraKeyBase");
+    card.appendChild(baseLabel);
+    card.appendChild(baseIn);
+    function syncProvider(){
+      fillModels();
+      var custom = sel.value === "custom";
+      baseLabel.style.display = custom ? "block" : "none";
+      baseIn.style.display = custom ? "block" : "none";
+    }
+    sel.onchange = function(){
+      var list = modelList(sel.value);
+      if(!modelIn.value || /^(gemini-2\.5-flash|gemini-2\.5-pro|gemini-2\.0-flash|openai\/gpt-oss-120b|openrouter\/auto|google\/gemini-2\.5-flash)$/.test(modelIn.value)){
+        modelIn.value = list[0] || "";
+      }
+      syncProvider();
+    };
+
+    var keyIn = document.createElement("input");
+    keyIn.id = "auraKeyValue";
+    keyIn.type = "password";
+    keyIn.autocomplete = "off";
+    keyIn.spellcheck = false;
+    keyIn.placeholder = "Paste your API key";
+    keyIn.style.cssText = inputStyle();
+    keyIn.value = saved.key || "";
+    card.appendChild(label("API key", "auraKeyValue"));
+    card.appendChild(keyIn);
+
+    var hint = document.createElement("p");
+    hint.textContent = "Gemini keys: aistudio.google.com/apikey \u00b7 OpenRouter keys: openrouter.ai/keys";
+    hint.style.cssText = "margin:8px 0 10px;font-size:11px;line-height:1.5;color:rgba(200,220,235,.6)";
+    card.appendChild(hint);
+
+    var btns = document.createElement("div");
+    btns.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+    function mkBtn(id, text, primary){
+      var b = document.createElement("button");
+      b.type = "button"; b.id = id; b.textContent = text;
+      b.style.cssText = "padding:8px 13px;border-radius:10px;cursor:pointer;font:600 12px/1 system-ui,sans-serif;" +
+        (primary ? "color:#03202e;background:#8fdcff;border:1px solid #d6f2ff"
+                 : "color:#d6ecff;background:rgba(0,162,255,.16);border:1px solid rgba(120,215,255,.28)");
+      return b;
+    }
+    var saveB = mkBtn("auraKeySave", "Save key", true);
+    var testB = mkBtn("auraKeyTest", "Test key", false);
+    var removeB = mkBtn("auraKeyRemove", "Remove", false);
+    btns.appendChild(saveB); btns.appendChild(testB); btns.appendChild(removeB);
+    card.appendChild(btns);
+
+    var st = document.createElement("p");
+    st.id = "auraKeyStatus";
+    st.setAttribute("role", "status");
+    st.style.cssText = "margin:9px 0 0;font-size:12px;line-height:1.45;color:rgba(200,220,235,.78)";
+    card.appendChild(st);
+    function setStatus(text, bad){
+      st.textContent = text;
+      st.style.color = bad ? "#ffb1a8" : "rgba(180,240,205,.9)";
+    }
+
+    function formCfg(){
+      var prov = sel.value, model = modelIn.value.trim(), key = keyIn.value.trim(), base = baseIn.value.trim();
+      if(!key) return { err: "Paste your API key first." };
+      if(!model) return { err: "Add a model name." };
+      if(prov === "custom" && !/^https?:\/\//i.test(base)) return { err: "Base URL must start with https://" };
+      return { c: { provider: prov, model: model, key: key, base: prov === "custom" ? base : "" } };
+    }
+
+    saveB.onclick = function(){
+      var f = formCfg();
+      if(f.err){ setStatus(f.err, true); return; }
+      try{ localStorage.setItem(LS, JSON.stringify(f.c)); }catch(e){ setStatus("This browser blocked local storage.", true); return; }
+      purgeCache();
+      setStatus("Saved. New questions use your own key now.", false);
+    };
+    removeB.onclick = function(){
+      try{ localStorage.removeItem(LS); }catch(e){}
+      purgeCache();
+      keyIn.value = "";
+      setStatus("Removed. Questions use the AURA backend again.", false);
+    };
+    testB.onclick = function(){
+      var f = formCfg();
+      if(f.err){ setStatus(f.err, true); return; }
+      testB.disabled = true;
+      var old = testB.textContent;
+      testB.textContent = "Testing\u2026";
+      setStatus("Asking the provider\u2026", false);
+      callProvider(f.c, [{ role: "user", content: "Reply with the single word OK." }], 24, 0).then(function(res){
+        testB.disabled = false;
+        testB.textContent = old;
+        if(res.ok) setStatus("Connected. The provider replied: " + res.text.slice(0, 60), false);
+        else setStatus(res.msg, true);
+      });
+    };
+
+    syncProvider();
+    if(saved.key && saved.model){
+      st.textContent = "A key is saved in this browser for " + (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : sel.value) + ".";
+    } else {
+      st.textContent = "No key saved. Questions use the AURA backend.";
+    }
+    grid.appendChild(card);
+  }
+  window.__auraKeyCard = keyCard;
+  function mount(){
+    try{
+      var page = document.querySelector("#p-set .page");
+      if(page){
+        if(window.__auraPages && typeof window.__auraPages.pack === "function") window.__auraPages.pack();
+        keyCard(page);
+        return !!page.querySelector("#auraSetSec-own-key");
+      }
+    }catch(e){}
+    return false;
+  }
+  var tries = 0;
+  function retry(){
+    if(mount()) return;
+    if(++tries < 12) setTimeout(retry, 800);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(retry, 900); });
+  else setTimeout(retry, 900);
+  document.addEventListener("click", function(e){
+    try{ if(e.target && e.target.closest && e.target.closest('#tabs button[data-p="set"]')) setTimeout(retry, 250); }catch(err){}
+  }, true);
 })();
 </script>

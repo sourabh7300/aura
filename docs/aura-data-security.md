@@ -23,7 +23,8 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Attachment rows (a table) | memory only, in the tab | the preview card, the viewer, the CSV export | gone on reload | close the tab |
 | Notes | `localStorage` `aura_notes_v1` | note search, note follow-up | until erased | Privacy panel, or 2-press Delete on a note |
 | Missed study topics | `localStorage` `aura_topics` | the next quiz starts where you stopped | until erased | Privacy panel → Erase |
-| Settings (voice, colour, sound, backend URL) | `localStorage` `aura_*` | the app remembers your choices | until erased | Privacy panel → Erase |
+| Settings (voice, colour, sound, language, backend URL) | `localStorage` `aura_*` (`aura_voice_on`, `aura_ui_sounds`, `aura_voice_rate`, `aura_voice_pitch`, `aura_lang`, `aura_orb`) | the app remembers your choices | until erased | Privacy panel → Erase |
+| Your own AI key (optional) | `localStorage` `aura_user_key_v1` (provider, model, key, optional base URL) | lets a visitor send plain-text chat straight to Gemini, OpenRouter or an OpenAI-compatible provider (`byok` block in `hook.html`) | until removed in Settings → Your own AI key, or erased | Settings → Your own AI key → Remove, or Privacy panel → Erase |
 | Workbench tasks, decks, calculator history | `localStorage` `aura_tasks_v1`, `aura_decks_v1`, `aura_calc_v1` | the offline Tools tab (no AI, no upload) | until erased | Privacy panel → Erase |
 | Background jobs | `localStorage` `aura_jobs_local_v1`; bridge file `%LOCALAPPDATA%\AURA\jobs.json` | reminders fire on time (browser fallback / desktop agent) | until they run, cancel or are erased | Workbench → Desktop → cancel, or Privacy panel → Erase |
 | Desktop voice settings | `%LOCALAPPDATA%\AURA\desktop.json` (bridge token, voice on/off, mute, always-on-top, phone remote on/off) | the local AURA Desktop window, the web Desktop tool and the phone remote page share one token | until the file is deleted | delete the file; the next start makes a new token |
@@ -31,7 +32,7 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Social brand kit and planner | `localStorage` `aura_social_brand_v1` (object), `aura_social_plan_v1` (array) | reusable posting identity and local post plan for the Social tab | until erased | Privacy panel → Erase, or Workbench → Social → Clear / delete |
 | Workbench backup file (`aura-workbench-backup-*.json`) | Downloads folder on the device the user chooses | moving notes, tasks, flashcards, calc history, focus sessions, saved headlines, drafts, brand kit, planner and reminders to another device (`W.backupPack` in `hook.html`) | until the user deletes the file; it is not encrypted | delete the file |
 | Social draft export (`aura-social-drafts.md`) and planner export (`aura-social-plan.csv`) | Downloads folder on the device the user chooses | only when the user presses the export buttons | until the user deletes the file | delete the file |
-| App shell | Cache Storage `aura-shell-v16` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| App shell | Cache Storage `aura-shell-v17` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**
@@ -52,7 +53,7 @@ Never leaves:
 - the parsed rows behind the digest, the full table, the file itself;
 - the CSV you export (it is written by the browser, straight to your Downloads);
 - camera frames or microphone audio — the vision models in the page run on-device;
-- your API keys, because the page holds none. Every model key lives on the backend host.
+- your API keys, because the page holds none by default. Every model key lives on the backend host. If you save your own key in Settings → Your own AI key, that key is stored only in this browser's `localStorage` and is sent only to the provider you picked (Gemini, OpenRouter or your custom base URL); it is not sent to the AURA backend and not included in backups.
 
 **Honest limit:** a photo you attach *is* uploaded, because the vision model reads it on
 the server. A scanned PDF becomes images and those go up the same way. The data lane
