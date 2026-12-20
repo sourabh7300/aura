@@ -18227,8 +18227,8 @@ function makeQR(text) {
 
   function refreshVoice(){
     var vs = document.getElementById("wbVoiceStat");
-    if(!vs) return;
-    fetch(BASE + "/health", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(h){
+    if(!vs) return Promise.resolve(false);
+    return fetch(BASE + "/health", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(h){
       var v = h.voice || {};
       if(v.online){
         var line = "Voice agent: " + (v.listening ? "listening — say “Aura”" : "window open, mic off");
@@ -18240,18 +18240,46 @@ function makeQR(text) {
           var out = document.getElementById("wbCmdOut");
           if(out && !out.textContent) out.textContent = "AURA: " + v.lastReply;
         }
+        return true;
       } else {
         vs.textContent = "Voice agent: not running — open native\\windows\\aura-voice.cmd to control the PC by voice";
         vs.style.color = "var(--dim)";
+        return false;
       }
     }).catch(function(){
       vs.textContent = "Voice agent: not running — open native\\windows\\aura-voice.cmd to control the PC by voice";
       vs.style.color = "var(--dim)";
+      return false;
     });
   }
 
   U.refresh = refreshVoice;
-  setInterval(function(){ ensure(); if(document.getElementById("p-tools") && document.getElementById("p-tools").classList.contains("on")) refreshVoice(); }, 2500);
+  /* Poll the local desktop bridge only while the Desktop tool itself is open and
+     visible. When nothing answers, back off to one check every 15 seconds; a missing
+     bridge must not fill the network log while the user is on Notes or Social. */
+  var voiceAt = 0, voiceBusy = false, voiceOk = false;
+  function voiceVisible(){
+    try{
+      if(document.hidden) return false;
+      var pt = document.getElementById("p-tools");
+      var sec = document.getElementById("wbDesktopSec");
+      return !!(pt && pt.classList.contains("on") && sec && sec.classList.contains("on"));
+    }catch(e){ return false; }
+  }
+  function voiceTick(){
+    ensure();
+    if(!voiceVisible() || voiceBusy) return;
+    var wait = voiceOk ? 2500 : 15000;
+    if(Date.now() - voiceAt < wait) return;
+    voiceAt = Date.now(); voiceBusy = true;
+    refreshVoice().then(function(ok){ voiceOk = !!ok; voiceBusy = false; });
+  }
+  setInterval(voiceTick, 1000);
+  document.addEventListener("click", function(e){
+    try{
+      if(e.target && e.target.closest && e.target.closest("#wbDesktopBtn")){ voiceAt = 0; voiceBusy = false; setTimeout(voiceTick, 50); }
+    }catch(err){}
+  }, true);
   setInterval(ensure, 900);
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(ensure, 700); });
   else setTimeout(ensure, 700);
