@@ -39,7 +39,7 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `checked N inline script block(s) — all parse OK`.
 4. `node sync-standalone.js` — copies `aura.html` to `standalone/index.html`. The two
    must stay byte-identical; `verify.js` fails if they are not.
-5. `node verify.js` — the deploy gate. Must print `all 115 checks passed`: `node --check`
+5. `node verify.js` — the deploy gate. Must print `all 118 checks passed`: `node --check`
   on every `aura-backend/*.js`, 36 suites (`aura`, `offline`, `squad`, `voice-mode`,
   `conversation`, `mesh`, `freshness`, `voice-regress`, `user-profile`, `roster-guard`, `quantum`, `copilot`, `ghost-notes`,
    `tools/namecheck.js`, `tools/data-lane-check.js` (the Excel/CSV reader), backend `answer-guard`, `freshness`, `search-focus`,

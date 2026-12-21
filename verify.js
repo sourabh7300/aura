@@ -79,6 +79,7 @@ const SUITES = [
   { name: "backend · capabilities", cwd: BACKEND, file: "capabilities.test.js" },
   { name: "backend · roster", cwd: BACKEND, file: "roster.test.js" },
   { name: "backend · scorecard", cwd: BACKEND, file: "scorecard.test.js" },
+  { name: "backend · metrics", cwd: BACKEND, file: "metrics.test.js" },
   { name: "backend · benchmark", cwd: BACKEND, file: "benchmark.js" },
   { name: "backend · source-stamp", cwd: BACKEND, file: "source-stamp.test.js" },
   { name: "backend · debug", cwd: BACKEND, file: "debug.test.js" }

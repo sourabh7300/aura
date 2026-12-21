@@ -12,7 +12,7 @@ Rules that keep it professional:
 
 - Ask people you actually know first. Never mass-BCC strangers.
 - One polite follow-up after 5–7 days. No answer after that = no. Stop.
-- Never invent numbers. Today: 1 GitHub star, 1 Store listing, 115 checks passing,
+- Never invent numbers. Today: 1 GitHub star, 1 Store listing, 118 checks passing,
   live demo links. Say "early project" and show the proof page.
 - License: AURA is **MIT licensed** since 18 Dec 2026 (OSI-approved). Say "MIT
   licensed". Do not say Apache-2.0, because the repo uses MIT.

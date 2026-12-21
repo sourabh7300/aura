@@ -8361,6 +8361,7 @@ function makeQR(text) {
         mark(true);
         show('Listening\u2026 speak now', true);
         listening = true;
+        try{ if(window.__auraCountVoice) window.__auraCountVoice(); }catch(e){}
         var job = window.__auraHear.record({ maxMs: 20000, silenceMs: 1200 });
         capture = { close: function(){ try{ job.cancel(); }catch(e){} } };
         job.promise.then(function(blob){
@@ -8491,6 +8492,7 @@ function makeQR(text) {
           proc.connect(ctx.destination);
           capture = { close: closeCapture };
           listening = true;
+          try{ if(window.__auraCountVoice) window.__auraCountVoice(); }catch(e){}
           mark(true);
           show('Listening\u2026 speak now', true);
           maxTimer = setTimeout(finish, 20000);
@@ -9878,8 +9880,10 @@ function makeQR(text) {
   function sheetOpen(){
     sheetBuilt();
     ui(false);
+    var _wasOpen = !!P.open;
     P.open = true;
     sheetOv.classList.add("on");
+    try{ if(!_wasOpen && window.__auraCountVoice) window.__auraCountVoice(); }catch(e){}
     var cv = window.AuraConvo;
     if(cv && cv.start){
       /* the recorder lane is the one ear: it opens the real microphone and sends it to
@@ -9923,6 +9927,7 @@ function makeQR(text) {
       try{ on = !!(cv.state && cv.state().on); }catch(e){}
       if(on){ try{ cv.stop(); }catch(e){} P.listening = false; sheetSet("idle", "Paused — tap Talk to speak again"); return; }
       P.listening = true;
+      try{ if(window.__auraCountVoice) window.__auraCountVoice(); }catch(e){}
       sheetSet("listening", "Opening the microphone…", "");
       try{ cv.start(); }catch(e){ sheetSet("error", "Microphone did not start", "Type your question instead."); }
       return;
@@ -15789,6 +15794,7 @@ function makeQR(text) {
       return;
     }
     C.on = true; C.errors = 0; C.retry = 0; C.hadReply = false;
+    try{ if(window.__auraCountVoice) window.__auraCountVoice(); }catch(e){}
     micFlag(true);
     paint("Opening the microphone…");
     navigator.mediaDevices.getUserMedia({
@@ -19201,5 +19207,98 @@ function makeQR(text) {
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(syncOnLoad, 400); });
   else setTimeout(syncOnLoad, 400);
+})();
+</script>
+<script id="aura-usage-metrics">/* ================= USAGE COUNTERS — page helper =================
+   Sends tiny anonymous events to POST /v1/metrics/event: open once per page load,
+   workbench when Workbench opens, voice when a voice session starts. The day id is a
+   random 16-character value kept in localStorage aura_day_id_v1 and replaced each UTC
+   day; the server salts and hashes it. Fails silently: no retry, no queue, no offline
+   storage. No prompt, note or audio text is ever sent here. */
+(function(){
+  "use strict";
+  var KEY = "aura_day_id_v1";
+  function api(){
+    try{ return String(localStorage.getItem("aura_backend_url") || "https://aura-backend-jomj.onrender.com").replace(/\/+$/, ""); }
+    catch(e){ return "https://aura-backend-jomj.onrender.com"; }
+  }
+  function utcDay(){ return new Date().toISOString().slice(0, 10); }
+  function freshId(){
+    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", out = "";
+    try{
+      var arr = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(arr);
+      for(var i = 0; i < 16; i++) out += chars.charAt(arr[i] % chars.length);
+      return out;
+    }catch(e){}
+    for(var j = 0; j < 16; j++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+  function readDay(){
+    try{
+      var raw = null; try{ raw = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){ raw = null; }
+      if(raw && raw.d === utcDay() && /^[A-Za-z0-9_-]{4,64}$/.test(String(raw.id || ""))) return raw;
+    }catch(e){}
+    return null;
+  }
+  function dayId(){
+    var cur = readDay();
+    if(cur) return cur.id;
+    var id = freshId();
+    try{ localStorage.setItem(KEY, JSON.stringify({ d: utcDay(), id: id })); }catch(e){}
+    return id;
+  }
+  function send(kind, withId){
+    try{
+      var body = { event: String(kind || "") };
+      if(!body.event || !window.fetch) return;
+      if(withId){ var id = dayId(); if(id) body.dayId = id; }
+      if(typeof window.__auraMetric === "function") return window.__auraMetric(body.event, body.dayId);
+      fetch(api() + "/v1/metrics/event", {
+        method: "POST", cache: "no-store", keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).catch(function(){});
+    }catch(e){}
+  }
+  window.__auraMetric = function(kind, id){
+    try{
+      var b = { event: String(kind || "") };
+      if(!b.event || !window.fetch) return;
+      if(id) b.dayId = String(id);
+      fetch(api() + "/v1/metrics/event", {
+        method: "POST", cache: "no-store", keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(b)
+      }).catch(function(){});
+    }catch(e){}
+  };
+  window.__auraDayId = function(){ var c = readDay(); return c ? c.id : dayId(); };
+  var lastVoiceAt = 0;
+  window.__auraCountVoice = function(){
+    var t = Date.now();
+    if(t - lastVoiceAt < 1000) return; /* one session start can pass two layers */
+    lastVoiceAt = t;
+    send("voice", true);
+  };
+  window.__auraCountWorkbench = function(){ send("workbench", true); };
+  function wrapGoTab(){
+    try{
+      if(typeof window.goTab !== "function" || window.goTab.__auraMetricWrapped) return;
+      var prev = window.goTab;
+      window.goTab = function(p){
+        var out = prev.apply(this, arguments);
+        try{ if(p === "tools") window.__auraCountWorkbench(); }catch(e){}
+        return out;
+      };
+      window.goTab.__auraMetricWrapped = true;
+    }catch(e){}
+  }
+  /* the cover is sent once per page load, after the shell has painted */
+  setTimeout(function(){ send("open", true); }, 900);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", wrapGoTab);
+  else wrapGoTab();
+  setTimeout(wrapGoTab, 600);
+  setTimeout(wrapGoTab, 1800);
 })();
 </script>

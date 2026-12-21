@@ -1,0 +1,138 @@
+# AURA — small, reachable sponsors, builders and foundations (20 Dec 2026)
+
+Big-company press inboxes gave mostly auto-replies. This wave targets smaller,
+reachable people and programmes that can actually say yes to a solo Indian
+student: Indian dev educators, Jaipur incubators, state student-startup schemes,
+and open-source credit programmes with forms instead of gatekeepers.
+
+Rules kept in every email:
+
+- One recipient per email. No BCC, no mass mail.
+- Only contacts published on the person's or organisation's own site/page.
+- Honest status: early-stage, one developer, one GitHub star, 115 automated checks,
+  one Microsoft Store listing. Never inflate.
+- One follow-up after 7 days (27 Dec 2026), then stop.
+- License: MIT (OSI-approved). Do not say Apache-2.0.
+- No bank, PAN, Stripe or login details in email, chat or git.
+
+Shared links:
+
+- Demo: https://sourabh7300.github.io/aura/aura.html
+- Repo: https://github.com/sourabh7300/aura
+- Proof page: https://aura-live-81185.web.app/proof.html
+- Sponsor: https://github.com/sponsors/sourabh7300
+- Store: https://apps.microsoft.com/detail/9MTCTX1DBQ4H
+- Sponsor sheet: https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md
+
+## 1. Emails sent on 20 Dec 2026 (11)
+
+| Target | Who they are | Verified contact | Fit angle | Thread ID | Follow-up |
+|---|---|---|---|---|---|
+| Hitesh Choudhary (Chai aur Code) | Hindi coding educator, ~2M developers across channels | team@hiteshchoudhary.com (official sponsorship page) | Hinglish voice, offline student workbench; sponsorship page exists | 1a291f7bb629a625 | 27 Dec |
+| Piyush Garg | Builder/educator, AI agents and dev tools, ~431K YouTube | contact@piyushgarg.dev (official X bio) | Live demo: real `.xlsx` in, grounded answer out; builder audience | 1a291f7ba146b6b6 | 27 Dec |
+| Kunal Kushwaha / WeMakeDevs | Open-source and cloud community, ~927K YouTube | contact@techwithkunal.com (own site) | Open-source spotlight or builder challenge | 1a291f7babcb5d59 | 27 Dec |
+| CodeWithHarry (Harry) | Hindi coding educator, ~10M YouTube | contact@codewithharry.com (official contact page, says collaborations) | Free study tools + Hinglish assistant for students; ask for options | 1a291f7bad8914c0 | 27 Dec |
+| Gaurav Sen (AIEngg) | System design and AI engineering educator, ~769K YouTube | contact@aiengg.dev (official contact page) | Technical teardown/review of grounding, evals and desktop agent | 1a291f7bbe0a2d8b | 27 Dec |
+| iStart Rajasthan (DoIT&C, Govt. of Rajasthan) | State startup portal; Student Startup category allows an individual without a company | startups.doit@rajasthan.gov.in (iStart eligibility page) | Student Startup registration → Ideation Grant up to ₹2,40,000 and free incubation | 1a291f7ba9ecc11c | 27 Dec |
+| Startup Oasis, Jaipur | CIIE/RIICO incubation centre | connect@startupoasis.in (official site) | Incubation and mentoring for a Jaipur student prototype | 1a291f86b7361f7b | 27 Dec |
+| ACIC-VGU Foundation, Jaipur | Atal Incubation Centre at VGU; UpcubateX call for incubation | acic@vgu.ac.in (official site) | UpcubateX incubation open to students with an MVP | 1a291f86af6407a4 | 27 Dec |
+| JECRC Incubation Centre (general) | JECRC University incubation centre | jic@jecrc.ac.in (official site) | Next cohort for a JECRC student; notes the 18 Dec note to Komal Joshi on TIDE 2.0 EiR | 1a291f86a4827b71 | 27 Dec |
+| HCB (Hack Club fiscal sponsorship) | 501(c)(3) fiscal sponsor for student-led open-source projects | hcb@hackclub.com (official site) | Ask if a college-student-led India project can receive grants through HCB | 1a291f86bedf0d24 | 27 Dec |
+| Emergent Ventures India (Mercatus Center) | Rolling grant for individuals, 13+, any country | emergentventures@mercatus.gmu.edu (official page) | Ask eligibility; owner must write the 1,500-word proposal personally (AI-written proposals are rejected) | 1a291f86b10306e2 | 27 Dec |
+
+Already contacted on 18 Dec and not repeated: Komal Joshi at JECRC TIDE 2.0 EiR
+(thread `1a289400cd15555f`), FOSS United Grants (thread `1a28931d944f59e5`),
+ToolJet, Hoppscotch, Postman, LambdaTest/TestMu AI, Scaler (bounced), Coding Ninjas,
+Unacademy, and the international press inboxes listed in
+[`aura-sponsor-outreach.md`](aura-sponsor-outreach.md).
+
+## 2. Programmes with a real form — do these next (no cold email needed)
+
+Verified against official pages on 20 Dec 2026. These give credits or support, not
+cash, and lower the build cost.
+
+| Order | Programme | Official URL | What it gives | Fit / gate | How |
+|---|---|---|---|---|---|
+| 1 | Sentry for Open Source | https://sentry.io/for/open-source/ | Sponsored Sentry plan, no term limit, MIT-friendly | Per-project, no user minimum stated | Form on the page (asks for repo + license) |
+| 2 | DeepSource Open Source | https://deepsource.com/pricing | Free OSS plan, unlimited public repos, 1,000 PR reviews/mo, SAST and secrets scan | Instant, self-serve, MIT repo | Sign up and connect repo |
+| 3 | Directus Open Innovation Grant | https://directus.com/oig | Full Directus free (self-hosted, no caps) | Individuals and teams under 50 people, under $5M ARR | 3-step form |
+| 4 | Netlify Open Source Plan | https://www.netlify.com/open-source/ | 10,000 credits/mo, free production deploys | Needs Code of Conduct, "powered by Netlify" link, non-commercial site | Form: https://opensource-form.netlify.com/ |
+| 5 | Strapi Open Source discount | https://strapi.io/discounts | Discount code on Strapi Cloud | OSI-licensed public project | Form |
+| 6 | Cal.com OSS sponsorship | https://cal.com/help/event-types/sponsor | Free team plan | Needs banner in footer + README; useful only if a booking link is added | Email peer@cal.com (published on the page) |
+| 7 | Appwrite OSS Program | https://appwrite.io/docs/advanced/billing/oss | Free Appwrite Pro, reviewed yearly | Needs ≥15 contributions and ≥100 GitHub stars; apply page is currently 404, use contact form | Wait until stars grow, then contact form |
+| 8 | Dub open-source discount | https://dub.co/contact/support | 25% discount | Message support with project links (only if a short-link feature is added) | Support form |
+| 9 | PostHog for Startups / OSS waiver | https://posthog.com/startups | Credits | Needs company email or OSS waiver request via support | Only if a company domain exists |
+| 10 | GitHub Secure Open Source Fund | https://github.com/open-source/github-secure-open-source-fund | $10,000 per project in tranches, rolling | Security-focused; India is payout-supported | Read security criteria, then apply |
+| 11 | AICTE Productization Fellowship | https://yukti.mic.gov.in/aicte-fellowship | ₹37,000/month up to 1 year + ₹50,000/year contingency | Individual students or groups up to 3; needs at least a proof of concept (AURA qualifies); apply anytime | YUKTI portal application |
+
+## 3. Grants and foundations for an individual student
+
+| Programme | Official URL | What it gives | Eligible as solo student? | Status |
+|---|---|---|---|---|
+| iStart Rajasthan Student Startup | https://istart.rajasthan.gov.in/startup-eligibility-criteria | Registration + Ideation Grant up to ₹2,40,000, incubation | Yes: individual/group without a legal entity | Email sent 20 Dec; register on portal |
+| AICTE Productization Fellowship | https://yukti.mic.gov.in/aicte-fellowship | ₹37,000/month for 1 year | Yes: individual student at an AICTE-approved institute (JECRC) | Apply anytime on YUKTI |
+| Emergent Ventures India | https://www.mercatus.org/emergentventures | Rolling grant, project-specific amount | Yes: 13+, any country | Email sent; write proposal personally |
+| JECRC TIDE 2.0 EiR / Incubation | https://jecrcincubation.com/tide-eir · https://jecrcincubation.com/cohort-8 | Up to ₹4L grant (TIDE) / incubation support | Single founder, no registration stated | Emails sent 18 and 20 Dec; confirm funds remain |
+| ACIC-VGU UpcubateX | https://connect.acicvgu.com/programs/apply/inc5691/upcubatex-call-for-incubation | Incubation, mentorship, validation | Yes: students and early-stage founders | Email sent 20 Dec; apply on form |
+| Startup Oasis / NIDHI-EIR | https://startupoasis.in/ | Incubation; NIDHI-EIR fellowship ₹10k–₹30k/month | Incubation: ask; NIDHI-EIR needs completed 4-year degree and full-time | Email sent 20 Dec |
+| HCB fiscal sponsorship | https://hackclub.com/fiscal-sponsorship | 501(c)(3) fiscal sponsor to receive grants | College-student-led projects listed; India eligibility to confirm | Email sent 20 Dec |
+| Open Source Collective | https://opencollective.com/opensource/apply/intro | Fiscal hosting + donation page (10% fee) | Needs organization-owned repo and a second admin | Move repo to a GitHub org first |
+| GENESIS EiR (MeitY) | https://msh.meity.gov.in/schemes/genesis | Up to ₹10 lakh | Yes (student founders, Jaipur tier-2) | Cohort 3 closed; watch Cohort 4 via JECRC/ACIC-VGU |
+| GitHub Sponsors | https://github.com/sponsors/sourabh7300 | Direct sponsorship, 0% GitHub fee on personal sponsorship, India payouts | Live now | Share the link |
+| Razorpay Payment Pages | https://razorpay.com/payment-pages/ | UPI/cards/domestic donations | Individual/unregistered accepted | Owner setup (PAN/KYC) |
+| Buy Me a Coffee / Polar | https://buymeacoffee.com · https://polar.sh | International tips/memberships; India payouts supported | Individual | Add after GitHub Sponsors share is active |
+
+Skip (closed or not usable by an individual): Startup India Seed Fund (closed,
+individuals ineligible), SIH 2026 (6-person team), AICTE IDEA Lab (college grant),
+AIC Banasthali (women-only), Mozilla MOSS/MTF (on hiatus), NIDHI-EIR before
+graduation, NLnet (low fit for India-only).
+
+## 4. Builders and creators — full list with verified inboxes
+
+| Priority | Person | Reach | Verified contact | Ask |
+|---|---|---|---|---|
+| Emailed | Piyush Garg | ~431K YouTube, 110K+ LinkedIn | contact@piyushgarg.dev | Demo / build-in-public collab; paid or unpaid |
+| Emailed | Hitesh Choudhary | ~2M across channels | team@hiteshchoudhary.com (sponsorship page) | Sponsorship read / demo slot |
+| Emailed | Kunal Kushwaha | ~927K YouTube, 200K+ community | contact@techwithkunal.com | WeMakeDevs open-source spotlight or challenge |
+| Emailed | CodeWithHarry | ~10M YouTube | contact@codewithharry.com | Student tools collaboration; ask rates |
+| Emailed | Gaurav Sen | ~769K YouTube | contact@aiengg.dev | Technical teardown / review |
+| Backup | Raj Vikramaditya (Striver) | ~1.14M YouTube, ~997K LinkedIn | striver@takeuforward.org for collab; hello@takeuforward.org general | Study tools placement / newsletter only |
+| Backup | Tanay Pratap | ~312K YouTube, ~134K X | tanay.mit@gmail.com (consulting/partnerships) | Founder story or applied-AI review, not paid ad |
+| Backup | Harkirat Singh (100xDevs) | ~620K YouTube, ~125K X | gethelp.100xdevs@gmail.com (support only) | Needs warm intro; do not cold-pitch support inbox |
+| Backup | Anuj Bhaiya | ~531K YouTube | support@codingshuttle.com (support only) | Course community demo after a warm intro |
+| Skip for now | Akshay Saini | ~2.08M YouTube | support@namastedev.com (support only) | Wrong inbox; need a warm intro |
+| Skip for now | Hoppscotch / ToolJet / Appsmith founders | Brand reach, not personal | Company general inboxes only | Already contacted companies on 18 Dec; founder-to-founder advice only |
+
+## 5. Follow-up email (send once on 27 Dec if there is no reply)
+
+Subject: Re: <same subject>
+
+> Hi <name>,
+>
+> Just one polite follow-up on my note from 20 December about AURA. If now is not
+> the right time, no problem at all. A share with one friend, teacher or student
+> who needs free study tools would help just as much.
+>
+> Latest live demo: https://sourabh7300.github.io/aura/aura.html
+>
+> Thank you,
+> Sourabh Singh
+> https://github.com/sourabh7300
+
+## 6. Tracker
+
+| Date | Target | Channel | Contact | Status | Next |
+|---|---|---|---|---|---|
+| 20 Dec | Hitesh Choudhary | Email | team@hiteshchoudhary.com | Sent (thread 1a291f7bb629a625) | Follow up 27 Dec |
+| 20 Dec | Piyush Garg | Email | contact@piyushgarg.dev | Sent (thread 1a291f7ba146b6b6) | Follow up 27 Dec |
+| 20 Dec | Kunal Kushwaha | Email | contact@techwithkunal.com | Sent (thread 1a291f7babcb5d59) | Follow up 27 Dec |
+| 20 Dec | CodeWithHarry | Email | contact@codewithharry.com | Sent (thread 1a291f7bad8914c0) | Follow up 27 Dec |
+| 20 Dec | Gaurav Sen | Email | contact@aiengg.dev | Sent (thread 1a291f7bbe0a2d8b) | Follow up 27 Dec |
+| 20 Dec | iStart Rajasthan | Email | startups.doit@rajasthan.gov.in | Sent (thread 1a291f7ba9ecc11c) | Follow up 27 Dec |
+| 20 Dec | Startup Oasis | Email | connect@startupoasis.in | Sent (thread 1a291f86b7361f7b) | Follow up 27 Dec |
+| 20 Dec | ACIC-VGU | Email | acic@vgu.ac.in | Sent (thread 1a291f86af6407a4) | Follow up 27 Dec |
+| 20 Dec | JECRC Incubation Centre | Email | jic@jecrc.ac.in | Sent (thread 1a291f86a4827b71) | Follow up 27 Dec |
+| 20 Dec | HCB (Hack Club) | Email | hcb@hackclub.com | Sent (thread 1a291f86bedf0d24) | Follow up 27 Dec |
+| 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Sent (thread 1a291f86b10306e2) | Follow up 27 Dec; owner writes proposal |
+| Next | Sentry / DeepSource / Directus / Netlify / Strapi | Forms | official pages above | Not submitted | Owner completes forms |
+| Next | AICTE APF, iStart portal, UpcubateX | Portals | official pages above | Not submitted | Owner applies |

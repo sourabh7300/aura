@@ -92,7 +92,7 @@ earning lane is sponsorship, not user data.
 - **Sponsor by email:** [aashoksingh577@gmail.com](mailto:aashoksingh577@gmail.com?subject=AURA%20sponsorship)
 - **Sponsor sheet** (tiers, what the money buys, open applications): [`docs/aura-sponsors.md`](docs/aura-sponsors.md)
 - **Outreach kit** (who to ask, copy-paste messages, 30-day plan): [`docs/aura-sponsor-outreach.md`](docs/aura-sponsor-outreach.md)
-- **Proof page** (live score, capabilities and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
+- **Proof page** (live score, capabilities, anonymous usage counts and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
 - **In the app:** Settings → **Support AURA** names the backers, links the same pages and has share buttons.
 
 Money goes to model keys, hosting and test devices. A sponsor is named in the app and
@@ -353,7 +353,7 @@ deployment kit. Everything needed to run and deploy is inside this repository.
 |---|---|
 | `aura.html` | The whole assistant — UI, brains, KRATOS squad, daily shift |
 | `index.html` | Brand landing page — hero, features and sponsor strip |
-| `proof.html` | Public proof page — live scorecard from `/v1/scorecard` |
+| `proof.html` | Public proof page — live scorecard from `/v1/scorecard`, capabilities and anonymous usage counts from `/v1/metrics` (four daily totals, no personal data) |
 | `assets/brand/aura-mark.svg` | Master logo — the source for every icon, favicon and share card |
 | `docs/aura-brand.md` | Brand colours and the full logo file list |
 | `docs/aura-sponsors.md` | Sponsor tiers and what the money pays for |

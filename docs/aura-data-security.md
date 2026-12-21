@@ -34,6 +34,8 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Social draft export (`aura-social-drafts.md`) and planner export (`aura-social-plan.csv`) | Downloads folder on the device the user chooses | only when the user presses the export buttons | until the user deletes the file | delete the file |
 | App shell | Cache Storage `aura-shell-v17` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
+| Anonymous daily counter id | `localStorage` `aura_day_id_v1` (`{d:"YYYY-MM-DD", id:"<16 random chars>"}`) | one count per browser per UTC day | replaced on the first load of the next UTC day | Privacy panel → Erase, or clear site data |
+| Usage counters (server) | Firestore `aura_metrics/{YYYY-MM-DD}` (four daily totals + opens) and `aura_metrics/{day}/daily/{sha256 hash}` | public proof-page numbers | 90 days, then trimmed automatically (`METRICS.cleanup`) | no identifier stored; raw day id never leaves the device, clearing local data removes it |
 
 Measured on this machine on 14 Dec 2026: **35 keys, one cache, no IndexedDB.**
 
@@ -141,14 +143,16 @@ verified account can read or delete them).
    signed-in session and a typed confirmation.
 2. **Encryption at rest.** `localStorage` is plain. On a laptop with disk encryption that
    is the OS's job; AURA should say so rather than imply it encrypts.
-3. **Retention limits.** Nothing expires on its own today. A cap (for example, keep the
-   last 50 chats) would bound the growth of `az.chats`.
+3. ~~Retention limits.~~ Local saved chats are capped at the newest 40 on save
+   (`chats.slice(0, 40)` in `saveChat`). Anonymous server usage counters are trimmed to
+   the newest 90 UTC days. Other local records still stay until the user erases them.
 4. ~~A signed export.~~ Export my data now downloads one JSON (local records).
 
 ## 8. How to check the claims
 
 ```bash
-node verify.js                       # 115 checks, includes the data lane, offline workbench and desktop agent
+node verify.js                       # 118 checks, includes metrics, the data lane, offline workbench and desktop agent
+node aura-backend/metrics.test.js    # usage counters in memory mode, no network needed
 node tools/data-lane-check.js        # the table reader, browser-free
 node aura-backend/origins.test.js    # which origins may call the backend
 node aura-backend/capabilities.test.js
