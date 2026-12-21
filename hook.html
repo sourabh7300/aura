@@ -10770,6 +10770,12 @@ function makeQR(text) {
     "@media (max-width:640px){",
     ".chatw:not(.has) .coreslot{height:clamp(120px,22vh,180px)}",
     ".chatw:not(.has) .msgs{overflow-y:auto!important}",
+    /* the Workbench shortcut is long: let it wrap inside the welcome column instead of
+       running past the right edge of a phone screen */
+    "#wbWelOpen{display:flex!important;width:fit-content!important;max-width:100%!important;" +
+      "margin:12px auto 0!important;white-space:normal!important;height:auto!important;" +
+      "line-height:1.35!important;text-align:center!important;justify-content:center!important;" +
+      "padding:9px 12px!important;font-size:12px!important;box-sizing:border-box}" +
     "body.aura-chat #core3d{display:none}",
     "#wel{padding-bottom:clamp(6px,2vh,18px) !important}",
     /* the dock's own row is hidden only below 640 by the copilot layout, while this sheet
@@ -10778,6 +10784,8 @@ function makeQR(text) {
     "#qp{display:none !important}",
     "#auraPhoneChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;width:100%;max-width:100%;box-sizing:border-box}",
     "#auraPhoneChips button{padding:8px 11px;font-size:12.5px;max-width:100%;white-space:normal;line-height:1.25}",
+    /* native file inputs keep a wide min-content box on a 360px phone */
+    "#wbTblFile,#wbBkFile{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:8px!important}",
     "}",
     /* landscape phones: 360px of height cannot hold top bar + core + greeting + chips +
        composer. The core is decoration on this screen, so it steps out and the chips get

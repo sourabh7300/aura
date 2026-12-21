@@ -50,7 +50,9 @@ To count "unique browser today", the page makes a random 16-character id once pe
 day and keeps it in `localStorage` (`aura_day_id_v1`). It is replaced with a new random
 id on the first load of the next day and the old one is deleted.
 
-- The server hashes it with a secret salt (`METRICS_SALT`) before storing anything.
+- The server hashes it with a secret salt before storing anything. `METRICS_SALT` is used
+  when set; if it is missing, `server.js` derives a stable salt from an existing server
+  secret (`FB_PRIVATE_KEY` or `SECRET`), so no manual dashboard variable is required.
 - The same browser gets a different id tomorrow, so day 1 cannot be linked to day 2.
 - It is not sent to any AI provider or analytics service.
 - Clearing site data or using the Privacy panel's erase removes it.
@@ -106,9 +108,9 @@ in-memory counter alone would reset often. The project already has Firebase Admi
 - If Firestore is missing or fails: keep counts in memory for the current boot. The
   API reports `source: "memory"` and `since` (boot time). The page then shows
   "since last restart" instead of pretending the figure is for the whole day.
-- If `METRICS_SALT` is not set, do not store hash documents. Count `open` events only
-  as opens, not unique users, and report `users: null` with a note. Never fall back to
-  a plain day id.
+- If no salt is available at all (no `METRICS_SALT` and no server secret to derive
+  one from), do not store hash documents. Count `open` events only as opens, not unique
+  users, and report `users: null` with a note. Never fall back to a plain day id.
 
 New module: `aura-backend/metrics.js` with `recordOpen(dayId)`, `recordEvent(kind)`,
 `recordAnswer()`, `snapshot()`, `persist()` and a `metrics.test.js` that runs without
