@@ -18,7 +18,8 @@
       "name": "AURA — Adaptive Universal Reasoning Assistant",
       "description": "A free, privacy-first desktop and web assistant for English and Hinglish users. It runs an offline study and work workbench (notes, tasks, flashcards, focus timer, calculator, unit converter, CSV/XLSX table reader), a privacy-first chat, and a Windows desktop agent that controls the PC by voice and from a phone on the same Wi-Fi. The core is MIT licensed. No ads and no sale of user data. Early-stage project: 118 automated checks and 64 desktop-agent checks pass, one Microsoft Store listing, one GitHub star (December 2026).",
       "webpageUrl": {
-        "url": "https://sourabh7300.github.io/aura/"
+        "url": "https://sourabh7300.github.io/aura/",
+        "wellKnown": "https://sourabh7300.github.io/aura/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
         "url": "https://github.com/sourabh7300/aura",

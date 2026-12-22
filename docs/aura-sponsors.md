@@ -29,7 +29,7 @@ have to take a claim on trust.
 - Check the dashboard once: **Sponsors → Sponsor tiers** should list the tiers below,
   and **Payouts / tax** should be complete before the first sponsor arrives.
 - What is honestly true today: a new project (1 GitHub star, 1 Microsoft Store app,
-  114 automated checks passing, live on GitHub Pages and Firebase). The pitch is a
+  118 automated checks passing, live on GitHub Pages and Firebase). The pitch is a
   working product and a proof page, not traction. Never inflate these numbers.
 
 ## What AURA is

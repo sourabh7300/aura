@@ -13,7 +13,7 @@ from sponsors, grants, paid time and paid hosting — never from ads or user dat
 | Company outreach | 10 India-focused emails sent earlier + 7 more sent today (LambdaTest/TestMu AI referral, DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank) |
 | Credit programs to apply | Sentry, JetBrains, Cloudflare Project Alexandria, GitLab for Open Source, Netlify, Docker |
 | Revenue | ₹0 so far; self-funded |
-| Live proof | Demo, proof page and backend health are up; 114 local checks and daily audit are green |
+| Live proof | Demo, proof page and backend health are up; 118 local checks and daily audit are green |
 
 Never write a number here that a command or a receipt cannot prove.
 

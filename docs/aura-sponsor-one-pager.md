@@ -21,7 +21,7 @@
 | Proof page | https://aura-live-81185.web.app/proof.html |
 | Repository | https://github.com/sourabh7300/aura |
 | Microsoft Store | https://apps.microsoft.com/detail/9MTCTX1DBQ4H |
-| 114 automated checks | `node verify.js` |
+| 118 automated checks | `node verify.js` |
 | 64 desktop-agent checks | `node tools/desktop-agent-check.js` |
 | Backend health | https://aura-backend-jomj.onrender.com/health |
 | Licence | https://github.com/sourabh7300/aura/blob/main/LICENSE (MIT) |
