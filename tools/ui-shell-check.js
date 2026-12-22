@@ -235,6 +235,17 @@ const STEP1 = `(async () => {
   const brandLink = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
   out.brandHref = brandLink ? brandLink.getAttribute('href') : '';
 
+  /* the Co-Pilot eye keeps clear of card buttons on a narrow desktop window */
+  (function(){
+    const eye = document.getElementById('auraCopLauncher');
+    const page = document.querySelector('.panel.on .page');
+    if (!eye || !page) { out.copEye = { ok: false, why: 'missing eye or page' }; return; }
+    const er = eye.getBoundingClientRect(), pr = page.getBoundingClientRect();
+    const cs = getComputedStyle(page);
+    const contentRight = pr.right - parseFloat(cs.paddingRight || '0');
+    out.copEye = { ok: er.width > 0 && contentRight <= er.left + 0.5, eyeLeft: Math.round(er.left), contentRight: Math.round(contentRight), pad: cs.paddingRight };
+  })();
+
   /* 4. command palette lists the shortcut list */
   try {
     if (typeof window.cmOpen === 'function') {
@@ -352,6 +363,7 @@ const STEP1 = `(async () => {
   check("the launcher Study shortcut lands in Chat with the study prompt", out.shellPresent === true && out.studyWired === true, { present: out.shellPresent, wired: out.studyWired });
   check("the launcher Support shortcut opens Settings on the Sponsor card", out.supportWired === true, out.supportWired);
   check("a shared text or link lands in the composer", out.shareWired === true, out.shareWired);
+  check("the Co-Pilot eye keeps clear of card buttons in a narrow window", out.copEye && out.copEye.ok === true, out.copEye);
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " shell UI checks passed"));
   process.exit(fail ? 1 : 0);

@@ -5546,17 +5546,34 @@ function makeQR(text) {
     }
     /* the eye floats over the column, so the column keeps a clear lane for it: bubbles
        end 64px before the right edge and no glyph can sit on a sentence. */
-    function copGutter(on){
+    function copGutter(on, btn){
       try{
         var m = document.getElementById('msgs');
-        if(!m) return;
-        if(on && !m.dataset.copGutter){
-          m.dataset.copPrevPad = m.style.paddingRight || '';
-          m.style.paddingRight = '64px';
-        } else if(!on && m.dataset.copGutter){
-          m.style.paddingRight = m.dataset.copPrevPad || '';
+        if(m){
+          if(on && !m.dataset.copGutter){
+            m.dataset.copPrevPad = m.style.paddingRight || '';
+            m.style.paddingRight = '64px';
+          } else if(!on && m.dataset.copGutter){
+            m.style.paddingRight = m.dataset.copPrevPad || '';
+          }
+          m.dataset.copGutter = on ? '1' : '';
         }
-        m.dataset.copGutter = on ? '1' : '';
+        /* Tabs other than Chat use .page cards. When the eye sits in the right
+           lane, publish only the overlap width so those cards keep their last
+           button clear of it; remove the clearance on resize or a drag away. */
+        var need = 0;
+        if(on && btn && btn.getBoundingClientRect){
+          var er = btn.getBoundingClientRect();
+          if(er.width && er.left > innerWidth - 120){
+            var active = document.querySelector('.panel.on .page');
+            var pr = active ? active.getBoundingClientRect() : null;
+            var right = (pr && pr.width) ? pr.right : (innerWidth <= 900 ? innerWidth - 14 : innerWidth - 30);
+            var overlap = Math.ceil(right - er.left + 8);
+            if(overlap > 0) need = Math.min(72, overlap);
+          }
+        }
+        if(need > 0) document.documentElement.style.setProperty('--aura-cop-page-r', need + 'px');
+        else document.documentElement.style.removeProperty('--aura-cop-page-r');
       }catch(e){}
     }
     function copDockCorner(btn){
@@ -5567,8 +5584,8 @@ function makeQR(text) {
       btn.style.right = '14px';
       btn.style.bottom = copDefaultBottom() + 'px';
       btn.dataset.dock = 'corner';
-      /* the gutter is what keeps a corner-docked eye off the message text */
-      copGutter(true);
+      /* the gutter is what keeps a corner-docked eye off the message text and tab cards */
+      copGutter(true, btn);
     }
 
     /* the always-visible entry point: a 50px orb, draggable, tap to open the window */
@@ -5590,11 +5607,18 @@ function makeQR(text) {
       if(pos){
         b.style.left = pos.l + 'px'; b.style.top = pos.t + 'px';
         b.dataset.dock = 'free';
-        copGutter(true);
+        copGutter(true, b);
       }
       else copDockCorner(b);
       document.body.appendChild(b);
       launcherEl = b;
+      if(!document.getElementById('auraCopPageGutterStyle')){
+        var gutterStyle = document.createElement('style');
+        gutterStyle.id = 'auraCopPageGutterStyle';
+        gutterStyle.textContent = '.panel .page{padding-right:var(--aura-cop-page-r,4px)}';
+        document.head.appendChild(gutterStyle);
+      }
+      if(b.dataset.dock !== 'header') copGutter(true, b);
       var moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
       b.addEventListener('pointerdown', function(e){
         var r = b.getBoundingClientRect();
@@ -5615,6 +5639,7 @@ function makeQR(text) {
       b.addEventListener('pointerup', function(){
         b.style.transform = 'scale(1)';
         copPosSave('aura_cop_pos_btn', b);
+        copGutter(true, b);
         if(!moved) copPanel(true);
       });
       /* keyboard / assistive click must open it too, not only a pointer tap */
@@ -5625,7 +5650,7 @@ function makeQR(text) {
         if(b.dataset.dock !== 'free') copDockCorner(b);
       }, 500);
       window.addEventListener('resize', function(){
-        if(b.dataset.dock === 'free'){ copClamp(b); return; }
+        if(b.dataset.dock === 'free'){ copClamp(b); copGutter(true, b); return; }
         copDockCorner(b);
       });
       return b;

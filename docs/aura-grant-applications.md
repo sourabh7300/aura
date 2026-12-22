@@ -26,7 +26,7 @@ below; do not submit exact numbers or claims that you cannot prove today.
 | Licence | MIT (SPDX: MIT), full text in `LICENSE` |
 | Platform | Web (PWA), Windows desktop agent (Python), Android via Capacitor, Anna app |
 | Tech | Plain HTML/CSS/JS front end; Node.js/Express backend; Python voice and desktop agent; Firebase Auth and Hosting; Render; Groq/Mistral/Gemini model APIs |
-| Current honest numbers | 114 automated checks passing; 64 desktop-agent checks passing; 1 live Microsoft Store listing; 1 GitHub star (new project, Dec 2026) |
+| Current honest numbers | 118 automated checks passing; 64 desktop-agent checks passing; 1 live Microsoft Store listing; 1 GitHub star (new project, Dec 2026) |
 | Funding so far | Self-funded, no grants or investors |
 | What money buys | Maintainer time, model API keys, hosting, test devices, code-signing certificate, documentation and accessibility work |
 
@@ -50,6 +50,13 @@ milestone-based ask.
 **₹3,00,000 for 6 months**, paid against three milestones. If the committee
 prefers a smaller first grant, offer **₹1,50,000 for 3 months** covering
 milestones 1 and 2 only.
+
+**Manifest ready (22 Dec 2026):** `funding.json` at the repo root (raw:
+<https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json>) carries
+the active plan `fossunited-project-grant-6m`: INR 3,00,000 one-time for six
+months with the three milestones and the budget below. Provenance URLs live in
+`.well-known/funding-manifest-urls`. Kratika Tekwani confirmed on 22 Dec that an
+individual without a registered entity can apply; the reply is sent.
 
 ### Form answers
 
@@ -210,7 +217,7 @@ and as an Anna app.
 MIT (OSI-approved), see `LICENSE` in the repository.
 
 **Active development**
-Yes. The project has public commit history through December 2026, 114 automated
+Yes. The project has public commit history through December 2026, 118 automated
 checks passing, 64 desktop-agent checks, live deployments on GitHub Pages,
 Firebase Hosting and Render, and a Microsoft Store listing.
 
@@ -263,7 +270,7 @@ Subject: Neon Open Source Program — AURA (MIT, GitHub Sponsors active)
 >
 > AURA is a voice-first desktop assistant for English and Hinglish with an
 > offline workbench and a Windows agent that controls the PC by voice and from
-> a phone on Wi-Fi. It is new and actively developed: 114 automated checks
+> a phone on Wi-Fi. It is new and actively developed: 118 automated checks
 > pass, with live builds on GitHub Pages, Firebase and Render.
 >
 > If approved, I would add "Sponsored by Neon" with a link to neon.com in the
@@ -293,5 +300,5 @@ Subject: Neon Open Source Program — AURA (MIT, GitHub Sponsors active)
 
 | Date | Programme | Ask | Status | Confirmation / notes |
 |---|---|---|---|---|
-| 18 Dec 2026 | FOSS United Project Grant | ₹3,00,000 / 6 months | Enquiry email sent to grants@fossunited.org; form to submit | Gmail thread `1a28931d944f59e5`; form: https://fossunited.org/grants/projects/apply |
+| 22 Dec 2026 | FOSS United Project Grant | ₹3,00,000 / 6 months | Kratika Tekwani confirmed an individual without a registered entity can apply; reply sent; `funding.json` ready; form to submit | Gmail thread `1a28931d944f59e5`; manifest: https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json; form: https://fossunited.org/grants/apply/new |
 | | Neon Open Source Program | Sponsorship + credits / 6 months | To submit | https://neon.com/programs/open-source#openSource-form |

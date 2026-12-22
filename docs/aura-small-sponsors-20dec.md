@@ -71,11 +71,11 @@ cash, and lower the build cost.
 |---|---|---|---|---|
 | iStart Rajasthan Student Startup | https://istart.rajasthan.gov.in/startup-eligibility-criteria | Registration + Ideation Grant up to ₹2,40,000, incubation | Yes: individual/group without a legal entity | Email sent 20 Dec; register on portal |
 | AICTE Productization Fellowship | https://yukti.mic.gov.in/aicte-fellowship | ₹37,000/month for 1 year | Yes: individual student at an AICTE-approved institute (JECRC) | Apply anytime on YUKTI |
-| Emergent Ventures India | https://www.mercatus.org/emergentventures | Rolling grant, project-specific amount | Yes: 13+, any country | Email sent; write proposal personally |
+| HCB fiscal sponsorship | https://hackclub.com/fiscal-sponsorship | 501(c)(3) fiscal sponsor to receive grants | College-student-led projects listed; India eligibility confirmed: not eligible | Email sent 20 Dec; 21 Dec declined (India not supported); replied 22 Dec asking for an India-eligible pointer |
 | JECRC TIDE 2.0 EiR / Incubation | https://jecrcincubation.com/tide-eir · https://jecrcincubation.com/cohort-8 | Up to ₹4L grant (TIDE) / incubation support | Single founder, no registration stated | Emails sent 18 and 20 Dec; confirm funds remain |
 | ACIC-VGU UpcubateX | https://connect.acicvgu.com/programs/apply/inc5691/upcubatex-call-for-incubation | Incubation, mentorship, validation | Yes: students and early-stage founders | Email sent 20 Dec; apply on form |
 | Startup Oasis / NIDHI-EIR | https://startupoasis.in/ | Incubation; NIDHI-EIR fellowship ₹10k–₹30k/month | Incubation: ask; NIDHI-EIR needs completed 4-year degree and full-time | Email sent 20 Dec |
-| HCB fiscal sponsorship | https://hackclub.com/fiscal-sponsorship | 501(c)(3) fiscal sponsor to receive grants | College-student-led projects listed; India eligibility to confirm | Email sent 20 Dec |
+| Emergent Ventures India | https://www.mercatus.org/emergentventures | Rolling grant, project-specific amount | Yes: 13+, any country | Email sent 20 Dec; 21 Dec reply invited an application; 22 Dec reply sent asking for the application link; owner writes and submits the 1,500-word proposal personally |
 | Open Source Collective | https://opencollective.com/opensource/apply/intro | Fiscal hosting + donation page (10% fee) | Needs organization-owned repo and a second admin | Move repo to a GitHub org first |
 | GENESIS EiR (MeitY) | https://msh.meity.gov.in/schemes/genesis | Up to ₹10 lakh | Yes (student founders, Jaipur tier-2) | Cohort 3 closed; watch Cohort 4 via JECRC/ACIC-VGU |
 | GitHub Sponsors | https://github.com/sponsors/sourabh7300 | Direct sponsorship, 0% GitHub fee on personal sponsorship, India payouts | Live now | Share the link |
@@ -132,7 +132,7 @@ Subject: Re: <same subject>
 | 20 Dec | Startup Oasis | Email | connect@startupoasis.in | Sent (thread 1a291f86b7361f7b) | Follow up 27 Dec |
 | 20 Dec | ACIC-VGU | Email | acic@vgu.ac.in | Sent (thread 1a291f86af6407a4) | Follow up 27 Dec |
 | 20 Dec | JECRC Incubation Centre | Email | jic@jecrc.ac.in | Sent (thread 1a291f86a4827b71) | Follow up 27 Dec |
-| 20 Dec | HCB (Hack Club) | Email | hcb@hackclub.com | Sent (thread 1a291f86bedf0d24) | Follow up 27 Dec |
-| 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Sent (thread 1a291f86b10306e2) | Follow up 27 Dec; owner writes proposal |
+| 20 Dec | HCB (Hack Club) | Email | hcb@hackclub.com | Declined India (21 Dec); replied 22 Dec asking for an India-eligible pointer (thread 1a291f86bedf0d24) | Closed unless they reply |
+| 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Invited to apply (21 Dec); replied 22 Dec asking for the application link (thread 1a291f86b10306e2); `funding.json` ready | Owner writes and submits the 1,500-word proposal; follow up 27 Dec if needed |
 | Next | Sentry / DeepSource / Directus / Netlify / Strapi | Forms | official pages above | Not submitted | Owner completes forms |
 | Next | AICTE APF, iStart portal, UpcubateX | Portals | official pages above | Not submitted | Owner applies |
