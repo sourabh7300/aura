@@ -2,9 +2,8 @@
 /* The interface is the reference file, untouched. This block is the only addition:
    1. plugs AURA's real backend into the reference's own hook (window.AURA_HOOKS.send)
    2. adds Mesh + Attach to its + menu, using the reference's own markup and classes   */
-/* shared soft-reload guard: a deploy must never pull the page out from under the
-   user. Reload only when idle, at most once per 30 minutes per session; otherwise
-   show a small chip the user can press when they are ready. */
+/* shared update chip: a deploy must never pull the page out from under the user.
+   The page never reloads itself; it shows a small chip, and only a press reloads. */
 window.__auraLastAct = 0;
 try{
   ["pointerdown", "keydown", "touchstart", "input"].forEach(function(ev){
@@ -40,14 +39,9 @@ window.__auraUpdateChip = function(url){
   }catch(e){}
 };
 window.__auraReloadOnce = function(url){
-  var target = url || (location.pathname + "?v=" + Date.now());
-  var last = 0, n = 0;
-  try{ last = +(sessionStorage.getItem("aura_reload_at") || 0); n = +(sessionStorage.getItem("aura_reload_n") || 0); }catch(e){}
-  var recent = (Date.now() - last) < 30 * 60 * 1000;
-  if(recent && n >= 1){ window.__auraUpdateChip(target); return false; }
-  if(window.__auraBusy && window.__auraBusy()){ window.__auraUpdateChip(target); return false; }
-  try{ sessionStorage.setItem("aura_reload_at", String(Date.now())); sessionStorage.setItem("aura_reload_n", String(recent ? (n + 1) : 1)); }catch(e){}
-  try{ location.replace(target); return true; }catch(e){ return false; }
+  /* Never reload the page without a press. Show the chip; its click reloads. */
+  window.__auraUpdateChip(url || (location.pathname + "?v=" + Date.now()));
+  return false;
 };
 window.__auraSoftReload = function(url){ return window.__auraReloadOnce(url); };
 (function(){
@@ -4826,14 +4820,12 @@ function makeQR(text) {
       if('serviceWorker' in navigator && topLevel && (location.protocol === 'https:' || localHost)){
         navigator.serviceWorker.register('./sw.js').then(function(reg){
           reg.update().catch(function(){});
-          /* a new build must show up on THIS phone without the user clearing anything:
-             the waiting worker takes over and the page reloads once. */
+          /* a new build must show up without clearing anything. The waiting worker
+             takes over, and the page offers a chip. It never reloads on its own. */
           function promote(w){
             if(!w) return;
-            /* one reload per 30 seconds, so a worker that keeps reinstalling cannot loop the page */
-            try{ var swAt = +(sessionStorage.getItem('aura_sw_reload_at') || 0); if(Date.now() - swAt < 30000) return; sessionStorage.setItem('aura_sw_reload_at', String(Date.now())); }catch(e){}
             try{ w.postMessage({ type: 'skip-waiting' }); }catch(e){}
-            setTimeout(function(){ if(window.__auraSoftReload) window.__auraSoftReload(); else { try{ location.reload(); }catch(e){} } }, 1200);
+            if(window.__auraUpdateChip) window.__auraUpdateChip(location.pathname + '?v=' + Date.now());
           }
           if(reg.waiting) promote(reg.waiting);
           reg.addEventListener('updatefound', function(){
@@ -7414,18 +7406,6 @@ function makeQR(text) {
     })();
   }catch(e){}
 
-  /* keep the reload check from turning a phone resume into a restart loop */
-  try{
-    (function calmReload(){
-      var orig = window.__auraReloaded;
-      if(orig) return;
-      document.addEventListener('visibilitychange', function(){
-        if(document.hidden) return;
-        try{ sessionStorage.removeItem('aura_reload_at'); }catch(e){}
-      });
-    })();
-  }catch(e){}
-
   /* ---------------- Google sign-in ----------------
      The header chip and the Settings "Continue with Google" button were wired to a
      toast ("connect your Google sign-in here") — a dead end. This is the real wiring:
@@ -7834,7 +7814,8 @@ function makeQR(text) {
 
   /* ---------------- stay current ----------------
      A stale tab was the reason fixes "didn't show up". The page compares its own
-     build stamp with the file on the server and reloads once when they differ. */
+     build stamp with the file on the server and shows a reload chip when they differ.
+     It never reloads on its own. */
   try{
     (function(){
       var m = document.querySelector('meta[name="aura-build"]');
@@ -7846,15 +7827,7 @@ function makeQR(text) {
           .then(function(t){
             var mm = t.match(/name="aura-build" content="([^"]+)"/);
             if(!mm || !mm[1] || mm[1] === mine) return;
-            if(window.__auraReloadOnce){ window.__auraReloadOnce(location.pathname + '?v=' + Date.now()); return; }
-            var last = 0, tries = 0;
-            try{ last = +(sessionStorage.getItem('aura_reload_at') || 0); tries = +(sessionStorage.getItem('aura_reload_n') || 0); }catch(e){}
-            if(Date.now() - last < 15000) return;
-            /* never turn a stale copy into a reload loop: at most two tries per 5 minutes */
-            if(Date.now() - last > 5 * 60 * 1000) tries = 0;
-            if(tries >= 2) return;
-            try{ sessionStorage.setItem('aura_reload_at', String(Date.now())); sessionStorage.setItem('aura_reload_n', String(tries + 1)); }catch(e){}
-            location.replace(location.pathname + '?v=' + Date.now());
+            if(window.__auraUpdateChip) window.__auraUpdateChip(location.pathname + '?v=' + Date.now());
           })
           .catch(function(){});
       }, 2500);
@@ -14628,7 +14601,7 @@ function makeQR(text) {
   /* Release notes, reached from the About card. Static text on purpose: no network, so
      the panel still opens offline and inside the installed app. */
   var WHATS_NEW = [
-    ["Settings fixed, and your own AI key", "Orb colour now changes the real orb: amber, cyan, gold, violet, rose, emerald, mono, or auto mood. Voice replies, voice speed, voice pitch, UI sounds and language now stay saved after a reload. Settings has a new Your own AI key card: save a Gemini, OpenRouter or OpenAI-compatible key in this browser and plain-text chat goes straight to that provider; Test key checks it before you use it. The key is kept only in this browser. Deploys no longer reload the page while you type or have a menu open: a small New version ready chip appears instead, and auto reload runs at most once per 30 minutes per session."],
+    ["Settings fixed, and your own AI key", "Orb colour now changes the real orb: amber, cyan, gold, violet, rose, emerald, mono, or auto mood. Voice replies, voice speed, voice pitch, UI sounds and language now stay saved after a reload. Settings has a new Your own AI key card: save a Gemini, OpenRouter or OpenAI-compatible key in this browser and plain-text chat goes straight to that provider; Test key checks it before you use it. The key is kept only in this browser. Deploys never reload the app on their own: a small New version ready chip appears, and the page reloads only when you press it."],
     ["Social workspace: brand kit, planner and post checks", "The Social tab now keeps a brand kit (name, handle, niche, audience, CTA link, default hashtags, signature) that every new post pack uses. A local content planner keeps post ideas across LinkedIn, X, Instagram, Reels and WhatsApp with Idea, Ready, Scheduled and Posted states and optional dates. Live character counters warn before the LinkedIn 3000, X 280, Instagram caption 2200 and WhatsApp 1000 limits; a post check, suggested hashtags, Markdown draft export, CSV planner export and backup coverage for all of it are included. The public feed waits up to 25 seconds for a slow server and does not retry in a loop. The Workbench tool tabs no longer shrink or hide when a tool is opened; the row sticks to the top while you scroll and the selected tab is scrolled into view."],
     ["Voice and chat, easier to talk to", "The voice panel shows a Stop state while the mic is live, offers one-tap examples (time, Workbench, notes) and answers greetings in English or Hinglish. Voice commands now open Workbench tools such as Notes, Calculator or Social Radar, and the old self-calling intent wrapper was removed. Chat answers offer follow-up question chips, and the welcome screen adds Quiz me and Social post starters."],
     ["Workbench command center", "The Tools page now opens with a live overview of notes, open tasks, flashcards, focus sessions, saved headlines and drafts; tap a tile to jump to that tool. Tasks show a progress bar, notes export as .txt, CSV tables export, calculator history can be cleared, and completed focus sessions are counted per day on this device."],

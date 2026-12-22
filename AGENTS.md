@@ -747,10 +747,11 @@ practice, and explain every small step when the learner is stuck.
   saves a Gemini, OpenRouter or OpenAI-compatible key in this browser and wraps
   `window.fetch` so plain-text POSTs to `/v1/chat/completions` go straight to that
   provider (identical in-flight requests coalesce, 60 s timeout, answer cache cleared
-  on save/remove, backup excludes the key). Reload guard: `window.__auraBusy()`,
-  `window.__auraUpdateChip()` and `window.__auraSoftReload()` replace the hard reload
-  in the SW promote path and the stay-current check; auto reload runs only when idle,
-  at most once per 30 minutes per session, otherwise a "New version ready" chip shows.
+  on save/remove, backup excludes the key). Update guard (22 Dec 2026): `window.__auraUpdateChip()` is the only update path. The SW
+  promote path and the stay-current check show the "New version ready" chip; they never
+  call `location.reload` or `location.replace`. The page reloads only when the user
+  presses the chip. `window.__auraReloadOnce()` now only calls `__auraUpdateChip` and
+  returns false, so no module can auto-restart the app.
   `aura-backend/social.test.js` now covers RSS/HN parsing, cache, fallback and route
   (92 checks); `tools/workbench-check.js` stubs fetch and checks the Social UI,
   Workbench overview, public `AURA_WORKBENCH.open()` navigation, Hinglish time intent
