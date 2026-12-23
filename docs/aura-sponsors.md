@@ -29,7 +29,7 @@ have to take a claim on trust.
 - Check the dashboard once: **Sponsors → Sponsor tiers** should list the tiers below,
   and **Payouts / tax** should be complete before the first sponsor arrives.
 - What is honestly true today: a new project (1 GitHub star, 1 Microsoft Store app,
-  118 automated checks passing, live on GitHub Pages and Firebase). The pitch is a
+  122 automated checks passing, live on GitHub Pages and Firebase). The pitch is a
   working product and a proof page, not traction. Never inflate these numbers.
 
 ## What AURA is
@@ -46,7 +46,7 @@ the same Wi-Fi.
 
 | Number | What it means | Check |
 |---|---|---|
-| 118 checks pass | Every suite green before a deploy | `node verify.js` |
+| 122 checks pass | Every suite green before a deploy | `node verify.js` |
 | Real usage, no names | Daily browsers, answers, Workbench opens and voice sessions; counts only, no personal data | `curl …/v1/metrics` |
 | 25/25 · 100% · grade A+ | Product-layer benchmark (identity, script, grounding, evidence gate, memory) | `node aura-backend/benchmark.js` |
 | Live build stamp | The code answering is the code in the repo | `node aura-backend/check-live-build.js` |

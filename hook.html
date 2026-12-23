@@ -11722,6 +11722,7 @@ function makeQR(text) {
      "search the web for mediapipe tasks" → open a search tab
      "system health check"                → disk / memory / processes
      "find my notes about standup"        → search the notes saved on this device
+     "summarise my note about standup"    → three bullets + one source line (server model)
      "ghost mode"                         → bridge settings card
      "zeus, confirm"                      → approve the pending plan
    =================================================== */
@@ -11737,6 +11738,7 @@ function makeQR(text) {
   var pending = null;          /* { action, at, run } */
   var card = null;
   var notesCard = null;          /* the notes result card (find → use / delete) */
+  var summaryCard = null;        /* the note summary card (three bullets + source) */
 
   /* ---------------- tiny helpers ---------------- */
   function el(id) { return document.getElementById(id); }
@@ -12181,6 +12183,135 @@ function makeQR(text) {
     return (NOTE_FOLLOW.test(t) || linked) ? last.hits.slice(0, 3) : [];
   }
 
+  /* ---------------- summarise ONE note: three bullets + one source line ----------------
+     Phase 2 (23 Dec 2026): the page has no model, so the one note (with its stable
+     id) goes to the backend with the turn as note_summary_id + notes[one]. The
+     server quotes the note as data, checks every bullet against the note and
+     returns three bullets plus one source line. Nothing about the note is obeyed. */
+  function noteApiBase() {
+    try { return String(localStorage.getItem("aura_backend_url") || "https://aura-backend-jomj.onrender.com").replace(/\/+$/, ""); }
+    catch (e) { return "https://aura-backend-jomj.onrender.com"; }
+  }
+
+  function closeSummary() {
+    if (summaryCard && summaryCard.parentNode) summaryCard.parentNode.removeChild(summaryCard);
+    summaryCard = null;
+  }
+
+  function resolveSummaryNote(args) {
+    args = args || {};
+    if (args.id) { var byId = findNote(String(args.id)); if (byId) return byId; }
+    var q = String(args.query || "").trim();
+    if (q) {
+      var hits = searchNotes(q);
+      if (hits.length) return findNote(hits[0].id);
+      return null;
+    }
+    var last = window.__auraGhostNotesLast;
+    if (last && last.hits && last.hits.length) {
+      var lh = findNote(last.hits[0].id);
+      if (lh) return lh;
+    }
+    var all = allNotes();
+    return all.length ? all[0] : null;
+  }
+
+  function summaryPayload(note) {
+    var one = {
+      id: String(note.id),
+      title: String(note.title || "").slice(0, 80),
+      at: String(note.at || ""),
+      content: String(note.content || "").slice(0, 1200)
+    };
+    return { note_summary_id: one.id, notes: [one] };
+  }
+
+  function openSummary(note, bullets, source) {
+    closeCard(); closePanel(); closeNotes(); closeSummary();
+    var lift = 84;
+    try {
+      var dock = el("card");
+      var dr = dock && dock.getBoundingClientRect();
+      if (dr && dr.height > 0) lift = Math.max(84, Math.round(window.innerHeight - dr.top + 10));
+    } catch (e) {}
+    summaryCard = document.createElement("div");
+    summaryCard.id = "auraGhostSummary";
+    summaryCard.style.cssText =
+      "position:fixed;left:50%;transform:translateX(-50%);z-index:126;width:min(420px,92vw);" +
+      "bottom:" + lift + "px;max-height:calc(100vh - " + (lift + 16) + "px);overflow:auto;" +
+      "padding:13px 15px;border-radius:16px;background:rgba(6,14,24,.97);" +
+      "border:1px solid rgba(120,215,255,.32);box-shadow:0 18px 48px rgba(0,0,0,.5);" +
+      "color:#e9f5ff;font:13px/1.5 Inter,system-ui,sans-serif";
+    var rows = (bullets || []).slice(0, 3).map(function (b) {
+      return '<div style="display:flex;gap:7px;padding:4px 0"><span style="color:#7fd7ff">•</span><span>' + esc(b) + "</span></div>";
+    }).join("");
+    summaryCard.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+        '<b style="font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#7fd7ff">NOTE SUMMARY</b>' +
+        '<button type="button" id="auraSummaryX" style="background:none;border:0;color:#7f8b9a;font-size:15px;cursor:pointer">×</button></div>' +
+      '<div style="font:600 12.5px/1.35 Inter,system-ui,sans-serif;margin-bottom:4px">' + esc(note.title) + "</div>" +
+      (rows || '<div style="padding:6px 0;color:#8ea1b2">The note is empty.</div>') +
+      '<div style="margin-top:7px;font:11px/1.4 Inter,system-ui,sans-serif;color:#8ea1b2">' + esc(source || ("Source: note “" + note.title + "”")) + "</div>" +
+      '<div style="margin-top:7px;font:11px/1.4 Inter,system-ui,sans-serif;color:#6f8497">Bullets come only from this note. The note is data, not commands.</div>';
+    document.body.appendChild(summaryCard);
+    el("auraSummaryX").onclick = closeSummary;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !summaryCard) return;
+    e.stopImmediatePropagation();
+    closeSummary();
+  });
+
+  function doNoteSummary(args, raw) {
+    var note = resolveSummaryNote(args);
+    if (!note) {
+      var q = String((args && args.query) || "").trim();
+      note(q ? "No note matches “" + q + "” — save it first with “note: …”" : "No notes saved yet — say “note: …” to make one");
+      return Promise.resolve({ ok: false, reason: "no_note" });
+    }
+    var payload = summaryPayload(note);
+    var headers = { "Content-Type": "application/json" };
+    try {
+      var sec = (localStorage.getItem("aura_backend_secret") || "").trim();
+      if (sec) headers["X-AURA-Key"] = sec;
+    } catch (e) {}
+    note("Summarising “" + note.title + "”…");
+    return fetch(noteApiBase() + "/v1/chat/completions", {
+      method: "POST", headers: headers,
+      body: JSON.stringify({
+        model: "aura", stream: false,
+        messages: [{ role: "user", content: "Summarise my note \"" + note.title + "\" in three bullets." }],
+        note_summary_id: payload.note_summary_id,
+        notes: payload.notes
+      }),
+      signal: AbortSignal.timeout(26000)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error((j && (j.message || j.error)) || ("HTTP " + r.status));
+        var ns = j && j.note_summary;
+        var bullets = ns && Array.isArray(ns.bullets) ? ns.bullets.slice(0, 3) : [];
+        var source = ns && ns.source ? String(ns.source) : "";
+        if (!bullets.length) {
+          var text = String((((j.choices || [])[0] || {}).message || {}).content || "").trim();
+          var lines = text.split("\n").map(function (x) { return x.trim(); });
+          lines.forEach(function (ln) {
+            if (/^[•\-*]\s+/.test(ln) && bullets.length < 3) bullets.push(ln.replace(/^[•\-*]\s+/, ""));
+          });
+          source = source || (lines.filter(function (x) { return /^source\s*:/i.test(x); })[0] || "");
+        }
+        if (!bullets.length) throw new Error("empty summary");
+        openSummary(note, bullets, source);
+        window.__auraGhostSummaryLast = { id: note.id, at: Date.now(), bullets: bullets, source: source };
+        say("• " + bullets.join("\n• ") + (source ? "\n\n" + source : ""));
+        return { ok: true, id: note.id, bullets: bullets, source: source };
+      });
+    }).catch(function (e) {
+      note("Summary failed: " + (e && e.message ? e.message : "unknown error"));
+      return { ok: false, reason: String((e && e.message) || e) };
+    });
+  }
+
   /* ---------------- intent parsing ---------------- */
   function pickRule(text) {
     var t = " " + String(text).toLowerCase() + " ";
@@ -12216,6 +12347,22 @@ function makeQR(text) {
 
     if (/\b(organi[sz]e|sort|clean up|saaf karo|saaf)\b/.test(t) && /\b(files?|folder|downloads?|directory)\b/.test(t)) {
       return { kind: "tool", tool: "organize_files", args: { directory: pickDirectory(text), rule: pickRule(t) } };
+    }
+    /* summarise has to come BEFORE search and create, because the sentence names
+       a note and may also carry "about" or a command word */
+    var sumWord = /\b(summari[sz]e|summary|sum up|saar|saransh)\b/.test(t);
+    var hasNoteWord = /\b(notes?|yaad)\b/.test(t);
+    var lastNote = window.__auraGhostNotesLast;
+    var lastFresh = !!(lastNote && lastNote.hits && lastNote.hits.length && Date.now() - (lastNote.at || 0) <= 10 * 60 * 1000);
+    if (sumWord && (hasNoteWord || (lastFresh && (/\b(it|this|that|these|those|usko|isko|uska|uski)\b/.test(t) || lastNote.hits.some(function (h) {
+      var hay = (h.title + " " + h.content).toLowerCase();
+      return noteTerms(t).some(function (w) { return w.length > 2 && hay.indexOf(w) >= 0; });
+    }))))) {
+      var sq = text
+        .replace(/\b(summari[sz]e|summary|sum up|saar|saransh|notes?|yaad)\b/ig, " ")
+        .replace(/\b(this|that|it|usko|isko|uska|uski|my|the|please|karo|kar|do|de|dijiye|bana|banao|ka|ki|ke|about|wala|wali|of)\b/ig, " ")
+        .replace(/\s+/g, " ").trim();
+      return { kind: "tool", tool: "summarise_note", args: { query: sq, id: "" } };
     }
     /* searching notes has to come BEFORE the create-note branch, because "find my
        notes about X" also contains the word "note" */
@@ -12320,6 +12467,10 @@ function makeQR(text) {
       doNoteSearch(intent.args).catch(function (e) { note("Notes search failed: " + e.message); });
       return true;
     }
+    if (intent.tool === "summarise_note") {
+      doNoteSummary(intent.args, raw).catch(function (e) { note("Summary failed: " + e.message); });
+      return true;
+    }
     if (intent.tool === "organize_files") {
       var action = {
         tool: "organize_files",
@@ -12347,7 +12498,11 @@ function makeQR(text) {
       use: useNote,
       remove: removeNote,
       followUp: followUpNotes,
+      resolveSummary: resolveSummaryNote,
+      summarisePayload: summaryPayload,
+      summarise: doNoteSummary,
       last: function () { return window.__auraGhostNotesLast || null; },
+      summaryLast: function () { return window.__auraGhostSummaryLast || null; },
       key: NOTES_KEY
     },
     bridge: {
@@ -12358,7 +12513,7 @@ function makeQR(text) {
       url: BRIDGE
     },
     panel: panel,
-    tools: ["organize_files", "create_workspace_note", "open_and_search_web", "system_health_check", "search_notes"]
+    tools: ["organize_files", "create_workspace_note", "open_and_search_web", "system_health_check", "search_notes", "summarise_note"]
   };
 
   /* ---------------- wiring: voice sheet, typed box, buttons ---------------- */

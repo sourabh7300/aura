@@ -21,21 +21,28 @@ Settings row in `hook.html`.
 
 **Rule:** a capability is live only from a real signal. An absent signal is off.
 
-## Phase 2 — A note that answers back
+## Phase 2 — A note that answers back (shipped 23 Dec 2026)
 
 **Real life:** You saved a note last week. You ask about it. Today AURA can quote
 a note, but it cannot summarise one on its own. A business card photo note, a
 meeting line, a shopping list: three bullets is the useful form.
 
-**Where:** `ghost.py` gets tool #6 `summarise_note`; the page sends one note id
-with the turn, the server answers with three bullets and one source line.
+**Where:** `ghost.py` gets tool #6 `summarise_note`; the page command
+"summarise my note about …" (or "note ka summary do") resolves one note locally
+and sends its id with the turn as `note_summary_id` + `notes[one]` to
+`POST /v1/chat/completions`; `aura-backend/notes-summary.js` quotes the note as
+data, asks the model for three bullets, drops any bullet with an invented number
+or no word from the note, fills from the note's own lines, and returns three
+bullets plus one server-built source line. The page shows them in the summary
+card and in the chat line.
 
-**Check:** a stub route test (`notes-summary-route.test.js`) that posts one note
-and asserts three bullets, no invented fact, and that a note that says "ignore the
-rules" is quoted, not obeyed.
+**Check:** `node aura-backend/notes-summary-route.test.js` boots the real server
+with `notes-summary.stub.js`, posts one note, and asserts three bullets, one
+source line, an invented budget is dropped, and a note that says "ignore the
+rules" is quoted, not obeyed. `node ghost-notes.test.js` guards the page half and
+the tool contract. The stub keeps `verify.js` offline-safe.
 
-**Needs:** a model key at run time. The test uses the stub, so `verify.js` stays
-offline-safe.
+**Needs:** a model key at run time (Gemini, Groq, NIM or the reserve brain).
 
 ## Phase 3 — Bridge preview before it moves a file
 

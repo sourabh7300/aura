@@ -28,7 +28,7 @@ claims that you cannot prove today.
 | Licence | MIT (SPDX: MIT), full text in `LICENSE` |
 | Platform | Web (PWA), Windows desktop agent (Python), Android via Capacitor, Anna app |
 | Tech | Plain HTML/CSS/JS front end; Node.js/Express backend; Python voice and desktop agent; Firebase Auth and Hosting; Render; Groq/Mistral/Gemini model APIs |
-| Current honest numbers | 118 automated checks passing; 64 desktop-agent checks passing; 1 live Microsoft Store listing; 1 GitHub star (new project, Dec 2026) |
+| Current honest numbers | 122 automated checks passing; 64 desktop-agent checks passing; 1 live Microsoft Store listing; 1 GitHub star (new project, Dec 2026) |
 | Funding so far | Self-funded, no grants or investors |
 | What money buys | Maintainer time, model API keys, hosting, test devices, code-signing certificate, documentation and accessibility work |
 
@@ -125,7 +125,7 @@ work on the device, has no ads and sells no user data.
 **What is already working (with proof)?**
 - Live demo: https://sourabh7300.github.io/aura/aura.html
 - Proof page: https://aura-live-81185.web.app/proof.html
-- `node verify.js` — 118 checks pass, covering syntax, backend security, data
+- `node verify.js` — 122 checks pass, covering syntax, backend security, data
   lane, offline mode, voice, PWA, privacy and UI shell.
 - `node tools/desktop-agent-check.js` — 64 checks pass for the desktop bridge,
   allowlist, voice command parser, reminder jobs and phone remote.
@@ -312,7 +312,7 @@ Subject: Neon Open Source Program — AURA (MIT, GitHub Sponsors active)
 >
 > AURA is a voice-first desktop assistant for English and Hinglish with an
 > offline workbench and a Windows agent that controls the PC by voice and from
-> a phone on Wi-Fi. It is new and actively developed: 118 automated checks
+> a phone on Wi-Fi. It is new and actively developed: 122 automated checks
 > pass, with live builds on GitHub Pages, Firebase and Render.
 >
 > If approved, I would add "Sponsored by Neon" with a link to neon.com in the

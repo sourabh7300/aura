@@ -246,5 +246,39 @@ if (NB) {
 ok("both chat lanes apply the notes block",
   (server.match(/messages = withUserNotes\(messages, body\.notes\);/g) || []).length === 2);
 
+/* ---------- 10. Phase 2: summarise ONE note (page half) ---------- */
+const smSpec = py.slice(py.indexOf('"summarise_note"'), py.indexOf("GHOST_TOOL_NAMES"));
+ok("backend spec adds summarise_note as a read-only app action",
+  smSpec.indexOf('"summarise_note"') >= 0 && /"executor": EXEC_APP/.test(smSpec) &&
+  /"destructive": False/.test(smSpec) && /"note_id"/.test(smSpec), smSpec.slice(0, 200));
+ok("ghost.py names summarise_note in its confirmation summary", /if name == "summarise_note":/.test(py));
+const S = load([{ title: "Meeting notes", content: "Meeting moved to Friday 4pm", at: "2026-12-20T09:30:00.000Z" }]);
+const sn = S.AuraGhost.notes.all()[0];
+const pl = S.AuraGhost.notes.summarisePayload(sn);
+ok("page builds a one-note payload with note_summary_id",
+  pl.note_summary_id === sn.id && pl.notes.length === 1 && pl.notes[0].id === sn.id &&
+  pl.notes[0].content === sn.content && pl.notes[0].title === sn.title, pl);
+const si = S.AuraGhost.interpret("summarise my note about meeting");
+ok("summarise_note intent is parsed with the note query",
+  !!si && si.tool === "summarise_note" && (si.args.query || "") === "meeting", si);
+const sh = S.AuraGhost.interpret("note ka summary do");
+ok("Hinglish note summary command is parsed", !!sh && sh.tool === "summarise_note", sh);
+ok("a plain 'summarise it' is not hijacked without a recent note",
+  S.AuraGhost.interpret("summarise it") === null, S.AuraGhost.interpret("summarise it"));
+const S2 = load([{ title: "Meeting notes", content: "Meeting moved to Friday 4pm" }]);
+S2.__auraGhostNotesLast = { query: "", at: Date.now(), hits: S2.AuraGhost.notes.search("") };
+ok("a summary after a note search uses the last note",
+  S2.AuraGhost.notes.resolveSummary({}).title === "Meeting notes" &&
+  S2.AuraGhost.interpret("summarise it").tool === "summarise_note",
+  S2.AuraGhost.interpret("summarise it"));
+ok("page posts note_summary_id with the turn",
+  /note_summary_id: payload\.note_summary_id/.test(script) &&
+  /notes: payload\.notes/.test(script) &&
+  /noteApiBase\(\) \+ "\/v1\/chat\/completions"/.test(script));
+ok("summary card draws three bullets and one source line",
+  /auraGhostSummary/.test(script) && /NOTE SUMMARY/.test(script) &&
+  /var ns = j && j\.note_summary/.test(script) && /Array\.isArray\(ns\.bullets\)/.test(script) && /var source = ns && ns\.source/.test(script) &&
+  /Bullets come only from this note/.test(script));
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

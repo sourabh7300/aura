@@ -82,7 +82,8 @@ const SUITES = [
   { name: "backend · metrics", cwd: BACKEND, file: "metrics.test.js" },
   { name: "backend · benchmark", cwd: BACKEND, file: "benchmark.js" },
   { name: "backend · source-stamp", cwd: BACKEND, file: "source-stamp.test.js" },
-  { name: "backend · debug", cwd: BACKEND, file: "debug.test.js" }
+  { name: "backend · debug", cwd: BACKEND, file: "debug.test.js" },
+  { name: "backend · notes-summary", cwd: BACKEND, file: "notes-summary-route.test.js" }
 ];
 
 function checkSuites() {

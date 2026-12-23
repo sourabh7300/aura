@@ -32,7 +32,7 @@ student on a shared laptop that trade is wrong, so AURA does the work on the dev
 | Social brand kit and planner | `localStorage` `aura_social_brand_v1` (object), `aura_social_plan_v1` (array) | reusable posting identity and local post plan for the Social tab | until erased | Privacy panel → Erase, or Workbench → Social → Clear / delete |
 | Workbench backup file (`aura-workbench-backup-*.json`) | Downloads folder on the device the user chooses | moving notes, tasks, flashcards, calc history, focus sessions, saved headlines, drafts, brand kit, planner and reminders to another device (`W.backupPack` in `hook.html`) | until the user deletes the file; it is not encrypted | delete the file |
 | Social draft export (`aura-social-drafts.md`) and planner export (`aura-social-plan.csv`) | Downloads folder on the device the user chooses | only when the user presses the export buttons | until the user deletes the file | delete the file |
-| App shell | Cache Storage `aura-shell-v18` | the app opens offline | replaced on each build | Privacy panel → Erase |
+| App shell | Cache Storage `aura-shell-v19` | the app opens offline | replaced on each build | Privacy panel → Erase |
 | Guest device id | `localStorage` `aura_mesh_node` | pair a second device | until erased | Privacy panel → Erase |
 | Anonymous daily counter id | `localStorage` `aura_day_id_v1` (`{d:"YYYY-MM-DD", id:"<16 random chars>"}`) | one count per browser per UTC day | replaced on the first load of the next UTC day | Privacy panel → Erase, or clear site data |
 | Usage counters (server) | Firestore `aura_metrics/{YYYY-MM-DD}` (four daily totals + opens) and `aura_metrics/{day}/daily/{sha256 hash}` | public proof-page numbers | 90 days, then trimmed automatically (`METRICS.cleanup`) | no identifier stored; raw day id never leaves the device, clearing local data removes it |
@@ -151,7 +151,7 @@ verified account can read or delete them).
 ## 8. How to check the claims
 
 ```bash
-node verify.js                       # 118 checks, includes metrics, the data lane, offline workbench and desktop agent
+node verify.js                       # 122 checks, includes metrics, the data lane, offline workbench and desktop agent
 node aura-backend/metrics.test.js    # usage counters in memory mode, no network needed
 node tools/data-lane-check.js        # the table reader, browser-free
 node aura-backend/origins.test.js    # which origins may call the backend

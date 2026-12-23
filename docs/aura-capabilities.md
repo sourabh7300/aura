@@ -8,11 +8,12 @@ tool, a hand, a loop that closes — not a screen that exists.
 | Capability | Where | Safety |
 |---|---|---|
 | Answer questions, stream replies | `/v1/chat` + `hook.html` | keys stay server-side |
-| Four Ghost tools: sort files, save a note, web search, system health | `ghost.py`, `hook.html` | filenames move only after "Zeus, confirm" |
+| Six Ghost tools: sort files, save a note, web search, system health, search notes, summarise one note | `ghost.py`, `hook.html` | filenames move only after "Zeus, confirm"; note summary is read-only |
 | Learn from a corrected answer | `aura-backend/lessons.js` | in-memory, 2-word match, no disk |
 | Say which capability is live, and what is missing | `aura-backend/capabilities.js`, `GET /v1/capabilities` | public, counts and variable names only |
 | State its own identity, with limits | `aura-backend/identity.js`, `GET /v1/identity` | public card, tested, no vendor name |
 | Search, reuse and delete your saved notes | `ghost.py` → `AuraGhost.notes` | search is read-only; delete needs a second press |
+| Summarise one saved note: three bullets + one source line | `AuraGhost.notes.summarise` → `/v1/chat/completions` (`note_summary_id`) + `notes-summary.js` | note quoted as data; model bullets checked against the note; no invented fact |
 | Voice: wake word, offline commands (time, maths, timer, alarm, note, call, message, maps) | voice module | answers stay silent, features use `withIntent` |
 | Camera: sign language, talk-back, emotion/gesture sync | MediaPipe module, on-device | nothing uploaded, backend never called |
 | Workspace: Code Sandbox, keyboard, camera tools | `+` menu | bridge-gated for local files |
@@ -132,15 +133,23 @@ totals`, and two hands — **Download CSV** (UTF-8 with a BOM, quotes only where
 so Excel opens it in one click) and **Copy table** (tab separated for a sheet). The rows
 are kept on the attachment for this, and nothing leaves the device.
 
+## Shipped — Ghost tool #6: `summarise_note` (23 Dec 2026)
+
+One saved note (with its stable id) is sent with the turn as `note_summary_id` +
+`notes[one]`. `aura-backend/notes-summary.js` quotes it inside triple quotes as
+reference data, asks the model for exactly three bullets, drops any bullet that
+has an invented number or shares no real word with the note, fills missing
+bullets from the note's own lines, and builds one source line with the note title
+and date. The page shows the three bullets and source line in a summary card.
+`node aura-backend/notes-summary-route.test.js` covers the route; the stub keeps
+`verify.js` offline-safe.
+
 ## Next, in order
 
-1. **Ghost tool #6: `summarise_note`.** Server-side (the page has no model), reads one
-   note id from the device payload and returns three bullets. The derived note id now
-   exists, so the payload has something to name.
-2. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
+1. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
    dry-run result only as text. A "what would move" preview list before confirm would
    make file sorting trustworthy enough to keep on.
-3. **Memory across a restart.** The lesson ring forgets on boot; that is the biggest
+2. **Memory across a restart.** The lesson ring forgets on boot; that is the biggest
    stated limit. Persist it owner-scoped, behind a flag, with the purge path tested.
 
 ## Not planned, on purpose

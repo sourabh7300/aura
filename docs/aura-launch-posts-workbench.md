@@ -19,7 +19,7 @@ What this update adds (all shipped in commit `b1adcb3`):
   message or sponsor pitch, with angle and tone options. Copy, share or save drafts on
   the device.
 - **Still true:** Workbench tools run offline with no AI key and no account.
-  No ads. No trackers. MIT licensed. 118 automated checks pass (`node verify.js`);
+  No ads. No trackers. MIT licensed. 122 automated checks pass (`node verify.js`);
   the Workbench suite has 29 checks. AI answers need a network.
 
 Fixed links for every post:
@@ -75,7 +75,7 @@ Chat now adds follow-up question chips under the newest answer, plus two starter
 
 The new Social tab in Workbench collects public headlines from Google News RSS and Hacker News (refreshed every 10 minutes while the tab is active). You can search, save headlines, see trend words, and turn a headline into a LinkedIn post, an X thread split into 280-character tweets, a Reel script and caption, a WhatsApp message or a sponsor pitch. Drafts stay on your device.
 
-What is honest about it: AURA is early. AI answers need a network. The desktop agent that controls Windows is Windows-only. I am one developer, and 118 automated checks pass before each deploy.
+What is honest about it: AURA is early. AI answers need a network. The desktop agent that controls Windows is Windows-only. I am one developer, and 122 automated checks pass before each deploy.
 
 Try it: https://sourabh7300.github.io/aura/aura.html?utm_source=producthunt&utm_medium=launch
 Proof page (numbers you can check with a command): https://aura-live-81185.web.app/proof.html
@@ -110,7 +110,7 @@ This update adds three things, and most of it runs on the device:
 
 There is also a Social tab in Workbench that reads public Google News RSS and Hacker News headlines (10-minute cache), lets you save or filter them, and turns a headline into a LinkedIn post, an X thread, a Reel script, a WhatsApp message or a sponsor pitch. Drafts stay local.
 
-Things that are real limits: AI answers need a network, Workbench tools do not. The Windows agent is Windows-only. The project is early, so do not expect traction numbers. Before each deploy I run a local verify script; all 118 checks pass, including 29 checks for the Workbench.
+Things that are real limits: AI answers need a network, Workbench tools do not. The Windows agent is Windows-only. The project is early, so do not expect traction numbers. Before each deploy I run a local verify script; all 122 checks pass, including 29 checks for the Workbench.
 
 Demo: https://sourabh7300.github.io/aura/aura.html?utm_source=hackernews&utm_medium=showhn
 Proof page: https://aura-live-81185.web.app/proof.html
@@ -143,7 +143,7 @@ New answers now show follow-up question chips. The welcome screen adds two start
 
 Workbench also has a new Social tab. It reads public headlines from Google News RSS and Hacker News, refreshes every 10 minutes while active, and lets you turn a headline into a LinkedIn post, an X thread, a Reel script, a WhatsApp message or a sponsor pitch. Copy, share or save drafts on your device.
 
-The best part for students like me: the Workbench tools run offline, with no AI key and no account. No ads. No trackers. Open source under MIT. 118 automated checks pass before each deploy.
+The best part for students like me: the Workbench tools run offline, with no AI key and no account. No ads. No trackers. Open source under MIT. 122 automated checks pass before each deploy.
 
 Demo: https://sourabh7300.github.io/aura/aura.html?utm_source=linkedin&utm_medium=post
 Proof page: https://aura-live-81185.web.app/proof.html
@@ -208,7 +208,7 @@ Turn any headline into a LinkedIn post, X thread, Reel script, WhatsApp message 
 **Tweet 6**
 
 ```
-Workbench runs offline with no AI key. Free and MIT licensed. 118 automated checks pass.
+Workbench runs offline with no AI key. Free and MIT licensed. 122 automated checks pass.
 
 Demo: https://sourabh7300.github.io/aura/aura.html?utm_source=x&utm_medium=thread
 Proof: https://aura-live-81185.web.app/proof.html
