@@ -1,9 +1,11 @@
 # AURA — grant application answers
 
-Prepared on 18 Dec 2026. The core is now **MIT licensed** (OSI-approved), so
-AURA meets the open-source licence requirement of FOSS United Project Grants
-and the Neon Open Source Program. Fill the official forms with the answers
-below; do not submit exact numbers or claims that you cannot prove today.
+Prepared on 18 Dec 2026. Updated on 23 Dec 2026 with the exact FOSS United web
+form fields and the public milestone plan in `funding.json`. The core is now
+**MIT licensed** (OSI-approved), so AURA meets the open-source licence
+requirement of FOSS United Project Grants and the Neon Open Source Program.
+Fill the official forms with the answers below; do not submit exact numbers or
+claims that you cannot prove today.
 
 ## Shared facts sheet (use in both forms)
 
@@ -51,14 +53,47 @@ milestone-based ask.
 prefers a smaller first grant, offer **₹1,50,000 for 3 months** covering
 milestones 1 and 2 only.
 
-**Manifest ready (22 Dec 2026):** `funding.json` at the repo root (raw:
+**Manifest ready (updated 23 Dec 2026):** `funding.json` at the repo root (raw:
 <https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json>) carries
 the active plan `fossunited-project-grant-6m`: INR 3,00,000 one-time for six
-months with the three milestones and the budget below. Provenance URLs live in
-`.well-known/funding-manifest-urls`. Kratika Tekwani confirmed on 22 Dec that an
-individual without a registered entity can apply; the reply is sent.
+months with three public milestones (deliverables and proof for each), the
+budget below, quarterly tranches as per the FOSS United thesis, and community
+engagement. Provenance URLs live in `.well-known/funding-manifest-urls`.
+Kratika Tekwani confirmed on 22 Dec that an individual without a registered
+entity can apply; the reply is sent. The manifest is mirrored to
+<https://sourabh7300.github.io/aura/funding.json>.
 
-### Form answers
+### Official web form — exact fields to submit
+
+The FOSS United grant form at <https://fossunited.org/grants/apply/new> has only
+two fields. All project detail and milestones come from `funding.json`, which
+the FOSS United grants directory reads and updates weekly.
+
+| Form field | What to enter |
+|---|---|
+| Contact Email | `aashoksingh577@gmail.com` |
+| funding.json manifest URL (raw link) | `https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json` |
+
+Before pressing Submit:
+
+1. Open the raw manifest URL in a browser and confirm it loads the latest
+   `funding.json` with the three milestones in the `fossunited-project-grant-6m`
+   plan description (commit `main`).
+2. Confirm the contact email is the one you check daily.
+3. Submit the form once. On success the page shows "Thanks for submitting your
+   funding.json!" and redirects to <https://fossunited.org/grants/directory>.
+4. Save the confirmation screenshot/date in the tracker below and in
+   `docs/aura-sponsor-outreach.md`.
+5. Check the directory after the weekly refresh and email `grants@fossunited.org`
+   only if the listing does not appear after 7 days.
+
+Do not put bank, PAN or login details in the manifest or the form. Bank details
+are shared only after a grant is approved and the grant team asks for them.
+
+### Answers for reviewer follow-up, email or interview
+
+The form itself has no long-answer boxes. Keep these answers ready for reviewer
+emails, calls or a follow-up request.
 
 **Project title**
 AURA — an open-source, voice-first desktop assistant for English and Hinglish
@@ -106,13 +141,20 @@ users a lower barrier to using AI on their own laptop. Working in the open also
 lets other Indian student developers reuse the backend security patterns
 (origin gate, key proxy, encrypted tokens) in their own projects.
 
-**What will you build with the grant? (milestones)**
+**What will you build with the grant? (public milestones)**
+
+These milestones are published in the `funding.json` plan description so the
+FOSS United directory and reviewers can read them without this file.
 
 | # | Timeline | Deliverables | Proof of completion |
 |---|---|---|---|
-| 1 | Months 1–2 | Open-source project hygiene: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates, architecture guide, local setup for front end + backend + desktop agent, tagged release `v1.0`; finish cleaning any remaining proprietary wording | Public docs and repo files; setup works on a clean machine; `node verify.js` green |
-| 2 | Months 3–4 | Persistent, owner-scoped memory that survives a restart with one-click purge; accessibility pass: keyboard navigation, screen-reader labels, sign-language/camera assist improvements, Hinglish/Hindi voice polish | New memory and privacy tests; accessibility checklist; demo video showing memory survives restart and purge deletes it |
-| 3 | Months 5–6 | Signed Windows installer + auto-update for AURA Desktop (no Python or terminal for end users); a no-key public demo with rate limits and abuse protection; contributor onboarding with good-first issues and one community session | Signed installer download; public demo URL; merged community issues; release `v1.1` and a short public report |
+| 1 | Months 1–2 | Open-source contributor readiness and release `v1.0`: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates, `ARCHITECTURE.md`, local setup guide for the web front end, Node.js backend and Python Windows desktop agent; remove any remaining proprietary wording; tag release `v1.0` | Public files in the repository; clean-machine setup steps checked; `node verify.js` passes; GitHub release `v1.0` with notes |
+| 2 | Months 3–4 | Persistent owner-scoped memory that survives a restart with one-click purge and automated privacy tests; accessibility pass: keyboard navigation, screen-reader labels, Hinglish/Hindi voice polish; publish an accessibility checklist and a short demo video | New automated memory and privacy checks in `node verify.js`; public accessibility checklist; demo video showing memory survives a restart and purge deletes it; release notes |
+| 3 | Months 5–6 | Signed Windows installer with auto-update for AURA Desktop (no Python or terminal needed by end users); public no-key demo with rate limits and abuse protection; contributor onboarding with good-first issues and one community session or forum update; release `v1.1` | Signed installer download and release notes; public demo URL; merged community issues; public forum post or session recording; release `v1.1` and a public final report |
+
+Community engagement: at least one public update every quarter (forum post,
+demo session or blog) and monthly factual progress notes with test and release
+evidence.
 
 **Budget (total ₹3,00,000 for 6 months)**
 
@@ -124,7 +166,7 @@ lets other Indian student developers reuse the backend security patterns
 | Test devices and accessibility hardware | 40,000 | Android phone/tablet, microphone, camera for voice and sign-language testing |
 | Windows code-signing certificate and Store | 20,000 | Signing certificate for the desktop installer |
 | Documentation, design and community | 20,000 | Diagrams, demo video, contributor session, documentation polish |
-| **Total** | **3,00,000** | Milestone payments preferred: 25% / 40% / 35% |
+| **Total** | **3,00,000** | Quarterly tranches as per FOSS United's tranche policy (1–3L); milestones reviewed at each check-in. If FOSS United asks for a milestone split, propose 25% start / 40% after M1+M2 / 35% after M3 |
 
 If the committee asks for a smaller scope: **₹1,50,000 for 3 months** —
 maintainer stipend ₹75,000, model credits ₹25,000, hosting ₹15,000, test
@@ -300,5 +342,6 @@ Subject: Neon Open Source Program — AURA (MIT, GitHub Sponsors active)
 
 | Date | Programme | Ask | Status | Confirmation / notes |
 |---|---|---|---|---|
-| 22 Dec 2026 | FOSS United Project Grant | ₹3,00,000 / 6 months | Kratika Tekwani confirmed an individual without a registered entity can apply; reply sent; `funding.json` ready; form to submit | Gmail thread `1a28931d944f59e5`; manifest: https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json; form: https://fossunited.org/grants/apply/new |
+| 22 Dec 2026 | FOSS United Project Grant | ₹3,00,000 / 6 months | Kratika Tekwani confirmed an individual without a registered entity can apply; reply sent | Gmail thread `1a28931d944f59e5` |
+| 23 Dec 2026 | FOSS United Project Grant | ₹3,00,000 / 6 months | Public milestones and budget updated in `funding.json`; form has only two fields (contact email + raw manifest URL); ready for owner to submit | Manifest: https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json; form: https://fossunited.org/grants/apply/new |
 | | Neon Open Source Program | Sponsorship + credits / 6 months | To submit | https://neon.com/programs/open-source#openSource-form |

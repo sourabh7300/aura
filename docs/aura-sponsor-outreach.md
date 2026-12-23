@@ -301,7 +301,7 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 
 | Date | Target | Channel | Contact | Status | Next follow-up |
 |---|---|---|---|---|---|
-| 18 Dec | FOSS United Project Grant | Email sent; form ready | grants@fossunited.org | 18 Dec auto-ack; 22 Dec Kratika confirmed an individual without a registered entity can apply; reply sent; `funding.json` and milestones ready | Owner submits form at https://fossunited.org/grants/apply/new; follow up 7 days after submit |
+| 18 Dec | FOSS United Project Grant | Email sent; form ready | grants@fossunited.org | 18 Dec auto-ack; 22 Dec Kratika confirmed an individual without a registered entity can apply; reply sent; 23 Dec public milestones updated in `funding.json`; form needs contact email + raw manifest URL | Owner submits form at https://fossunited.org/grants/apply/new; follow up 7 days after submit |
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Not submitted — browser signup hit Cloudflare check; needs owner to finish signup/org ID | Retry after owner check |
 | 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena; 22 Dec follow-ups sent to Pooja Sharma and Kavya Nair; Nikhil has not replied yet | Follow up Nikhil on 25 Dec 2026 if no reply; skip bounced addresses |
 | 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 |

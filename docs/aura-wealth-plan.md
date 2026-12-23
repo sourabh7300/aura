@@ -8,7 +8,7 @@ from sponsors, grants, paid time and paid hosting — never from ads or user dat
 | Item | Status on 18 Dec 2026 |
 |---|---|
 | GitHub Sponsors | Live, 0 sponsors |
-| FOSS United Project Grant | Enquiry email sent; auto-ack says grants are reviewed every other week; official form still pending |
+| FOSS United Project Grant | Kratika confirmed an individual can apply; public milestones ready in `funding.json`; official two-field form pending owner submit |
 | Neon Open Source Program | Form not submitted; console signup hit a Cloudflare security check in the browser |
 | Company outreach | 10 India-focused emails sent earlier + 7 more sent today (LambdaTest/TestMu AI referral, DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank) |
 | Credit programs to apply | Sentry, JetBrains, Cloudflare Project Alexandria, GitLab for Open Source, Netlify, Docker |
@@ -21,9 +21,10 @@ Never write a number here that a command or a receipt cannot prove.
 
 ### 1. Grants — non-dilutive, no repayment
 
-- **FOSS United Project Grant:** submit the official form with the answers in
-  `docs/aura-grant-applications.md`. Ask: ₹3,00,000 for 6 months, paid against
-  three milestones. Smaller option if asked: ₹1,50,000 for 3 months.
+- **FOSS United Project Grant:** submit the official form with the two fields in
+  `docs/aura-grant-applications.md` (contact email + raw `funding.json` URL).
+  Ask: ₹3,00,000 for 6 months with three public milestones in `funding.json`.
+  Smaller option if asked: ₹1,50,000 for 3 months.
 - **Neon Open Source Program:** finish the account/org ID and submit the form when
   the owner completes the Cloudflare check in the browser. Ask for the 6-month
   GitHub Sponsors term + platform credits.
