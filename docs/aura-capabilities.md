@@ -9,6 +9,7 @@ tool, a hand, a loop that closes — not a screen that exists.
 |---|---|---|
 | Answer questions, stream replies | `/v1/chat` + `hook.html` | keys stay server-side |
 | Six Ghost tools: sort files, save a note, web search, system health, search notes, summarise one note | `ghost.py`, `hook.html` | filenames move only after "Zeus, confirm"; note summary is read-only |
+| Preview a file sort before moving anything: from → to rows from the bridge dry-run | `aura_bridge.py`, Ghost confirm card | dry-run first; real moves need confirm and bridge `--live` |
 | Learn from a corrected answer | `aura-backend/lessons.js` | in-memory, 2-word match, no disk |
 | Say which capability is live, and what is missing | `aura-backend/capabilities.js`, `GET /v1/capabilities` | public, counts and variable names only |
 | State its own identity, with limits | `aura-backend/identity.js`, `GET /v1/identity` | public card, tested, no vendor name |
@@ -144,12 +145,19 @@ and date. The page shows the three bullets and source line in a summary card.
 `node aura-backend/notes-summary-route.test.js` covers the route; the stub keeps
 `verify.js` offline-safe.
 
+## Shipped — bridge dry-run preview before confirm (23 Dec 2026)
+
+Ghost Mode used to open its confirmation card with only a summary line. Now it asks
+`aura_bridge.py` for a dry run first and shows the real rows — `file → folder/file` —
+inside the card under `WHAT WOULD MOVE`, capped at 12 rows plus the total count. The
+bridge returns `preview: [{from, to}]` from the same plan it executes; the confirm
+press still needs `"Zeus, confirm"` and bridge `--live`. No bridge token means a clear
+note in the card, not a blind confirm. `ghost-notes.test.js` checks the row format,
+the cap and the dry-run-first call.
+
 ## Next, in order
 
-1. **Bridge dry-run in the UI.** `aura_bridge.py` supports `--live`; Ghost shows the
-   dry-run result only as text. A "what would move" preview list before confirm would
-   make file sorting trustworthy enough to keep on.
-2. **Memory across a restart.** The lesson ring forgets on boot; that is the biggest
+1. **Memory across a restart.** The lesson ring forgets on boot; that is the biggest
    stated limit. Persist it owner-scoped, behind a flag, with the purge path tested.
 
 ## Not planned, on purpose

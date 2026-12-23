@@ -214,6 +214,9 @@ def act_organize_files(args: dict) -> dict:
         "planned": len(plan),
         "moved": moved,
         "sample": [row["to"] for row in plan[:12]],
+        # What would move, from where, to where — the page shows this dry-run list
+        # before the confirm button. Still no file changes here unless live+confirm.
+        "preview": [{"from": row["from"], "to": row["to"]} for row in plan[:12]],
         "errors": errors[:10],
     }
 

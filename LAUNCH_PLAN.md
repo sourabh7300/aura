@@ -37,8 +37,9 @@ par hain, isliye tumhe ek baar karni hain:
      `quiz-app`, `education`, `computer-vision`, `pdf-chat`, `javascript`,
      `offline-first`, `capacitor`, `android`, `llm`, `open-source`
    - Social preview: `Settings → Social preview → Upload` → repo ki `og-image.png` file chuno.
-2. **Release banao**: `Releases → Draft a new release` → tag `v1.0.0` → title `AURA 1.0` →
-   description me 5 lines (kya hai, kya kar sakta hai, link) → `og-image.png` attach karo.
+2. **Release ho chuka hai** (23 Dec 2026): tag `v1.0`, title `AURA 1.0`, release notes
+   `docs/aura-v1.0-release-notes.md`:
+   <https://github.com/sourabh7300/aura/releases/tag/v1.0>
 3. **Google Search Console** (`search.google.com/search-console`): site add karo
    (`https://sourabh7300.github.io/`), phir `sitemap.xml` submit karo.
    Verification ke liye Search Console **HTML file** method chuno. Wo jo file naam deta hai
@@ -59,8 +60,8 @@ par hain, isliye tumhe ek baar karni hain:
 ### Hafta 1 — neev (publish)
 - [x] PWA live, offline page, privacy policy, install prompt
 - [x] Search tags, share image, `robots.txt`, `sitemap.xml`
-- [ ] Repo description + topics + social preview (owner)
-- [ ] `v1.0.0` release (owner)
+- [x] Repo description + topics (updated 23 Dec 2026; social preview image upload still owner)
+- [x] `v1.0` release (23 Dec 2026)
 - [ ] Search Console + Bing sitemap (owner)
 - [x] Microsoft Store listing live: AURA Assistant (`9MTCTX1DBQ4H`)
 - [ ] Play Store internal testing build (owner, guide ready)

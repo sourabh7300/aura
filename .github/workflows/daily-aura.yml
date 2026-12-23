@@ -14,8 +14,12 @@ name: Daily AURA audit — health, keys, drift, suites
 on:
   schedule:
     - cron: "23 4 * * *"   # ~09:53 IST, off the hour to dodge cron congestion
-  # changing the lane itself proves it still runs, without waiting for 04:23 UTC
+  # changing the lane itself proves it still runs, without waiting for 04:23 UTC.
+  # Only main: a tag push (for example the v1.0 release tag) has no branch and
+  # used to trigger the audit on a detached HEAD, where its commit step failed.
   push:
+    branches:
+      - main
     paths:
       - .github/workflows/daily-aura.yml
   workflow_dispatch:
@@ -135,7 +139,7 @@ jobs:
           echo "failed=$fail" >> "$GITHUB_OUTPUT"
 
       - name: Commit the record as the owner
-        if: always()
+        if: always() && github.ref == 'refs/heads/main'
         run: |
           set -uo pipefail
           git config user.name "Sourabh Singh"

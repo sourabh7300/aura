@@ -9,8 +9,8 @@ Rules kept in every email:
 
 - One recipient per email. No BCC, no mass mail.
 - Only contacts published on the person's or organisation's own site/page.
-- Honest status: early-stage, one developer, one GitHub star, 115 automated checks,
-  one Microsoft Store listing. Never inflate.
+- Honest status: early-stage, one developer, one GitHub star, 122 automated checks,
+  one Microsoft Store listing, v1.0 released 23 Dec 2026. Never inflate.
 - One follow-up after 7 days (27 Dec 2026), then stop.
 - License: MIT (OSI-approved). Do not say Apache-2.0.
 - No bank, PAN, Stripe or login details in email, chat or git.
@@ -22,6 +22,7 @@ Shared links:
 - Proof page: https://aura-live-81185.web.app/proof.html
 - Sponsor: https://github.com/sponsors/sourabh7300
 - Store: https://apps.microsoft.com/detail/9MTCTX1DBQ4H
+- Release v1.0: https://github.com/sourabh7300/aura/releases/tag/v1.0
 - Sponsor sheet: https://github.com/sourabh7300/aura/blob/main/docs/aura-sponsors.md
 
 ## 1. Emails sent on 20 Dec 2026 (11)
@@ -71,11 +72,11 @@ cash, and lower the build cost.
 |---|---|---|---|---|
 | iStart Rajasthan Student Startup | https://istart.rajasthan.gov.in/startup-eligibility-criteria | Registration + Ideation Grant up to ₹2,40,000, incubation | Yes: individual/group without a legal entity | Email sent 20 Dec; register on portal |
 | AICTE Productization Fellowship | https://yukti.mic.gov.in/aicte-fellowship | ₹37,000/month for 1 year | Yes: individual student at an AICTE-approved institute (JECRC) | Apply anytime on YUKTI |
-| HCB fiscal sponsorship | https://hackclub.com/fiscal-sponsorship | 501(c)(3) fiscal sponsor to receive grants | College-student-led projects listed; India eligibility confirmed: not eligible | Email sent 20 Dec; 21 Dec declined (India not supported); replied 22 Dec asking for an India-eligible pointer |
+| HCB fiscal sponsorship | https://hackclub.com/fiscal-sponsorship | 501(c)(3) fiscal sponsor to receive grants | College-student-led projects listed; India eligibility confirmed: not eligible | Email sent 20 Dec; 21 Dec declined (India not supported); replied 22 Dec asking for an India-eligible pointer; 22 Dec reply said HCB has no fiscal sponsors to recommend; thank-you sent 23 Dec; closed |
 | JECRC TIDE 2.0 EiR / Incubation | https://jecrcincubation.com/tide-eir · https://jecrcincubation.com/cohort-8 | Up to ₹4L grant (TIDE) / incubation support | Single founder, no registration stated | Emails sent 18 and 20 Dec; confirm funds remain |
 | ACIC-VGU UpcubateX | https://connect.acicvgu.com/programs/apply/inc5691/upcubatex-call-for-incubation | Incubation, mentorship, validation | Yes: students and early-stage founders | Email sent 20 Dec; apply on form |
 | Startup Oasis / NIDHI-EIR | https://startupoasis.in/ | Incubation; NIDHI-EIR fellowship ₹10k–₹30k/month | Incubation: ask; NIDHI-EIR needs completed 4-year degree and full-time | Email sent 20 Dec |
-| Emergent Ventures India | https://www.mercatus.org/emergentventures | Rolling grant, project-specific amount | Yes: 13+, any country | Email sent 20 Dec; 21 Dec reply invited an application; 22 Dec reply sent asking for the application link; owner writes and submits the 1,500-word proposal personally |
+| Emergent Ventures India | https://www.mercatus.org/emergentventures | Rolling grant, project-specific amount | Yes: 13+, any country | Email sent 20 Dec; 21 Dec reply invited an application; 22 Dec reply sent asking for the application link; 22 Dec EV confirmed the Mercatus page is the right place to apply; thanked 23 Dec; owner writes and submits the 1,500-word proposal personally |
 | Open Source Collective | https://opencollective.com/opensource/apply/intro | Fiscal hosting + donation page (10% fee) | Needs organization-owned repo and a second admin | Move repo to a GitHub org first |
 | GENESIS EiR (MeitY) | https://msh.meity.gov.in/schemes/genesis | Up to ₹10 lakh | Yes (student founders, Jaipur tier-2) | Cohort 3 closed; watch Cohort 4 via JECRC/ACIC-VGU |
 | GitHub Sponsors | https://github.com/sponsors/sourabh7300 | Direct sponsorship, 0% GitHub fee on personal sponsorship, India payouts | Live now | Share the link |
@@ -132,7 +133,8 @@ Subject: Re: <same subject>
 | 20 Dec | Startup Oasis | Email | connect@startupoasis.in | Sent (thread 1a291f86b7361f7b) | Follow up 27 Dec |
 | 20 Dec | ACIC-VGU | Email | acic@vgu.ac.in | Sent (thread 1a291f86af6407a4) | Follow up 27 Dec |
 | 20 Dec | JECRC Incubation Centre | Email | jic@jecrc.ac.in | Sent (thread 1a291f86a4827b71) | Follow up 27 Dec |
-| 20 Dec | HCB (Hack Club) | Email | hcb@hackclub.com | Declined India (21 Dec); replied 22 Dec asking for an India-eligible pointer (thread 1a291f86bedf0d24) | Closed unless they reply |
-| 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Invited to apply (21 Dec); replied 22 Dec asking for the application link (thread 1a291f86b10306e2); `funding.json` ready | Owner writes and submits the 1,500-word proposal; follow up 27 Dec if needed |
+| 20 Dec | HCB (Hack Club) | Email | hcb@hackclub.com | Declined India (21 Dec); replied 22 Dec asking for an India-eligible pointer; 22 Dec reply said no fiscal sponsors to recommend; thank-you sent 23 Dec (thread 1a291f86bedf0d24) | Closed; no follow-up |
+| 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Invited to apply (21 Dec); replied 22 Dec asking for the application link; 22 Dec EV confirmed the Mercatus page is the right place to apply; thanked 23 Dec (thread 1a291f86b10306e2); `funding.json` ready | Owner writes and submits the 1,500-word proposal; follow up 27 Dec if needed |
+| 23 Dec | Inbox check — 20 Dec wave | Gmail | educators + iStart, Startup Oasis, ACIC-VGU, JECRC JIC | No reply yet; HCB closed; EV confirmed application page. 18 Dec wave follow-ups sent 23 Dec with v1.0 link (see `aura-sponsor-outreach.md`) | Follow up the remaining 20 Dec threads once on 27 Dec 2026; do not send early |
 | Next | Sentry / DeepSource / Directus / Netlify / Strapi | Forms | official pages above | Not submitted | Owner completes forms |
 | Next | AICTE APF, iStart portal, UpcubateX | Portals | official pages above | Not submitted | Owner applies |

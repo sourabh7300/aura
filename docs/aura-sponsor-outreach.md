@@ -126,7 +126,7 @@ that bounces or asks not to be contacted.
   (Notion) and `press@codecademy.com` (Codecademy) failed or were blocked. Remove
   them from follow-ups. No confirmed Notion contact yet.
 
-**More replies handled (21–22 Dec 2026)**
+**More replies handled (21–23 Dec 2026)**
 
 - **FOSS United Grants (Kratika Tekwani, 22 Dec):** Confirmed an individual without
   a registered entity can apply. Read the Grants thesis and replied with the plan to
@@ -134,17 +134,31 @@ that bounces or asks not to be contacted.
   manifest is ready at the repo root (`funding.json`, raw:
   `https://raw.githubusercontent.com/sourabh7300/aura/main/funding.json`), with
   provenance in `.well-known/funding-manifest-urls`. Owner to submit the form at
-  https://fossunited.org/grants/apply/new.
-- **HCB (Lucy Tran, 21 Dec):** HCB cannot support projects based in India. Replied on
-  22 Dec thanking her and asking for an India-eligible fiscal host pointer. Closed
-  unless she replies.
-- **Emergent Ventures (21 Dec):** Invited AURA to submit an application. Replied on
+  https://fossunited.org/grants/apply/new. No further email follow-up until after the
+  form is submitted.
+- **HCB (Lucy Tran, 21–22 Dec):** HCB cannot support projects based in India.
+  Replied on 22 Dec thanking her and asking for an India-eligible fiscal host pointer.
+  Lucy replied on 22 Dec that HCB has no fiscal sponsors to recommend. Sent a short
+  thank-you on 23 Dec and closed the thread; no further follow-up.
+- **Emergent Ventures (21–23 Dec):** Invited AURA to submit an application. Replied on
   22 Dec asking for the application link and confirming the proposal will be written
-  personally by the applicant. Owner writes the 1,500-word proposal; do not use an
-  AI-written draft.
-- **LambdaTest / TestMu AI (22 Dec):** Sent the two follow-up drafts to Pooja Sharma
-  (after 19 Dec) and Kavya Nair (after 21 Dec). Nikhil Saxena has not replied yet;
-  one follow-up is due 25 Dec. Drafts are cleared.
+  personally by the applicant. EV replied on 22 Dec: "Yes, that is correct" (the
+  Mercatus Emergent Ventures page is the right place to apply). Sent a short
+  thank-you on 23 Dec. Owner writes and submits the 1,500-word proposal personally;
+  do not use an AI-written draft.
+- **LambdaTest / TestMu AI (22–23 Dec):** Sent the two follow-up drafts to Pooja
+  Sharma (after 19 Dec) and Kavya Nair (after 21 Dec); no reply yet. Sent Nikhil
+  Saxena his one follow-up on 23 Dec with the AURA v1.0 release link. No more nudges
+  unless they reply.
+- **18 Dec international/referral wave (23 Dec):** Sent one polite follow-up on each
+  thread to all 11 contacts (Nikhil Saxena, DeepL, Otter.ai, Mozilla, Automattic,
+  Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy), sharing
+  the v1.0 release and asking for a forward if sponsorship is not a fit. One recipient
+  per email, no BCC, one follow-up only. Closed unless they reply.
+- **20 Dec small-sponsor wave (23 Dec check):** No reply yet from the five educators
+  or iStart Rajasthan, Startup Oasis, ACIC-VGU or JECRC JIC. HCB is closed and EV
+  confirmed the application page. Do not follow up early; the single follow-up stays
+  on 27 Dec 2026.
 
 **International + referral emails sent 18 Dec 2026 (11 total)**
 
@@ -303,11 +317,11 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 |---|---|---|---|---|---|
 | 18 Dec | FOSS United Project Grant | Email sent; form ready | grants@fossunited.org | 18 Dec auto-ack; 22 Dec Kratika confirmed an individual without a registered entity can apply; reply sent; 23 Dec public milestones updated in `funding.json`; form needs contact email + raw manifest URL | Owner submits form at https://fossunited.org/grants/apply/new; follow up 7 days after submit |
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Not submitted — browser signup hit Cloudflare check; needs owner to finish signup/org ID | Retry after owner check |
-| 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena; 22 Dec follow-ups sent to Pooja Sharma and Kavya Nair; Nikhil has not replied yet | Follow up Nikhil on 25 Dec 2026 if no reply; skip bounced addresses |
-| 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026 | Follow up once on 25 Dec 2026 |
-| 18 Dec | Duolingo Partnerships | Official form | https://forms.gle/9fZJgUeCy8UzjxmGA | Form submitted 18 Dec 2026; page said "Your response has been recorded" | Follow up once after 7 days if no reply |
-| 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 |
-| 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; HCB declined India (21 Dec) and reply sent 22 Dec; Emergent Ventures invited an application (21 Dec) and reply sent 22 Dec; details in `docs/aura-small-sponsors-20dec.md` | Owner submits Emergent Ventures proposal; follow up once on 27 Dec 2026 where there is no reply |
+| 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena; 22 Dec follow-ups sent to Pooja Sharma and Kavya Nair (no reply yet); Nikhil follow-up sent 23 Dec | Closed; no more follow-ups unless a human replies; skip bounced addresses |
+| 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026; one follow-up each sent 23 Dec 2026 sharing AURA v1.0 release notes | Closed unless they reply; no second follow-up |
+| 18 Dec | Duolingo Partnerships | Official form | https://forms.gle/9fZJgUeCy8UzjxmGA | Form submitted 18 Dec 2026; page said "Your response has been recorded" | Follow up once after 7 days (25 Dec 2026) if no reply |
+| 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; no reply yet (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 (do not send early) |
+| 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; HCB closed 23 Dec after final reply (no fiscal sponsors to recommend); EV confirmed the Mercatus page on 22 Dec and thanked 23 Dec; no reply yet from the other four (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Owner writes and submits the Emergent Ventures proposal; follow up once on 27 Dec 2026 where there is still no reply |
 | | | | | | |
 
 ## 6. After a sponsor says yes

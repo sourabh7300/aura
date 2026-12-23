@@ -23,6 +23,7 @@ function ok(name, cond, extra) {
 
 const html = fs.readFileSync(path.join(__dirname, "hook.html"), "utf8");
 const py = fs.readFileSync(path.join(__dirname, "aura-fastapi/backend/ghost.py"), "utf8");
+const bridgePy = fs.readFileSync(path.join(__dirname, "aura_bridge.py"), "utf8");
 
 /* ---------- 1. the two halves of the contract agree ---------- */
 const start = html.indexOf('<script id="aura-ghost-mode">');
@@ -279,6 +280,24 @@ ok("summary card draws three bullets and one source line",
   /auraGhostSummary/.test(script) && /NOTE SUMMARY/.test(script) &&
   /var ns = j && j\.note_summary/.test(script) && /Array\.isArray\(ns\.bullets\)/.test(script) && /var source = ns && ns\.source/.test(script) &&
   /Bullets come only from this note/.test(script));
+
+/* ---------- 11. Phase 3: dry-run preview before a file move ---------- */
+const G = load().AuraGhost;
+const pvRows = G.organizePreview([
+  { from: "a.pdf", to: "PDF/a.pdf" },
+  { from: "b.pdf", to: "PDF/b.pdf" }
+]);
+ok("preview lists from → to for each planned move",
+  pvRows.length === 2 && pvRows[0] === "a.pdf → PDF/a.pdf" && pvRows[1] === "b.pdf → PDF/b.pdf", pvRows);
+ok("preview caps at 12 rows and skips junk",
+  G.organizePreview(Array.from({ length: 20 }, (_, i) => ({ from: "f" + i + ".pdf", to: "PDF/f" + i + ".pdf" }))).length === 12 &&
+  G.organizePreview([null, {}, { from: "x.pdf", to: "PDF/x.pdf" }]).length === 1);
+ok("organize asks the bridge for a dry-run preview before showing confirm",
+  /bridge\("organize_files",\s*\{\s*directory:\s*intent\.args\.directory,\s*rule:\s*intent\.args\.rule,\s*confirm:\s*false\s*\}\)/.test(script) &&
+  /showCard\(action, runSort\)/.test(script) && /auraGhostPrevBox/.test(script) &&
+  /WHAT WOULD MOVE/.test(script));
+ok("bridge returns from/to preview rows for the confirm card",
+  /"preview":\s*\[\{"from":\s*row\["from"\],\s*"to":\s*row\["to"\]\}\s+for\s+row\s+in\s+plan\[:12\]\]/.test(bridgePy));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

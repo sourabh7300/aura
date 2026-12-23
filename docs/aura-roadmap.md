@@ -44,18 +44,26 @@ the tool contract. The stub keeps `verify.js` offline-safe.
 
 **Needs:** a model key at run time (Gemini, Groq, NIM or the reserve brain).
 
-## Phase 3 — Bridge preview before it moves a file
+## Phase 3 — Bridge preview before it moves a file (shipped 23 Dec 2026)
 
-**Real life:** Ghost Mode can sort files, but the page only shows the dry-run as
-text, after the confirmation card. Nobody wants to trust a file move they cannot
-see. A list of "what would move, from where, to where" before the confirm press
-makes the feature worth leaving on.
+**Real life:** Ghost Mode can sort files, but the page only showed the dry-run as
+text after the confirmation card. Nobody wants to trust a file move they cannot
+see. The confirm card now shows the dry-run list first: what would move, from
+where, to where.
 
-**Where:** `aura_bridge.py` already supports dry-run; `hook.html` renders its plan
-in the confirmation card.
+**Where:** `aura_bridge.py` returns `preview: [{from, to}]` (12 rows plus the
+planned count) from the same plan it will execute; `hook.html` asks the bridge
+for a dry-run (`confirm: false`) before opening the card and renders
+`WHAT WOULD MOVE` rows. The real move still needs `"Zeus, confirm"` and bridge
+`--live`; a missing bridge shows a clear note instead of a blind confirm.
 
-**Check:** `ghost-notes.test.js` style unit test on the preview renderer, plus a
-manual bridge run with `--allow` on a scratch folder.
+**Check:** `node ghost-notes.test.js` checks the preview rows, the 12-row cap and
+the dry-run-first call; a manual `aura_bridge.py --allow <scratch> --live` run
+with a scratch folder confirms the same rows move only after confirm.
+
+**Fixed 23 Dec 2026:** the daily audit workflow now runs on `main` pushes only and
+commits only on `refs/heads/main`, so a release tag push cannot trigger a failed
+audit run on a detached tag.
 
 ## Phase 4 — Memory that survives a restart
 

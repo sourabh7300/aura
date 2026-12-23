@@ -11771,6 +11771,17 @@ function makeQR(text) {
     card = null;
   }
 
+  /* A file move is not trusted from a summary line: show the dry-run rows
+     (what would move, from where, to where) before the confirm button. */
+  function previewLines(rows) {
+    return (Array.isArray(rows) ? rows : []).slice(0, 12).map(function (row) {
+      var from = String((row && row.from) || "").trim();
+      var to = String((row && row.to) || "").trim();
+      if (!from && !to) return "";
+      return (from || "?") + " → " + (to || "?");
+    }).filter(Boolean);
+  }
+
   function showCard(action, run) {
     closeCard();
     action = action || {};
@@ -11785,6 +11796,7 @@ function makeQR(text) {
       '<div style="font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#7fd7ff;margin-bottom:6px">' + head.toUpperCase() + "</div>" +
       '<div style="font-size:13.5px;margin-bottom:4px" id="auraGhostSum"></div>' +
       '<div style="font-size:11.5px;color:#8ea1b2;margin-bottom:10px" id="auraGhostWhere"></div>' +
+      '<div id="auraGhostPrevBox" style="display:none;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(6,14,24,.72);border:1px solid rgba(120,215,255,.16);max-height:150px;overflow:auto"></div>' +
       '<div style="display:flex;gap:8px">' +
         '<button type="button" id="auraGhostGo" style="flex:1;padding:9px 12px;border-radius:10px;border:0;cursor:pointer;' +
           'font:700 12.5px Inter,system-ui,sans-serif;color:#04121f;background:linear-gradient(135deg,#48c8ff,#2f7bff)">Confirm</button>' +
@@ -11798,6 +11810,38 @@ function makeQR(text) {
       : action.executor === "browser" ? "in a new browser tab"
       : "on this device";
     el("auraGhostWhere").textContent = "Runs " + where + ".";
+    var pv = el("auraGhostPrevBox");
+    if (pv) {
+      var lines = previewLines(action.preview);
+      var noteText = action.previewError || action.previewNote || "";
+      if (lines.length || noteText) {
+        pv.style.display = "block";
+        if (lines.length) {
+          var ph = document.createElement("div");
+          ph.style.cssText = "font:700 9.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#7fd7ff;margin-bottom:5px";
+          var total = Number(action.planned) || lines.length;
+          ph.textContent = "WHAT WOULD MOVE — " + total + " MATCH" + (total === 1 ? "" : "ES");
+          pv.appendChild(ph);
+          lines.forEach(function (line) {
+            var pr = document.createElement("div");
+            pr.style.cssText = "font:11px/1.45 ui-monospace,monospace;color:#b9d5e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+            pr.textContent = line;
+            pv.appendChild(pr);
+          });
+          if (total > lines.length) {
+            var pm = document.createElement("div");
+            pm.style.cssText = "margin-top:4px;font-size:10.5px;color:#8ea1b2";
+            pm.textContent = "+" + (total - lines.length) + " more file(s) would move";
+            pv.appendChild(pm);
+          }
+        } else {
+          var pn = document.createElement("div");
+          pn.style.cssText = "font-size:11px;color:#8ea1b2";
+          pn.textContent = noteText;
+          pv.appendChild(pn);
+        }
+      }
+    }
     el("auraGhostGo").onclick = function () { approve(); };
     el("auraGhostNo").onclick = function () { pending = null; closeCard(); say("Cancelled"); };
     pending = { action: action, at: Date.now(), run: run };
@@ -12479,7 +12523,26 @@ function makeQR(text) {
         requires_confirmation: true,
         summary: "Sort " + intent.args.directory + " by " + intent.args.rule
       };
-      showCard(action, function () { return doOrganize(intent.args, true); });
+      var runSort = function () { return doOrganize(intent.args, true); };
+      if (!bridgeToken()) {
+        action.previewNote = "Connect the local bridge (say “ghost mode”) to see what would move.";
+        showCard(action, runSort);
+        return true;
+      }
+      /* dry-run FIRST: the confirm card opens with the real from → to list,
+         never with a blind "Sort …" line. Nothing moves on this call. */
+      bridge("organize_files", { directory: intent.args.directory, rule: intent.args.rule, confirm: false })
+        .then(function (p) {
+          action.preview = (p && p.preview) || [];
+          action.planned = Number(p && p.planned) || action.preview.length;
+          action.summary = "Sort " + ((p && p.directory) || intent.args.directory) + " by " + intent.args.rule +
+            " — " + action.planned + " file(s) would move";
+          showCard(action, runSort);
+        })
+        .catch(function (e) {
+          action.previewError = "Preview unavailable: " + (e && e.message ? e.message : "bridge error");
+          showCard(action, runSort);
+        });
       return true;
     }
     return false;
@@ -12513,6 +12576,7 @@ function makeQR(text) {
       url: BRIDGE
     },
     panel: panel,
+    organizePreview: previewLines,
     tools: ["organize_files", "create_workspace_note", "open_and_search_web", "system_health_check", "search_notes", "summarise_note"]
   };
 
