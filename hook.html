@@ -5564,7 +5564,11 @@ function makeQR(text) {
         var need = 0;
         if(on && btn && btn.getBoundingClientRect){
           var er = btn.getBoundingClientRect();
-          if(er.width && er.left > innerWidth - 120){
+          /* the eye is hidden while its panel is open: a resize in that state
+             must not clear the gutter, or closing the panel brings the eye
+             back over the card buttons. copPanel(false) recomputes it. */
+          if(!er.width) return;
+          if(er.left > innerWidth - 120){
             var active = document.querySelector('.panel.on .page');
             var pr = active ? active.getBoundingClientRect() : null;
             var right = (pr && pr.width) ? pr.right : (innerWidth <= 900 ? innerWidth - 14 : innerWidth - 30);
@@ -5605,9 +5609,9 @@ function makeQR(text) {
         'cursor:pointer;transition:transform .16s ease';
       var pos = copPosGet('aura_cop_pos_btn');
       if(pos){
-        b.style.left = pos.l + 'px'; b.style.top = pos.t + 'px';
+        b.style.left = Math.min(Math.max(0, pos.l), Math.max(0, innerWidth - 54)) + 'px';
+        b.style.top = Math.min(Math.max(0, pos.t), Math.max(0, innerHeight - 54)) + 'px';
         b.dataset.dock = 'free';
-        copGutter(true, b);
       }
       else copDockCorner(b);
       document.body.appendChild(b);
@@ -5635,12 +5639,18 @@ function makeQR(text) {
         if(Math.abs(dx) + Math.abs(dy) > 6) moved = true;
         b.style.left = Math.min(Math.max(0, ox + dx), Math.max(0, innerWidth - 54)) + 'px';
         b.style.top = Math.min(Math.max(0, oy + dy), Math.max(0, innerHeight - 54)) + 'px';
+        if(moved){ b.dataset.dock = 'free'; copGutter(true, b); }
       });
       b.addEventListener('pointerup', function(){
         b.style.transform = 'scale(1)';
-        copPosSave('aura_cop_pos_btn', b);
-        copGutter(true, b);
-        if(!moved) copPanel(true);
+        /* a plain tap must not turn the corner eye into a fixed free position:
+           that saved spot could sit over card buttons in a smaller window */
+        if(moved){
+          copPosSave('aura_cop_pos_btn', b);
+          copGutter(true, b);
+        } else {
+          copPanel(true);
+        }
       });
       /* keyboard / assistive click must open it too, not only a pointer tap */
       b.addEventListener('click', function(){ copPanel(true); });
@@ -6053,6 +6063,12 @@ function makeQR(text) {
       var p = panelEl; if(!p) return;
       p.style.display = 'none';
       copLauncher();
+      var eye = document.getElementById('auraCopLauncher');
+      if(eye){
+        eye.style.display = eye.dataset.wasDisplay || '';
+        delete eye.dataset.wasDisplay;
+        if(eye.dataset.dock !== 'header') copGutter(true, eye);
+      }
       copPill(true);
     }
     function copPanel(show){
@@ -6068,7 +6084,12 @@ function makeQR(text) {
       var eye = document.getElementById('auraCopLauncher');
       if(eye){
         if(want){ if(eye.style.display !== 'none') eye.dataset.wasDisplay = eye.style.display || 'flex'; eye.style.display = 'none'; }
-        else { eye.style.display = eye.dataset.wasDisplay || ''; delete eye.dataset.wasDisplay; }
+        else {
+          eye.style.display = eye.dataset.wasDisplay || '';
+          delete eye.dataset.wasDisplay;
+          /* the eye can return into a resized window: restore its gutter now */
+          if(eye.dataset.dock !== 'header') copGutter(true, eye);
+        }
       }
       if(!want) return;
       var pos = copPosGet('aura_cop_pos');

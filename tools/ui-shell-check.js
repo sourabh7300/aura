@@ -291,6 +291,63 @@ const STEP1 = `(async () => {
   return out;
 })()`;
 
+/* Co-Pilot eye clearance, measured against the real card buttons at every
+   small desktop size: fresh load, and after the panel was open during a resize */
+const COP_OPEN = `(async () => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const eye = document.getElementById('auraCopLauncher');
+  if (!eye) return { opened: false, hidden: false };
+  eye.click();
+  await wait(350);
+  const p = document.getElementById('auraCopPanel');
+  return { opened: !!(p && getComputedStyle(p).display !== 'none'), hidden: getComputedStyle(eye).display === 'none' };
+})()`;
+const COP_CLOSE = `(async () => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const c = document.getElementById('auraCopClose');
+  if (c) c.click();
+  await wait(350);
+  const p = document.getElementById('auraCopPanel');
+  return { panelOpen: !!(p && getComputedStyle(p).display !== 'none') };
+})()`;
+const COP_MEASURE = `(async () => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const nav = (name) => {
+    const b = Array.from(document.querySelectorAll('#tabs button, nav button')).find(x => x.textContent.trim() === name);
+    if (b) b.click();
+    return !!b;
+  };
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) };
+  };
+  const shown = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+  };
+  const hits = (a, b) => !!(a && b && a.w > 0 && b.w > 0 && a.l < b.r - 0.5 && a.r > b.l + 0.5 && a.t < b.b - 0.5 && a.b > b.t + 0.5);
+  document.querySelectorAll('#auraTour,.ov.on').forEach(e => e.remove());
+  await wait(400);
+  const eye = document.getElementById('auraCopLauncher');
+  const out = { innerW: innerWidth, innerH: innerHeight };
+  const grab = async (btn, label) => {
+    if (btn && btn.scrollIntoView) { try { btn.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) {} await wait(250); }
+    const er = rect(eye), br = rect(btn);
+    const page = document.querySelector('.panel.on .page');
+    return { label, text: btn ? btn.textContent.trim() : '', present: !!btn, eyeVisible: shown(eye), btnRect: br, eyeRect: er, overlap: hits(br, er), pad: page ? getComputedStyle(page).paddingRight : '' };
+  };
+  nav('Tools');
+  await wait(900);
+  out.tools = await grab(document.getElementById('wbBkImport'), 'Tools backup');
+  nav('Settings');
+  for (let i = 0; i < 40 && !document.getElementById('auraInstallBtn'); i++) await wait(100);
+  await wait(150);
+  out.settings = await grab(document.getElementById('auraInstallBtn'), 'Settings install');
+  return out;
+})()`;
+
 (async () => {
   if (!fs.existsSync(PAGE)) { console.log("SKIPPED: aura.html missing"); process.exit(0); }
   const chrome = findChrome();
@@ -321,6 +378,32 @@ const STEP1 = `(async () => {
     }
     await sleep(1200);
     res = await cdp.evalJs(STEP1);
+    res.copMatrix = [];
+    for (const [w, h] of [[1024, 600], [900, 560], [800, 520], [720, 480]]) {
+      for (const mode of ["fresh", "close"]) {
+        const startW = mode === "close" ? w + 140 : w;
+        const startH = mode === "close" ? h + 80 : h;
+        await cdp.send("Emulation.setDeviceMetricsOverride", { width: startW, height: startH, deviceScaleFactor: 1, mobile: false });
+        await cdp.send("Page.navigate", { url: "http://127.0.0.1:" + webPort + "/aura.html?cop=" + mode + "&w=" + w + "&t=" + Date.now() });
+        for (let i = 0; i < 90; i++) {
+          const st = await cdp.evalJs("document.readyState").catch(() => "");
+          if (st === "complete") break;
+          await sleep(150);
+        }
+        await sleep(1300);
+        let panelClosed = true, openedHidden = true;
+        if (mode === "close") {
+          const opened = await cdp.evalJs(COP_OPEN);
+          openedHidden = !!(opened && opened.opened && opened.hidden);
+          await cdp.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+          await sleep(300);
+          const closed = await cdp.evalJs(COP_CLOSE);
+          panelClosed = !(closed && closed.panelOpen);
+        }
+        const m = await cdp.evalJs(COP_MEASURE);
+        res.copMatrix.push(Object.assign({ w, h, mode, panelClosed, openedHidden }, m || {}));
+      }
+    }
   } catch (e) {
     bootErr = String((e && e.message) || e);
   } finally {
@@ -364,6 +447,14 @@ const STEP1 = `(async () => {
   check("the launcher Support shortcut opens Settings on the Sponsor card", out.supportWired === true, out.supportWired);
   check("a shared text or link lands in the composer", out.shareWired === true, out.shareWired);
   check("the Co-Pilot eye keeps clear of card buttons in a narrow window", out.copEye && out.copEye.ok === true, out.copEye);
+  check("the Co-Pilot eye matrix ran at 8 size/state cases", (out.copMatrix || []).length === 8, (out.copMatrix || []).length);
+  for (const m of (out.copMatrix || [])) {
+    const t = m.tools || {}, s = m.settings || {};
+    const ok = t.present === true && s.present === true && /backup/i.test(t.text || "") && /install/i.test(s.text || "") &&
+      t.eyeVisible === true && s.eyeVisible === true && t.overlap === false && s.overlap === false &&
+      (m.mode !== "close" || (m.panelClosed === true && m.openedHidden === true));
+    check("Co-Pilot eye clears Tools backup and Settings Install at " + m.w + "x" + m.h + (m.mode === "close" ? " after panel close in a resized window" : " on a fresh load"), ok, m);
+  }
 
   console.log("\n" + (fail ? "FAILED " + fail + " (" + pass + " passed)" : "all " + pass + " shell UI checks passed"));
   process.exit(fail ? 1 : 0);

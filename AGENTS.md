@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v17` (bumped 20 Dec 2026 for the Settings fix + own-key (BYOK) build; v16 was the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
+  64 checks). Service worker cache is `aura-shell-v18` (bumped 22 Dec 2026 for the Co-Pilot eye gutter fix; v17 was the Settings fix + own-key (BYOK) build; v16 was the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -736,7 +736,7 @@ practice, and explain every small step when the learner is stuck.
   backup pack/check/apply (`aura_social_brand_v1` is an object, the rest arrays).
   Feed loading waits up to 25 s for a sleeping server, ignores stale responses from
   an older topic and waits 90 s after a failure before an automatic retry, so it
-  does not reload in a loop. Cache `aura-shell-v17`.
+  does not reload in a loop. Cache `aura-shell-v18`.
 - Settings fix + own AI key (BYOK), 20 Dec 2026: orb colour now feeds the real
   `#core3d` orb through `AURA_CORE.orbRGB()` in `coreUpdate` (Settings → Orb colour,
   key `aura_orb`); voice replies, UI sounds, voice speed, voice pitch and language are
