@@ -47,6 +47,26 @@ ToolJet, Hoppscotch, Postman, LambdaTest/TestMu AI, Scaler (bounced), Coding Nin
 Unacademy, and the international press inboxes listed in
 [`aura-sponsor-outreach.md`](aura-sponsor-outreach.md).
 
+## 1b. Emails sent on 24 Dec 2026 (11 new attempts: 10 delivered, 1 bounce)
+
+One recipient per email, no BCC. Also sent on 24 Dec: Duolingo Partnerships and
+T-Hub follow-ups (threads and auto-reply details in
+[`aura-sponsor-outreach.md`](aura-sponsor-outreach.md)).
+
+| Target | Who they are | Contact | Status | Follow-up |
+|---|---|---|---|---|
+| Raj Vikramaditya (Striver / takeuforward) | DSA educator, ~1.14M YouTube | striver@takeuforward.org | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| Tanay Pratap | Builder/educator, ~312K YouTube | tanay.mit@gmail.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| Love Babbar / CodeHelp | Coding educator | partnerwithbabbar@gmail.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| Apna College | Coding edtech/community | partnerships@apnacollege.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| Jenny's Lectures | Computer science educator | info@jennyslectures.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| Telusko (Navin Reddy) | Coding educator | connect@telusko.com | Sent 24 Dec 2026; delivered; auto-reply from Harsh Rawal; wait for a human reply | Follow up once on 31 Dec 2026 if no human reply |
+| CodeChef | Competitive programming platform/community | partnership@codechef.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| MIIC MNIT Jaipur | Incubation centre, MNIT Jaipur | miic@mnit.ac.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| CURAJ Incubation Foundation | Incubation centre, CURAJ | contact@curajif.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| GeeksforGeeks Campus | Student/campus community | campus@geeksforgeeks.org | Sent 24 Dec 2026; delivered; replacement for bounced Gate Smashers | Follow up once on 31 Dec 2026 if no reply |
+| Gate Smashers | Coding educator | info@gatesmashers.com | Bounced 24 Dec 2026: `550 5.1.1` (thread `1a2a7ed1a5a1239b`); removed from follow-ups | Closed; no follow-up. Replaced by GeeksforGeeks Campus |
+
 ## 2. Programmes with a real form — do these next (no cold email needed)
 
 Verified against official pages on 20 Dec 2026. These give credits or support, not
@@ -97,8 +117,17 @@ graduation, NLnet (low fit for India-only).
 | Emailed | Kunal Kushwaha | ~927K YouTube, 200K+ community | contact@techwithkunal.com | WeMakeDevs open-source spotlight or challenge |
 | Emailed | CodeWithHarry | ~10M YouTube | contact@codewithharry.com | Student tools collaboration; ask rates |
 | Emailed | Gaurav Sen | ~769K YouTube | contact@aiengg.dev | Technical teardown / review |
-| Backup | Raj Vikramaditya (Striver) | ~1.14M YouTube, ~997K LinkedIn | striver@takeuforward.org for collab; hello@takeuforward.org general | Study tools placement / newsletter only |
-| Backup | Tanay Pratap | ~312K YouTube, ~134K X | tanay.mit@gmail.com (consulting/partnerships) | Founder story or applied-AI review, not paid ad |
+| Emailed (24 Dec) | Raj Vikramaditya (Striver) | ~1.14M YouTube, ~997K LinkedIn | striver@takeuforward.org for collab; hello@takeuforward.org general | Study tools placement / newsletter only; sent 24 Dec 2026 |
+| Emailed (24 Dec) | Tanay Pratap | ~312K YouTube, ~134K X | tanay.mit@gmail.com (consulting/partnerships) | Founder story or applied-AI review, not paid ad; sent 24 Dec 2026 |
+| Emailed (24 Dec) | Love Babbar / CodeHelp | Coding educator, large student audience | partnerwithbabbar@gmail.com | Student tools collaboration / sponsorship; sent 24 Dec 2026 |
+| Emailed (24 Dec) | Apna College | Coding edtech/community | partnerships@apnacollege.in | Student tools / partnership; sent 24 Dec 2026 |
+| Emailed (24 Dec) | Jenny's Lectures | Computer science educator | info@jennyslectures.com | Study tools mention / sponsorship; sent 24 Dec 2026 |
+| Emailed (24 Dec) | Telusko (Navin Reddy) | Coding educator | connect@telusko.com | Student tools / sponsorship; sent 24 Dec 2026; auto-reply from Harsh Rawal |
+| Emailed (24 Dec) | CodeChef | Competitive programming community | partnership@codechef.com | Student community partnership; sent 24 Dec 2026 |
+| Emailed (24 Dec) | MIIC MNIT Jaipur | Incubation centre | miic@mnit.ac.in | Incubation/mentoring; sent 24 Dec 2026 |
+| Emailed (24 Dec) | CURAJ Incubation Foundation | Incubation centre | contact@curajif.in | Incubation/mentoring; sent 24 Dec 2026 |
+| Emailed (24 Dec) | GeeksforGeeks Campus | Student/campus community | campus@geeksforgeeks.org | Campus community partnership; sent 24 Dec 2026; replacement for bounced Gate Smashers |
+| Bounced (24 Dec) | Gate Smashers | Coding educator | info@gatesmashers.com (bounced 550 5.1.1, thread `1a2a7ed1a5a1239b`) | Remove from follow-ups; replaced by GeeksforGeeks Campus |
 | Backup | Harkirat Singh (100xDevs) | ~620K YouTube, ~125K X | gethelp.100xdevs@gmail.com (support only) | Needs warm intro; do not cold-pitch support inbox |
 | Backup | Anuj Bhaiya | ~531K YouTube | support@codingshuttle.com (support only) | Course community demo after a warm intro |
 | Skip for now | Akshay Saini | ~2.08M YouTube | support@namastedev.com (support only) | Wrong inbox; need a warm intro |
@@ -136,5 +165,17 @@ Subject: Re: <same subject>
 | 20 Dec | HCB (Hack Club) | Email | hcb@hackclub.com | Declined India (21 Dec); replied 22 Dec asking for an India-eligible pointer; 22 Dec reply said no fiscal sponsors to recommend; thank-you sent 23 Dec (thread 1a291f86bedf0d24) | Closed; no follow-up |
 | 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Invited to apply (21 Dec); replied 22 Dec asking for the application link; 22 Dec EV confirmed the Mercatus page is the right place to apply; thanked 23 Dec (thread 1a291f86b10306e2); `funding.json` ready | Owner writes and submits the 1,500-word proposal; follow up 27 Dec if needed |
 | 23 Dec | Inbox check — 20 Dec wave | Gmail | educators + iStart, Startup Oasis, ACIC-VGU, JECRC JIC | No reply yet; HCB closed; EV confirmed application page. 18 Dec wave follow-ups sent 23 Dec with v1.0 link (see `aura-sponsor-outreach.md`) | Follow up the remaining 20 Dec threads once on 27 Dec 2026; do not send early |
+| 24 Dec | Inbox check + follow-ups | Gmail | Duolingo, T-Hub, 24 Dec wave | No new human reply. Duolingo/T-Hub follow-ups sent 24 Dec (threads in `aura-sponsor-outreach.md`); Duolingo auto-reply + Zendesk ticket `19159555` asks for form already submitted 18 Dec; Telusko auto-reply from Harsh Rawal; Gate Smashers bounced `550 5.1.1` and was replaced by GeeksforGeeks Campus | Follow up the delivered 24 Dec contacts once on 31 Dec 2026; skip bounced Gate Smashers |
+| 24 Dec | Raj Vikramaditya (Striver) | Email | striver@takeuforward.org | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Tanay Pratap | Email | tanay.mit@gmail.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Love Babbar / CodeHelp | Email | partnerwithbabbar@gmail.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Apna College | Email | partnerships@apnacollege.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Jenny's Lectures | Email | info@jennyslectures.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Telusko | Email | connect@telusko.com | Sent 24 Dec 2026; delivered; auto-reply from Harsh Rawal; no human reply yet | Follow up once on 31 Dec 2026 if no human reply |
+| 24 Dec | CodeChef | Email | partnership@codechef.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | MIIC MNIT Jaipur | Email | miic@mnit.ac.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | CURAJ Incubation Foundation | Email | contact@curajif.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | GeeksforGeeks Campus | Email | campus@geeksforgeeks.org | Sent 24 Dec 2026; delivered; replacement for bounced Gate Smashers | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Gate Smashers | Email | info@gatesmashers.com | Bounced 24 Dec 2026: `550 5.1.1` (thread `1a2a7ed1a5a1239b`); removed from follow-ups; replaced by GeeksforGeeks Campus | Closed; no follow-up |
 | Next | Sentry / DeepSource / Directus / Netlify / Strapi | Forms | official pages above | Not submitted | Owner completes forms |
 | Next | AICTE APF, iStart portal, UpcubateX | Portals | official pages above | Not submitted | Owner applies |

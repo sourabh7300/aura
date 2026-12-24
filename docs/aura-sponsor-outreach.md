@@ -159,6 +159,24 @@ that bounces or asks not to be contacted.
   or iStart Rajasthan, Startup Oasis, ACIC-VGU or JECRC JIC. HCB is closed and EV
   confirmed the application page. Do not follow up early; the single follow-up stays
   on 27 Dec 2026.
+- **24 Dec 2026 follow-ups and new educator/college wave:** Sent the two scheduled
+  follow-ups: **Duolingo Partnerships** (`partnerships@duolingo.com`, thread
+  `1a289415259cf19c`) and **T-Hub** (`contact@t-hub.co`, thread `1a289400d2dc6718`).
+  Sent 11 new outreach emails: 10 delivered, 1 bounce. Delivered contacts: Raj
+  Vikramaditya/Striver (`striver@takeuforward.org`), Tanay Pratap
+  (`tanay.mit@gmail.com`), Love Babbar/CodeHelp (`partnerwithbabbar@gmail.com`), Apna
+  College (`partnerships@apnacollege.in`), Jenny's Lectures
+  (`info@jennyslectures.com`), Telusko (`connect@telusko.com`), CodeChef
+  (`partnership@codechef.com`), MIIC MNIT Jaipur (`miic@mnit.ac.in`), CURAJ
+  Incubation Foundation (`contact@curajif.in`) and GeeksforGeeks Campus
+  (`campus@geeksforgeeks.org`). **Gate Smashers**
+  (`info@gatesmashers.com`, thread `1a2a7ed1a5a1239b`) bounced with `550 5.1.1` and
+  was removed from follow-ups; GeeksforGeeks Campus was the replacement. Replies
+  checked 24 Dec: no new human reply. Duolingo sent an auto-reply plus Zendesk
+  ticket `19159555` asking for its partnership form; the form was already submitted
+  on 18 Dec 2026, so no duplicate form or reply was sent. Telusko sent an auto-reply
+  from Harsh Rawal; wait for a human reply. Full per-contact rows are in
+  `docs/aura-small-sponsors-20dec.md`.
 
 **International + referral emails sent 18 Dec 2026 (11 total)**
 
@@ -319,9 +337,11 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | 18 Dec | Neon OSS Program | Form | neon.com/programs/open-source | Not submitted — browser signup hit Cloudflare check; needs owner to finish signup/org ID | Retry after owner check |
 | 18 Dec | 10 company sponsor emails | Email | ToolJet, Zoho, Freshworks, Postman, BrowserStack, LambdaTest, Hoppscotch, Scaler, Coding Ninjas, Unacademy | Sent 18 Dec; auto-acks/tickets; Scaler bounced; LambdaTest referral sent to Nikhil Saxena; 22 Dec follow-ups sent to Pooja Sharma and Kavya Nair (no reply yet); Nikhil follow-up sent 23 Dec | Closed; no more follow-ups unless a human replies; skip bounced addresses |
 | 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026; one follow-up each sent 23 Dec 2026 sharing AURA v1.0 release notes | Closed unless they reply; no second follow-up |
-| 18 Dec | Duolingo Partnerships | Official form | https://forms.gle/9fZJgUeCy8UzjxmGA | Form submitted 18 Dec 2026; page said "Your response has been recorded" | Follow up once after 7 days (25 Dec 2026) if no reply |
+| 18 Dec | T-Hub (SmartDesk) | Email | contact@t-hub.co | 18 Dec auto-reply; follow-up sent 24 Dec 2026 (thread `1a289400d2dc6718`); no human reply yet (checked 24 Dec) | Closed unless a human replies |
+| 18 Dec | Duolingo Partnerships | Official form + email follow-up | https://forms.gle/9fZJgUeCy8UzjxmGA · partnerships@duolingo.com | Form submitted 18 Dec 2026; page said "Your response has been recorded". Follow-up sent 24 Dec 2026 (thread `1a289415259cf19c`); auto-reply + Zendesk ticket `19159555` asks for the partnership form — already submitted, so no duplicate form or reply sent | Closed unless a human replies |
 | 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; no reply yet (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 (do not send early) |
 | 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; HCB closed 23 Dec after final reply (no fiscal sponsors to recommend); EV confirmed the Mercatus page on 22 Dec and thanked 23 Dec; no reply yet from the other four (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Owner writes and submits the Emergent Ventures proposal; follow up once on 27 Dec 2026 where there is still no reply |
+| 24 Dec | 24 Dec 2026 educator/college wave | Email | Raj Vikramaditya/Striver (striver@takeuforward.org), Tanay Pratap (tanay.mit@gmail.com), Love Babbar/CodeHelp (partnerwithbabbar@gmail.com), Apna College (partnerships@apnacollege.in), Jenny's Lectures (info@jennyslectures.com), Telusko (connect@telusko.com), CodeChef (partnership@codechef.com), MIIC MNIT Jaipur (miic@mnit.ac.in), CURAJ Incubation Foundation (contact@curajif.in), GeeksforGeeks Campus (campus@geeksforgeeks.org) | Sent 24 Dec 2026: 10 delivered; Telusko auto-reply from Harsh Rawal; no human reply yet (checked 24 Dec). Gate Smashers (info@gatesmashers.com) bounced `550 5.1.1` (thread `1a2a7ed1a5a1239b`) and was removed from follow-ups; replaced by GeeksforGeeks Campus. Details in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply; skip bounced Gate Smashers |
 | | | | | | |
 
 ## 6. After a sponsor says yes
