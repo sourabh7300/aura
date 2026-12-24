@@ -70,8 +70,9 @@ T-Hub follow-ups (threads and auto-reply details in
 ## 1c. Emails sent on 24 Dec 2026 — second wave (10 new verified contacts)
 
 All 10 addresses were verified from the person's or organisation's official page or
-channel. One recipient per email, no BCC. All 10 delivered; no bounces at last check
-(24 Dec 2026).
+channel. One recipient per email, no BCC. All 10 delivered. Replies and bounces
+checked on 24 Dec 2026 at 15:13 UTC (inbox and spam): no reply and no bounce from any
+of the 10.
 
 | Target | Who they are | Verified contact (source) | Thread ID | Follow-up |
 |---|---|---|---|---|
@@ -195,6 +196,7 @@ Subject: Re: <same subject>
 | 20 Dec | Emergent Ventures India | Email | emergentventures@mercatus.gmu.edu | Invited to apply (21 Dec); replied 22 Dec asking for the application link; 22 Dec EV confirmed the Mercatus page is the right place to apply; thanked 23 Dec (thread 1a291f86b10306e2); `funding.json` ready | Owner writes and submits the 1,500-word proposal; follow up 27 Dec if needed |
 | 23 Dec | Inbox check — 20 Dec wave | Gmail | educators + iStart, Startup Oasis, ACIC-VGU, JECRC JIC | No reply yet; HCB closed; EV confirmed application page. 18 Dec wave follow-ups sent 23 Dec with v1.0 link (see `aura-sponsor-outreach.md`) | Follow up the remaining 20 Dec threads once on 27 Dec 2026; do not send early |
 | 24 Dec | Inbox check + follow-ups | Gmail | Duolingo, T-Hub, 24 Dec wave | No new human reply. Duolingo/T-Hub follow-ups sent 24 Dec (threads in `aura-sponsor-outreach.md`); Duolingo auto-reply + Zendesk ticket `19159555` asks for form already submitted 18 Dec; Telusko auto-reply from Harsh Rawal; Gate Smashers bounced `550 5.1.1` and was replaced by GeeksforGeeks Campus | Follow up the delivered 24 Dec contacts once on 31 Dec 2026; skip bounced Gate Smashers |
+| 24 Dec | Inbox check — second wave + Gate Smashers retry | Gmail | 10 second-wave contacts + gatesmashers2018@gmail.com | Checked 24 Dec 2026, 15:13 UTC (inbox and spam): no reply and no bounce from any of the 10; gatesmashers2018@gmail.com thread `1a2a80bd4b052468` is still SENT only, no bounce or reply | Follow up once on 31 Dec 2026 if there is no human reply |
 | 24 Dec | Raj Vikramaditya (Striver) | Email | striver@takeuforward.org | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | 24 Dec | Tanay Pratap | Email | tanay.mit@gmail.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | 24 Dec | Love Babbar / CodeHelp | Email | partnerwithbabbar@gmail.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |

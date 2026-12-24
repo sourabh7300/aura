@@ -180,13 +180,15 @@ that bounces or asks not to be contacted.
   bounce (`550 5.1.1`, thread `1a2a7ed1a5a1239b`), `connect@gatesmashers.com` (official
   Facebook page) also bounced with `550 5.1.1` (thread `1a2a80addb000429`). Sent a third
   attempt to `gatesmashers2018@gmail.com`, published in the official YouTube channel
-  descriptions (thread `1a2a80bd4b052468`); no bounce received at last check, so one
-  follow-up on 31 Dec 2026 stays open for this address unless it bounces.
+  descriptions (thread `1a2a80bd4b052468`); no bounce received at last check (checked
+  24 Dec 2026, 15:13 UTC), so one follow-up on 31 Dec 2026 stays open for this address
+  unless it bounces.
 - **24 Dec 2026 second wave (10 new verified contacts):** sent 10 personalised emails
   to 6 educators/edtech (Krish Naik, CampusX, Neso Academy, KnowledgeGate, MySirG,
   Coding Blocks) and 4 incubators (IIT Madras Incubation Cell, SINE IIT Bombay, PIEDS
-  BITS Pilani, SIIC IIT Kanpur). All 10 delivered; no bounces at last check. Full
-  per-contact rows and thread IDs are in `docs/aura-small-sponsors-20dec.md`.
+  BITS Pilani, SIIC IIT Kanpur). All 10 delivered. Replies and bounces checked on
+  24 Dec 2026 at 15:13 UTC (inbox and spam): no reply and no bounce from any of the
+  10. Full per-contact rows and thread IDs are in `docs/aura-small-sponsors-20dec.md`.
 
 **International + referral emails sent 18 Dec 2026 (11 total)**
 
@@ -352,7 +354,7 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; no reply yet (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 (do not send early) |
 | 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; HCB closed 23 Dec after final reply (no fiscal sponsors to recommend); EV confirmed the Mercatus page on 22 Dec and thanked 23 Dec; no reply yet from the other four (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Owner writes and submits the Emergent Ventures proposal; follow up once on 27 Dec 2026 where there is still no reply |
 | 24 Dec | 24 Dec 2026 educator/college wave | Email | Raj Vikramaditya/Striver (striver@takeuforward.org), Tanay Pratap (tanay.mit@gmail.com), Love Babbar/CodeHelp (partnerwithbabbar@gmail.com), Apna College (partnerships@apnacollege.in), Jenny's Lectures (info@jennyslectures.com), Telusko (connect@telusko.com), CodeChef (partnership@codechef.com), MIIC MNIT Jaipur (miic@mnit.ac.in), CURAJ Incubation Foundation (contact@curajif.in), GeeksforGeeks Campus (campus@geeksforgeeks.org) | Sent 24 Dec 2026: 10 delivered; Telusko auto-reply from Harsh Rawal; no human reply yet (checked 24 Dec). Gate Smashers: info@gatesmashers.com bounced `550 5.1.1` (thread `1a2a7ed1a5a1239b`) and connect@gatesmashers.com bounced `550 5.1.1` (thread `1a2a80addb000429`); third attempt to gatesmashers2018@gmail.com sent (thread `1a2a80bd4b052468`), no bounce at last check; replaced by GeeksforGeeks Campus. Details in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply; skip info@ and connect@; follow up gatesmashers2018@gmail.com only if no bounce |
-| 24 Dec | 24 Dec 2026 second wave (10 verified contacts) | Email | Educators/edtech: Krish Naik (krishnaik06@gmail.com), CampusX/Nitish Singh (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate/Sanchit Jain (contact@knowledgegate.in), MySirG/Saurabh Shukla (contact@mysirg.com), Coding Blocks/Varun Kohli (varun@codingblocks.com). Incubators: IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), PIEDS BITS Pilani (tbi@pieds-bitspilani.org), SIIC IIT Kanpur (siic@iitk.ac.in) | Sent 24 Dec 2026; all 10 delivered; no bounces at last check. All addresses verified from official pages/channels. Thread IDs in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply |
+| 24 Dec | 24 Dec 2026 second wave (10 verified contacts) | Email | Educators/edtech: Krish Naik (krishnaik06@gmail.com), CampusX/Nitish Singh (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate/Sanchit Jain (contact@knowledgegate.in), MySirG/Saurabh Shukla (contact@mysirg.com), Coding Blocks/Varun Kohli (varun@codingblocks.com). Incubators: IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), PIEDS BITS Pilani (tbi@pieds-bitspilani.org), SIIC IIT Kanpur (siic@iitk.ac.in) | Sent 24 Dec 2026; all 10 delivered. Replies/bounces checked 24 Dec 2026, 15:13 UTC: no reply and no bounce from any of the 10. All addresses verified from official pages/channels. Thread IDs in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply |
 | | | | | | |
 
 ## 6. After a sponsor says yes
