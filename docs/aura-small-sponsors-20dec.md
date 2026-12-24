@@ -65,7 +65,26 @@ T-Hub follow-ups (threads and auto-reply details in
 | MIIC MNIT Jaipur | Incubation centre, MNIT Jaipur | miic@mnit.ac.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | CURAJ Incubation Foundation | Incubation centre, CURAJ | contact@curajif.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | GeeksforGeeks Campus | Student/campus community | campus@geeksforgeeks.org | Sent 24 Dec 2026; delivered; replacement for bounced Gate Smashers | Follow up once on 31 Dec 2026 if no reply |
-| Gate Smashers | Coding educator | info@gatesmashers.com | Bounced 24 Dec 2026: `550 5.1.1` (thread `1a2a7ed1a5a1239b`); removed from follow-ups | Closed; no follow-up. Replaced by GeeksforGeeks Campus |
+| Gate Smashers | Coding educator | info@gatesmashers.com; connect@gatesmashers.com; gatesmashers2018@gmail.com | Bounced: info@ `550 5.1.1` (thread `1a2a7ed1a5a1239b`), connect@ `550 5.1.1` (thread `1a2a80addb000429`). Sent to gatesmashers2018@gmail.com from official YouTube descriptions (thread `1a2a80bd4b052468`); no bounce at last check | info@ and connect@ closed; follow up gatesmashers2018@gmail.com once on 31 Dec 2026 only if no bounce or reply |
+
+## 1c. Emails sent on 24 Dec 2026 — second wave (10 new verified contacts)
+
+All 10 addresses were verified from the person's or organisation's official page or
+channel. One recipient per email, no BCC. All 10 delivered; no bounces at last check
+(24 Dec 2026).
+
+| Target | Who they are | Verified contact (source) | Thread ID | Follow-up |
+|---|---|---|---|---|
+| Krish Naik | Data/AI educator, ~1M+ YouTube | krishnaik06@gmail.com (official YouTube About collaboration email) | 1a2a80fad7691f12 | 31 Dec 2026 |
+| CampusX (Nitish Singh) | Data science educator/edtech | support@campusx.in (official site / YouTube business enquiries) | 1a2a80fad0fefdf5 | 31 Dec 2026 |
+| Neso Academy | Computer science educator | admin@nesoacademy.org (official website contact) | 1a2a80faacd84bfe | 31 Dec 2026 |
+| KnowledgeGate (Sanchit Jain) | GATE/CS educator | contact@knowledgegate.in (official contact page) | 1a2a8103ebe5e91f | 31 Dec 2026 |
+| MySirG (Saurabh Shukla) | Programming educator | contact@mysirg.com (official contact page) | 1a2a8103eed45d29 | 31 Dec 2026 |
+| Coding Blocks (Varun Kohli) | Coding edtech | varun@codingblocks.com (official Campus Connect page) | 1a2a8103e04950d0 | 31 Dec 2026 |
+| IIT Madras Incubation Cell | Incubator, IIT Madras Research Park | office@incubation.iitm.ac.in (official site) | 1a2a810cc63fbd45 | 31 Dec 2026 |
+| SINE IIT Bombay | Incubator, IIT Bombay | sine@sineiitb.org (official contact page) | 1a2a810ccd14f0ce | 31 Dec 2026 |
+| PIEDS BITS Pilani | Incubator/accelerator, BITS Pilani | tbi@pieds-bitspilani.org (official contact page) | 1a2a810cea51e6de | 31 Dec 2026 |
+| SIIC IIT Kanpur | Incubator, IIT Kanpur | siic@iitk.ac.in (official contact page) | 1a2a8110889aabec | 31 Dec 2026 |
 
 ## 2. Programmes with a real form — do these next (no cold email needed)
 
@@ -127,7 +146,17 @@ graduation, NLnet (low fit for India-only).
 | Emailed (24 Dec) | MIIC MNIT Jaipur | Incubation centre | miic@mnit.ac.in | Incubation/mentoring; sent 24 Dec 2026 |
 | Emailed (24 Dec) | CURAJ Incubation Foundation | Incubation centre | contact@curajif.in | Incubation/mentoring; sent 24 Dec 2026 |
 | Emailed (24 Dec) | GeeksforGeeks Campus | Student/campus community | campus@geeksforgeeks.org | Campus community partnership; sent 24 Dec 2026; replacement for bounced Gate Smashers |
-| Bounced (24 Dec) | Gate Smashers | Coding educator | info@gatesmashers.com (bounced 550 5.1.1, thread `1a2a7ed1a5a1239b`) | Remove from follow-ups; replaced by GeeksforGeeks Campus |
+| Bounced / retry (24 Dec) | Gate Smashers | Coding educator | info@gatesmashers.com and connect@gatesmashers.com both bounced 550 5.1.1 (threads `1a2a7ed1a5a1239b`, `1a2a80addb000429`); gatesmashers2018@gmail.com sent from official YouTube descriptions (thread `1a2a80bd4b052468`), no bounce at last check | Follow up gatesmashers2018@gmail.com once on 31 Dec 2026 only if no bounce or reply; replaced by GeeksforGeeks Campus |
+| Emailed (24 Dec) | Krish Naik | Data/AI educator, ~1M+ YouTube | krishnaik06@gmail.com (official YouTube About) | Collaboration/sponsorship; sent 24 Dec 2026 (thread `1a2a80fad7691f12`), delivered |
+| Emailed (24 Dec) | CampusX (Nitish Singh) | Data science educator/edtech | support@campusx.in (official site / YouTube) | Collaboration/sponsorship; sent 24 Dec 2026 (thread `1a2a80fad0fefdf5`), delivered |
+| Emailed (24 Dec) | Neso Academy | Computer science educator | admin@nesoacademy.org (official site) | Collaboration/sponsorship; sent 24 Dec 2026 (thread `1a2a80faacd84bfe`), delivered |
+| Emailed (24 Dec) | KnowledgeGate (Sanchit Jain) | GATE/CS educator | contact@knowledgegate.in (official contact page) | Collaboration/sponsorship; sent 24 Dec 2026 (thread `1a2a8103ebe5e91f`), delivered |
+| Emailed (24 Dec) | MySirG (Saurabh Shukla) | Programming educator | contact@mysirg.com (official contact page) | Collaboration/sponsorship; sent 24 Dec 2026 (thread `1a2a8103eed45d29`), delivered |
+| Emailed (24 Dec) | Coding Blocks (Varun Kohli) | Coding edtech | varun@codingblocks.com (official Campus Connect page) | Collaboration/sponsorship; sent 24 Dec 2026 (thread `1a2a8103e04950d0`), delivered |
+| Emailed (24 Dec) | IIT Madras Incubation Cell | Incubator | office@incubation.iitm.ac.in (official site) | Incubation/mentoring; sent 24 Dec 2026 (thread `1a2a810cc63fbd45`), delivered |
+| Emailed (24 Dec) | SINE IIT Bombay | Incubator | sine@sineiitb.org (official contact page) | Incubation/mentoring; sent 24 Dec 2026 (thread `1a2a810ccd14f0ce`), delivered |
+| Emailed (24 Dec) | PIEDS BITS Pilani | Incubator/accelerator | tbi@pieds-bitspilani.org (official contact page) | Incubation/mentoring; sent 24 Dec 2026 (thread `1a2a810cea51e6de`), delivered |
+| Emailed (24 Dec) | SIIC IIT Kanpur | Incubator | siic@iitk.ac.in (official contact page) | Incubation/mentoring; sent 24 Dec 2026 (thread `1a2a8110889aabec`), delivered |
 | Backup | Harkirat Singh (100xDevs) | ~620K YouTube, ~125K X | gethelp.100xdevs@gmail.com (support only) | Needs warm intro; do not cold-pitch support inbox |
 | Backup | Anuj Bhaiya | ~531K YouTube | support@codingshuttle.com (support only) | Course community demo after a warm intro |
 | Skip for now | Akshay Saini | ~2.08M YouTube | support@namastedev.com (support only) | Wrong inbox; need a warm intro |
@@ -176,6 +205,16 @@ Subject: Re: <same subject>
 | 24 Dec | MIIC MNIT Jaipur | Email | miic@mnit.ac.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | 24 Dec | CURAJ Incubation Foundation | Email | contact@curajif.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | 24 Dec | GeeksforGeeks Campus | Email | campus@geeksforgeeks.org | Sent 24 Dec 2026; delivered; replacement for bounced Gate Smashers | Follow up once on 31 Dec 2026 if no reply |
-| 24 Dec | Gate Smashers | Email | info@gatesmashers.com | Bounced 24 Dec 2026: `550 5.1.1` (thread `1a2a7ed1a5a1239b`); removed from follow-ups; replaced by GeeksforGeeks Campus | Closed; no follow-up |
+| 24 Dec | Gate Smashers | Email | info@gatesmashers.com, connect@gatesmashers.com, gatesmashers2018@gmail.com | info@ bounced `550 5.1.1` (thread `1a2a7ed1a5a1239b`); connect@ bounced `550 5.1.1` (thread `1a2a80addb000429`); gatesmashers2018@gmail.com sent from official YouTube descriptions (thread `1a2a80bd4b052468`), no bounce at last check | info@ and connect@ closed; follow up gatesmashers2018@gmail.com once on 31 Dec 2026 if no bounce or reply |
+| 24 Dec | Krish Naik | Email | krishnaik06@gmail.com | Sent 24 Dec 2026; delivered (thread `1a2a80fad7691f12`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | CampusX (Nitish Singh) | Email | support@campusx.in | Sent 24 Dec 2026; delivered (thread `1a2a80fad0fefdf5`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Neso Academy | Email | admin@nesoacademy.org | Sent 24 Dec 2026; delivered (thread `1a2a80faacd84bfe`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | KnowledgeGate (Sanchit Jain) | Email | contact@knowledgegate.in | Sent 24 Dec 2026; delivered (thread `1a2a8103ebe5e91f`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | MySirG (Saurabh Shukla) | Email | contact@mysirg.com | Sent 24 Dec 2026; delivered (thread `1a2a8103eed45d29`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | Coding Blocks (Varun Kohli) | Email | varun@codingblocks.com | Sent 24 Dec 2026; delivered (thread `1a2a8103e04950d0`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | IIT Madras Incubation Cell | Email | office@incubation.iitm.ac.in | Sent 24 Dec 2026; delivered (thread `1a2a810cc63fbd45`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | SINE IIT Bombay | Email | sine@sineiitb.org | Sent 24 Dec 2026; delivered (thread `1a2a810ccd14f0ce`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | PIEDS BITS Pilani | Email | tbi@pieds-bitspilani.org | Sent 24 Dec 2026; delivered (thread `1a2a810cea51e6de`) | Follow up once on 31 Dec 2026 if no reply |
+| 24 Dec | SIIC IIT Kanpur | Email | siic@iitk.ac.in | Sent 24 Dec 2026; delivered (thread `1a2a8110889aabec`) | Follow up once on 31 Dec 2026 if no reply |
 | Next | Sentry / DeepSource / Directus / Netlify / Strapi | Forms | official pages above | Not submitted | Owner completes forms |
 | Next | AICTE APF, iStart portal, UpcubateX | Portals | official pages above | Not submitted | Owner applies |
