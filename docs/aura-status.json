@@ -1,5 +1,5 @@
 {
-  "day": "2026-12-24",
+  "day": "2026-12-25",
   "repoBuild": "8d4d290f7c13",
   "liveBuild": "8d4d290f7c13",
   "liveCode": "200",
@@ -12,7 +12,7 @@
   "search": "tavily",
   "push": "ready",
   "accounts": "online",
-  "mirror": "in-sync",
+  "mirror": "source-no-access",
   "squad": "alive/15m",
   "boot": "ready",
   "firebase_code": "200",
