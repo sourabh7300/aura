@@ -16,6 +16,16 @@ services:
         sync: false          # optional third brain
       - key: AI_KEY_VISION
         sync: false          # optional — enables image understanding
+      - key: AI_KEY_CODE
+        sync: false          # optional dedicated code-forge key (Groq or Mistral)
+      - key: AI_KEY_ADMIN
+        sync: false          # optional dedicated admin/upgrade brain key (Groq or Mistral)
+      - key: NVIDIA_NIM_KEY
+        sync: false          # optional NVIDIA NIM key, tried first for answers
+      - key: ANTHROPIC_API_KEY
+        sync: false          # optional reserve brain + second vision eye
+      - key: ANTHROPIC_WORKSPACE_ID
+        sync: false          # required with ANTHROPIC_API_KEY when the key is workspace-scoped
       - key: RATE_LIMIT
         value: "30"
       - key: ALLOW_ORIGINS

@@ -414,7 +414,7 @@ practice, and explain every small step when the learner is stuck.
   `open_file` and `list_dir` only accept paths inside the `--allow` roots.
   `tools/desktop-agent-check.js` checks the bridge allowlist, confirmations, job
   queue, voice parser and phone remote (suite `desktop · voice and background jobs`,
-  64 checks). Service worker cache is `aura-shell-v20` (bumped 23 Dec 2026 for the Phase 3 bridge-preview build; v19 added the Phase 2 note-summarise build; v18 cleared the Co-Pilot eye gutter fix; v17 was the Settings fix + own-key (BYOK) build; v16 was the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
+  64 checks). Service worker cache is `aura-shell-v21` (bumped 24 Dec 2026 for the Phase 5 live source row build; v20 was the Phase 3 bridge-preview build; v19 added the Phase 2 note-summarise build; v18 cleared the Co-Pilot eye gutter fix; v17 was the Settings fix + own-key (BYOK) build; v16 was the Social workspace upgrade; v15 added the Workbench backup + restore build; v14 was the voice + chat engagement build).
 - Voice end-to-end audio test (17 Dec 2026): `aura-listener.ps1 -Wav <file>` feeds a
   WAV through the same System.Speech dictation engine (then prints `EOF`), and
   `aura_voice.py --wav <file>` runs the whole window on it (no auto-restart at EOF).
@@ -736,7 +736,7 @@ practice, and explain every small step when the learner is stuck.
   backup pack/check/apply (`aura_social_brand_v1` is an object, the rest arrays).
   Feed loading waits up to 25 s for a sleeping server, ignores stale responses from
   an older topic and waits 90 s after a failure before an automatic retry, so it
-  does not reload in a loop. Cache `aura-shell-v20`.
+  does not reload in a loop. Cache `aura-shell-v21`.
 - Settings fix + own AI key (BYOK), 20 Dec 2026: orb colour now feeds the real
   `#core3d` orb through `AURA_CORE.orbRGB()` in `coreUpdate` (Settings → Orb colour,
   key `aura_orb`); voice replies, UI sounds, voice speed, voice pitch and language are
@@ -1003,6 +1003,29 @@ should move to the same JS-owned treatment next.
   contract. Daily audit workflow fix (same day): `push` is limited to `main` and the
   commit step requires `refs/heads/main`, so a release tag push cannot trigger a
   failed audit run on a detached tag.
+- Phase 5 — every live figure carries its source and date (24 Dec 2026):
+  `aura-backend/freshness.js` exports `sourceMeta(input, checkedAt)` and
+  `sourceLine(input, checkedAt)`. They read the same hits or evidence block the answer
+  saw, take the source from `source`/`site`, the URL host, or the evidence label, and
+  return `{source, url, date, checkedAt, checked, line}`. The line is exactly
+  `Source: <source> · <YYYY-MM-DD | date not stated> · checked <YYYY-MM-DD HH:MM UTC>`;
+  an undated hit never gets an invented date and no hits means `null`/empty string.
+  The non-stream route `POST /v1/chat/completions` computes `FR.sourceMeta` after the
+  X-Aura-Live evidence collection and attaches the object as `source` to the JSON reply
+  through the existing `res.json` wrapper (stream lane and study/note cards unchanged).
+  `hook.html` reads `j.source` in `attempt`/`post`/`ask`, keeps it in
+  `window.__auraLastSource`, saves it as `src` in the answer cache,
+  clears it at turn start and chat sync, and `watchReplies` paints one `.aura-srcline`
+  row (linked when `url` exists) under the newest answer bubble with no duplicate rows.
+  Client web-result blocks now include the hit date when the search layer provides one.
+  Hardening (24 Dec 2026): only an `http(s)` URL (trimmed, at most 600 chars) is kept
+  or linked, and the source label is flattened to one line and cut at 90 chars before
+  the row is built or painted.
+  An undated hit never borrows a date from unrelated evidence text.
+  Checks: `freshness.test.js` section I (8 new), `benchmark.js` two grounding cases
+  (27 total), `lessons-route.test.js` real-route source check, and
+  `tools/ui-shell-check.js` 35 checks with the source-row render and unsafe-URL case.
+  Roadmap: `docs/aura-roadmap.md` Phase 5 marked shipped.
 
 ## The on-screen keyboard (7 Dec 2026)
 

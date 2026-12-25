@@ -117,6 +117,11 @@ jobs:
             console.log(line);
           ' "$day" "$repo_build" "$live_code" "$live_build" "$work/facts.json"
 
+      - name: Key health check (live)
+        id: keyhealth
+        continue-on-error: true
+        run: node tools/key-health.js --live
+
       - name: Cheap regression suites
         id: suites
         run: |
@@ -154,6 +159,8 @@ jobs:
 
       - name: Fail the run when something is really broken
         if: always()
+        env:
+          KEY_HEALTH: ${{ steps.keyhealth.outcome }}
         run: |
           set -uo pipefail
           suites="${{ steps.suites.outputs.failed }}"
@@ -180,6 +187,10 @@ jobs:
           fi
           if [ "${suites:-0}" != "0" ]; then
             echo "::error title=Regression suite failed::see the suites step above."
+            exit 1
+          fi
+          if [ "${KEY_HEALTH:-}" != "success" ]; then
+            echo "::error title=Key health check failed::Run node tools/key-health.js --live to see which key or lane failed."
             exit 1
           fi
           echo "audit clean"

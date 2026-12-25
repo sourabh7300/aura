@@ -294,6 +294,18 @@ The practical recipe: keep `AI_KEY_PRIMARY` fresh, replace any key that answers
 upstream reason (rate limit, too-large request, rejected key). That is why the squad
 now says *why* it did nothing instead of just doing nothing.
 
+### 🔑 Key health check
+
+Run `node tools/key-health.js` from `AURA/` to test every configured key right now.
+It reads `.env` and `aura-backend/.env`, checks each provider (Groq/Mistral bank,
+Gemini vision, Tavily search, Claude, NVIDIA NIM, Brave, Exa), and prints only the
+slot label, status, latency and the UTC check time — never the key value. Use
+`--local` for env keys only or `--live` for the live backend lanes only. The daily
+audit workflow runs `--live`, so a dead, missing or retired lane shows up with a date.
+Local `.env` keys can age separately from Render's dashboard env: if local checks fail
+but live keys are green, copy the current keys from the hosting dashboard into
+`aura-backend/.env` (and `ANTHROPIC_WORKSPACE_ID` for an unscoped Claude key).
+
 **Training brief:** the squad runs on a written charter — the Astra-class GOAL, a
 RESEARCH protocol (search → read → cite, never guess), the engineering METHOD
 (incremental, anchored, complete code), a hard **SAFETY CHARTER** (only AURA's own

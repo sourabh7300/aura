@@ -288,6 +288,31 @@ const STEP1 = `(async () => {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
   }
 
+  /* 6. a live answer shows its source, date and checked time under the bubble */
+  try {
+    if (typeof window.addMsg === 'function') {
+      const b = window.addMsg('a', 'Live fact answer', true);
+      window.__auraLastReply = 'Live fact answer';
+      window.__auraLastSource = { source: 'python.org', url: 'https://www.python.org/downloads/', date: '2026-10-14', line: 'Source: python.org \u00b7 2026-10-14 \u00b7 checked 2026-12-24 12:30 UTC' };
+      await wait(900);
+      const row = b.querySelector('.aura-srcline');
+      const link = row ? row.querySelector('a') : null;
+      out.sourceRow = { ok: !!(row && /Source: python\.org/.test(row.textContent || '') && /checked 2026-12-24 12:30 UTC/.test(row.textContent || '') && link && /python\.org/.test(link.href || '')), text: row ? row.textContent : '' };
+      window.__auraLastReply = null;
+      window.__auraLastSource = null;
+      try { b.remove(); } catch (e) {}
+      const b2 = window.addMsg('a', 'Unsafe source answer', true);
+      window.__auraLastReply = 'Unsafe source answer';
+      window.__auraLastSource = { source: 'bad source', url: 'javascript:alert(1)', date: 'date not stated', line: 'Source: bad source \u00b7 date not stated \u00b7 checked 2026-12-24 12:30 UTC' };
+      await wait(900);
+      const row2 = b2.querySelector('.aura-srcline');
+      out.unsafeSourceRow = { ok: !!(row2 && !row2.querySelector('a') && /Source: bad source/.test(row2.textContent || '')), text: row2 ? row2.textContent : '' };
+      window.__auraLastReply = null;
+      window.__auraLastSource = null;
+      try { b2.remove(); } catch (e) {}
+    } else { out.sourceRow = { ok: false, why: 'no addMsg' }; }
+  } catch (e) { out.sourceRow = { ok: false, why: String(e && e.message) }; }
+
   return out;
 })()`;
 
@@ -446,6 +471,8 @@ const COP_MEASURE = `(async () => {
   check("the launcher Study shortcut lands in Chat with the study prompt", out.shellPresent === true && out.studyWired === true, { present: out.shellPresent, wired: out.studyWired });
   check("the launcher Support shortcut opens Settings on the Sponsor card", out.supportWired === true, out.supportWired);
   check("a shared text or link lands in the composer", out.shareWired === true, out.shareWired);
+  check("a live answer shows its source, date and checked time", out.sourceRow && out.sourceRow.ok === true, out.sourceRow);
+  check("a non-http source url is shown as text, not a link", out.unsafeSourceRow && out.unsafeSourceRow.ok === true, out.unsafeSourceRow);
   check("the Co-Pilot eye keeps clear of card buttons in a narrow window", out.copEye && out.copEye.ok === true, out.copEye);
   check("the Co-Pilot eye matrix ran at 8 size/state cases", (out.copMatrix || []).length === 8, (out.copMatrix || []).length);
   for (const m of (out.copMatrix || [])) {

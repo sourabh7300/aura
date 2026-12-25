@@ -81,17 +81,21 @@ must remove it, `POST /v1/privacy/purge` must still prove deletion.
 **Risk:** user text leaves the process. Do it only with the owner signed in, and
 say so on the privacy card before writing.
 
-## Phase 5 — Every live figure carries its source and date
+## Phase 5 — Every live figure carries its source and date (shipped 24 Dec 2026)
 
 **Real life:** A dated claim without a source is a guess. The freshness lane
 already rejects a stale version, but a settled answer and a live answer look the
 same on screen.
 
-**Where:** `freshness.js` returns the source line; `hook.html` renders it under the
-answer as one small row: source, date, checked at.
+**Where:** `freshness.js` builds the one-line source row (`sourceMeta` / `sourceLine`)
+from the same hits or evidence the answer saw; the non-stream chat route attaches it
+as `source`; `hook.html` renders it under the answer as one small row: source, date,
+checked at. An undated hit says "date not stated"; no date is ever invented.
 
-**Check:** `benchmark.js` gains two cases (a live claim with a source passes, the
-same claim without one is marked), so the score keeps to the 90% floor.
+**Check:** `node aura-backend/freshness.test.js` checks the row, the no-date rule and
+the no-source case; `benchmark.js` has two extra cases (a live claim with a source
+passes, the same claim without one is marked), so the score keeps to the 90% floor;
+`node tools/ui-shell-check.js` checks the rendered row.
 
 ## Phase 6 — A page a stranger can open (proof shipped 10 Dec 2026)
 

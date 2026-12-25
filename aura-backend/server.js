@@ -4856,6 +4856,7 @@ app.post("/v1/chat/completions", async (req, res) => {
   const __t0 = Date.now();
   const __jsonBound = res.json.bind(res);
   let __answered = false;
+  let __liveSource = null;
   const __watch = setTimeout(() => {
     if (__answered) return;
     __answered = true;
@@ -4869,6 +4870,10 @@ app.post("/v1/chat/completions", async (req, res) => {
     if (__answered) return res;
     __answered = true;
     clearTimeout(__watch);
+    if (__liveSource && payload && typeof payload === "object" && !Array.isArray(payload) &&
+        Array.isArray(payload.choices) && !payload.source) {
+      payload = Object.assign({}, payload, { source: __liveSource });
+    }
     return __jsonBound(payload);
   };
   res.on("close", () => { __answered = true; clearTimeout(__watch); });
@@ -5047,6 +5052,10 @@ app.post("/v1/chat/completions", async (req, res) => {
     const _ev = (messages || []).filter(m => m && m.role === "system" && /LIVE WEB RESULTS|AUTHORITATIVE ESPORTS FACTS|CURRENT FACT \(/.test(String(m.content || ""))).map(m => String(m.content)).join("\n");
     const _n = __live && __live.hits ? __live.hits.length : (_ev.match(/\[SOURCE \d+:/g) || []).length;
     res.setHeader("X-Aura-Live", String(_n));
+    if (FR) {
+      const _src = FR.sourceMeta({ hits: (__live && __live.hits) || [], evidence: _ev }, Date.now());
+      if (_src) __liveSource = _src;
+    }
   } catch (e) { dbg(e); }
   /* same verified-dataset lane as the stream lane: the app uses both routes, and a cost
      or scheme limit must not depend on which one a request happened to take */
