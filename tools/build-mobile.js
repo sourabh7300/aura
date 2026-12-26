@@ -4,10 +4,10 @@
 
      node tools/build-mobile.js
 
-   Copies only the files the installed app needs from the repo root into www/:
-   the app itself (aura.html becomes index.html), the service worker, the PWA
-   manifest, the icons and the two public pages. node_modules, android and the
-   backend never enter the app bundle.
+   Copies only the files the installed app needs from the repo root into www/.
+   The mobile app is mobile.html (a clean, phone-first chat app) and becomes
+   index.html. The desktop app (aura.html), its heavy workbench/desktop panels,
+   node_modules, android and the backend never enter the app bundle.
 
    Run this, then `npx cap sync android` (or `npm run cap:open`).
    ============================================================ */
@@ -19,16 +19,13 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "www");
 
 const FILES = [
-  ["aura.html", "index.html"],
-  ["aura.html", "aura.html"],
+  ["mobile.html", "index.html"],
   ["offline.html", "offline.html"],
   ["privacy-policy.html", "privacy-policy.html"],
-  ["sw.js", "sw.js"],
   ["manifest.webmanifest", "manifest.webmanifest"],
   ["icon-192.png", "icon-192.png"],
   ["icon-512.png", "icon-512.png"],
-  ["apple-touch-icon.png", "apple-touch-icon.png"],
-  ["og-image.png", "og-image.png"]
+  ["apple-touch-icon.png", "apple-touch-icon.png"]
 ];
 
 const SKIP = /node_modules|[\\/]android[\\/]|\.git|aura-backend|^www[\\/]/;

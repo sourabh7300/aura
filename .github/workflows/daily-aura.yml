@@ -77,6 +77,11 @@ jobs:
             fs.writeFileSync(file, JSON.stringify({
               health_code: healthCode,
               ok: h.ok === true,
+              github: h.github || "?",
+              github_check: h.githubCheck || "unchecked",
+              github_checked_at: h.githubCheckedAt || null,
+              claude: !!(h.claude && h.claude.available),
+              claude_workspace: !!(h.claude && h.claude.workspace),
               crashes: Number(h.crashes || 0),
               keys_live: Number(h.keysLive || 0),
               keys_total: Number(h.keysTotal || 0),
@@ -98,6 +103,8 @@ jobs:
             const f = JSON.parse(fs.readFileSync(factsPath, "utf8"));
             const line = "- **" + day + "** · build `" + repo + "` · live `" + live + "` (" + liveCode + ") · " +
               "health " + (f.health_code === "200" && f.ok ? "ok" : "DOWN(" + f.health_code + ")") +
+              " · github " + (f.github !== "configured" ? "MISSING" : (f.github_check === "ok" ? "ok" : String(f.github_check || "unchecked").toUpperCase())) +
+              " · claude " + (f.claude ? (f.claude_workspace ? "on" : "NO-WORKSPACE") : "MISSING") +
               " · crashes " + f.crashes +
               " · keys " + f.keys_live + "/" + f.keys_total +
               " · vision " + (f.vision ? "on" : "OFF") +
@@ -164,26 +171,34 @@ jobs:
         run: |
           set -uo pipefail
           suites="${{ steps.suites.outputs.failed }}"
+          gate_fail=0
           drift=$(node -e '
             const fs = require("fs");
             let f = {};
             try { f = JSON.parse(fs.readFileSync("docs/aura-status.json", "utf8")); } catch (e) {}
             const drift = !!f.liveBuild && f.liveBuild !== f.repoBuild;
             const fbDrift = !!f.firebase_build && f.firebase_build !== f.repoBuild;
-            console.log("health", f.health_code, "ok", f.ok, "crashes", f.crashes, "keys", f.keys_live + "/" + f.keys_total, "mirror", f.mirror, "drift", drift, "firebaseDrift", fbDrift);
+            console.log("health", f.health_code, "ok", f.ok, "github", f.github, f.github_check, "claude", !!f.claude, "workspace", !!f.claude_workspace, "crashes", f.crashes, "keys", f.keys_live + "/" + f.keys_total, "mirror", f.mirror, "drift", drift, "firebaseDrift", fbDrift);
             const bad = [];
             if (!(f.health_code === "200" && f.ok)) bad.push("backend /health is not ok");
+            if (f.github !== "configured") bad.push("GitHub token GH_TOKEN is not set on Render — add GH_TOKEN (fine-grained PAT, Contents read/write + Metadata read)");
+            else if (f.github_check !== "ok") bad.push("GitHub token check is " + String(f.github_check || "unchecked").toUpperCase() + " — GH_TOKEN is rejected or expired; refresh GH_TOKEN on Render");
+            if (!f.claude) bad.push("Claude lane is MISSING — add ANTHROPIC_API_KEY + ANTHROPIC_WORKSPACE_ID on Render");
+            else if (!f.claude_workspace) bad.push("Claude workspace id is MISSING — add ANTHROPIC_WORKSPACE_ID on Render");
             if (Number(f.crashes) > 0) bad.push("backend reports crashes");
             if (Number(f.keys_live) < 1) bad.push("API key bank is empty");
             if (bad.length) { console.error("::error title=Audit red::" + bad.join("; ")); process.exit(1); }
             console.log("drift=" + drift + " firebaseDrift=" + fbDrift);
-          ')
+          ' 2>&1) || gate_fail=1
           echo "$drift"
           if echo "$drift" | grep -q 'drift=true'; then
             echo "::warning title=Live copy is behind::GitHub Pages serves a different build than this repo — the mirror-portfolio Action will catch up, or run node publish-all.js."
           fi
           if echo "$drift" | grep -q 'firebaseDrift=true'; then
             echo "::warning title=Firebase copy is behind::aura-live-81185.web.app serves a different build — run node firebase-deploy.js (publish-all.js does it automatically)."
+          fi
+          if [ "$gate_fail" != "0" ]; then
+            exit 1
           fi
           if [ "${suites:-0}" != "0" ]; then
             echo "::error title=Regression suite failed::see the suites step above."

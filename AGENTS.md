@@ -351,6 +351,23 @@ practice, and explain every small step when the learner is stuck.
 - Capacitor: `package.json`, `capacitor.config.json` (id `io.github.sourabh7300.aura`,
   `webDir: www`), `tools/build-mobile.js` builds `www/` from the root, and `android/` is
   the generated platform with CAMERA, RECORD_AUDIO, INTERNET and MODIFY_AUDIO_SETTINGS.
+- Mobile app (26 Dec 2026): `mobile.html` is the clean phone-first app that
+  `tools/build-mobile.js` ships as `www/index.html` (the heavy `aura.html` no longer
+  enters the app bundle). It keeps AURA's palette and background (`#05060c`, cyan
+  `#3fd0ff`, violet `#7b5cff`, same radial wash as `proof.html`), streams answers from
+  `/v1/chat/stream` with a `/v1/chat/completions` fallback, supports one compressed
+  photo attach, optional voice input (hidden when the phone has no speech engine),
+  local-only chat history (`aura_mobile_chat_v1`) and an about sheet fed by `/health`.
+  No account, no desktop workbench/agent/social panels. `mobile.test.js` checks these
+  promises; `syntax-check.js` parses the script blocks of both pages.
+- Mobile v2 (26 Dec 2026): compared with the other Play Store "Aura" assistants
+  (Youniverse multi-model, MINI DEVS chatbot, AURA Studio, Aditya University). Added
+  what they have and AURA lacked: multiple local chats with list/search/delete and
+  migration from the first version, server voice replies (`POST /v1/tts`, browser
+  `speechSynthesis` fallback, read-aloud toggle), phone share sheet, Copy for answers
+  and code blocks, Regenerate, a template library (Study/Code/Writing/Daily), and a
+  real Code mode (`lane:"code"` in the stream body). Markdown links are http(s) only
+  and escaped; the shared chat history key is `aura_mobile_v2` (v1 auto-migrates).
   `www/`, build output and keystores are gitignored. `STORE_RELEASE_GUIDE.md` holds   the PowerShell commands for PWABuilder and the Play `.aab`, plus the listing text in
   `LAUNCH_PLAN.md` (section 6).
 - `verify.js` has a `pwa · manifest, sw, offline, privacy` check. It parses

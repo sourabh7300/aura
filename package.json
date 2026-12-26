@@ -17,12 +17,18 @@
     "cap:sync": "npx cap sync android",
     "cap:copy": "npx cap copy android",
     "cap:open": "npx cap open android",
+    "mobile:build": "node tools/build-mobile.js",
     "android:debug": "npx cap sync android && cd android && gradlew.bat assembleDebug",
-    "android:release": "npx cap sync android && cd android && gradlew.bat bundleRelease"
+    "android:release": "npx cap sync android && cd android && gradlew.bat bundleRelease",
+    "ios:sync": "npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "ios:release": "npx cap sync ios && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -archivePath build/AURA.xcarchive archive"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/ios": "^7.6.11"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0"

@@ -92,7 +92,7 @@ earning lane is sponsorship, not user data.
 - **Sponsor by email:** [aashoksingh577@gmail.com](mailto:aashoksingh577@gmail.com?subject=AURA%20sponsorship)
 - **Sponsor sheet** (tiers, what the money buys, open applications): [`docs/aura-sponsors.md`](docs/aura-sponsors.md)
 - **Outreach kit** (who to ask, copy-paste messages, 30-day plan): [`docs/aura-sponsor-outreach.md`](docs/aura-sponsor-outreach.md)
-- **Proof page** (live score, capabilities, anonymous usage counts and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
+- **Proof page** (live score, capabilities, anonymous usage counts, a one-question demo without an account, and commands): [proof.html](https://aura-live-81185.web.app/proof.html)
 - **In the app:** Settings → **Support AURA** names the backers, links the same pages and has share buttons.
 
 Money goes to model keys, hosting and test devices. A sponsor is named in the app and
@@ -302,6 +302,10 @@ Gemini vision, Tavily search, Claude, NVIDIA NIM, Brave, Exa), and prints only t
 slot label, status, latency and the UTC check time — never the key value. Use
 `--local` for env keys only or `--live` for the live backend lanes only. The daily
 audit workflow runs `--live`, so a dead, missing or retired lane shows up with a date.
+The live check also tests the GitHub token lane (`GH_TOKEN`) and the Claude lane in a
+required way: a missing or invalid `GH_TOKEN` (`githubCheck` not `ok`) and a missing
+Claude key or workspace fail the run, and the daily audit log line shows `github` and
+`claude` status at a glance (`MISSING`, `INVALID`, `NO-WORKSPACE`, `ok`, `on`).
 Local `.env` keys can age separately from Render's dashboard env: if local checks fail
 but live keys are green, copy the current keys from the hosting dashboard into
 `aura-backend/.env` (and `ANTHROPIC_WORKSPACE_ID` for an unscoped Claude key).
@@ -365,7 +369,7 @@ deployment kit. Everything needed to run and deploy is inside this repository.
 |---|---|
 | `aura.html` | The whole assistant — UI, brains, KRATOS squad, daily shift |
 | `index.html` | Brand landing page — hero, features and sponsor strip |
-| `proof.html` | Public proof page — live scorecard from `/v1/scorecard`, capabilities and anonymous usage counts from `/v1/metrics` (four daily totals, no personal data) |
+| `proof.html` | Public proof page — live scorecard from `/v1/scorecard`, capabilities, anonymous usage counts from `/v1/metrics` (four daily totals, no personal data) and a one-question demo (`POST /v1/demo/ask`) limited server-side by `DEMO_DAILY_CAP` (default 60/day UTC) and `DEMO_IP_DAILY` (default 1/IP/day UTC) |
 | `assets/brand/aura-mark.svg` | Master logo — the source for every icon, favicon and share card |
 | `docs/aura-brand.md` | Brand colours and the full logo file list |
 | `docs/aura-sponsors.md` | Sponsor tiers and what the money pays for |

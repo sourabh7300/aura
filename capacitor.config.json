@@ -3,13 +3,21 @@
   "appName": "AURA",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "backgroundColor": "#05060c",
   "android": {
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false
   },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "backgroundColor": "#05060c"
+  },
   "server": {
     "androidScheme": "https",
+    "iosScheme": "capacitor",
     "hostname": "localhost",
     "allowNavigation": [
       "aura-backend-jomj.onrender.com",
