@@ -56,6 +56,12 @@ ok("answers can be copied, code blocks copied and the last answer retried", /cod
 ok("template library fills the box with study, code, writing and daily prompts", /var TEMPLATES/.test(mobile) && /Study/.test(mobile) && /Code/.test(mobile) && /Writing/.test(mobile) && /Daily/.test(mobile));
 ok("code mode sends the real backend code lane", /setMode\("code"\)/.test(mobile) && /body\.lane = "code"/.test(mobile) && backend.includes('body.lane === "code"'));
 ok("markdown links are limited to http(s) and escaped", /function inline\(/.test(mobile) && /https\?:\\\/\\\//.test(mobile) && /rel="noopener"/.test(mobile));
+ok("markdown tables, headings and quotes render inside the bubble", /tblwrap/.test(mobile) && /isTable/.test(mobile) && /"<blockquote>"/.test(mobile) && /h3/.test(mobile));
+ok("photos stay in saved chats up to a size budget, with a quota fallback", /imgBudget/.test(mobile) && /m\.img\.length <= left/.test(mobile) && /build\(0\)/.test(mobile) && /\^data:image\\\//.test(mobile));
+ok("offline question is saved with a retry and sends again when online", /You are offline\. Your question is saved/.test(mobile) && /offlinePending/.test(mobile) && /addEventListener\("online"/.test(mobile));
+ok("app lock asks for a 4-6 digit PIN and stores only a SHA-256 hash", /LOCK_STORE = "aura_mobile_lock"/.test(mobile) && /crypto\.subtle\.digest\("SHA-256"/.test(mobile) && /AURA is locked/.test(mobile) && /tryUnlock/.test(mobile));
+ok("lock returns after the app sits in the background for 1 minute", /visibilitychange/.test(mobile) && /hiddenAt/.test(mobile) && /Date\.now\(\) - hiddenAt > 60000/.test(mobile));
+ok("settings can share/copy all chats and delete all chats", /function transcript/.test(mobile) && /exportBtn/.test(mobile) && /deleteAllBtn/.test(mobile) && /All chats deleted/.test(mobile));
 ok("stop button aborts the stream", /AbortController/.test(mobile) && /abortCtl\.abort\(\)/.test(mobile));
 ok("answer text is escaped before formatting", /function esc\(/.test(mobile) && /esc\(blocks\[i\]/.test(mobile));
 

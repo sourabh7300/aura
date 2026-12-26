@@ -140,6 +140,23 @@ function checkPhone() {
   }];
 }
 
+/* ---------- 4b. the mobile app flow in a real browser (skips without Chrome) ---------- */
+function checkMobileApp() {
+  const t0 = Date.now();
+  const script = path.join(ROOT, 'tools', 'mobile-check.js');
+  if (!fs.existsSync(script)) return [{ name: 'ui · mobile app', ok: false, ms: 0, detail: 'missing tools/mobile-check.js' }];
+  const r = spawnSync(process.execPath, [script], { cwd: ROOT, encoding: 'utf8', timeout: 180000 });
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  const skipped = /^SKIPPED:/m.test(out);
+  return [{
+    name: 'ui · mobile app',
+    ok: skipped || r.status === 0,
+    ms: Date.now() - t0,
+    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'chat, table, photo history, offline retry, lock, export, delete' : 'the mobile app regressed'),
+    output: out
+  }];
+}
+
 /* ---------- 5. the study cards (skips cleanly when no browser is installed) ---------- */
 function checkStudyCards() {
   const t0 = Date.now();
@@ -321,7 +338,7 @@ function checkDiscovery() {
 
 /* ---------- 7. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkWorkbench()).concat(checkDesktopAgent()).concat(checkPwa()).concat(checkDiscovery());
+const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkMobileApp()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkWorkbench()).concat(checkDesktopAgent()).concat(checkPwa()).concat(checkDiscovery());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

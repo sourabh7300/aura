@@ -98,6 +98,13 @@
   .bubble a{color:#8fe6ff;text-decoration:underline;text-underline-offset:2px}
   .bubble ul,.bubble ol{margin:6px 0 2px 20px}
   .bubble li{margin:3px 0}
+  .bubble h3{font:600 15.5px/1.35 var(--fs);margin:10px 0 4px}
+  .bubble h4{font:600 13.5px/1.35 var(--fn);margin:9px 0 3px;color:#bfe9ff}
+  .bubble .tblwrap{overflow-x:auto;margin:9px 0;border:1px solid var(--line);border-radius:12px}
+  .bubble table{border-collapse:collapse;width:100%;font-size:12.5px}
+  .bubble th,.bubble td{padding:7px 9px;text-align:left;border-top:1px solid rgba(255,255,255,.07);vertical-align:top}
+  .bubble th{border-top:0;color:#9fe8ff;font-weight:600;background:rgba(255,255,255,.03)}
+  .bubble blockquote{margin:8px 0;padding:4px 0 4px 10px;border-left:2px solid rgba(63,208,255,.5);color:#b9cfe2}
   .bubble img.thumb{display:block;max-width:200px;max-height:200px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px}
   .cursor{display:inline-block;width:7px;height:15px;margin-left:2px;border-radius:2px;background:var(--cyan);vertical-align:-2px;animation:blink 1s steps(2) infinite}
   @keyframes blink{50%{opacity:0}}
@@ -185,6 +192,19 @@
   .titem{padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#dceaf8;font-size:13px;text-align:left;line-height:1.4}
   .titem:active{background:rgba(120,220,255,.1);border-color:rgba(120,220,255,.4)}
 
+  .lockform{display:flex;gap:8px;margin-top:-2px}
+  .lockform input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:15px;letter-spacing:.2em;outline:none}
+  .lockform button{padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#5fe0ff,#3b8dff 55%,#7b5cff);color:#04101f;font:600 13px/1 var(--fn)}
+  .sbtn.danger{color:#ffb3b8;border-color:rgba(255,154,160,.28)}
+  .lockwrap{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:#05060c;background-image:radial-gradient(820px 520px at 12% 0%, rgba(0,200,255,.16), transparent 62%),radial-gradient(760px 520px at 88% 8%, rgba(123,92,255,.22), transparent 62%)}
+  .lockbox{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+  .lockbox .mk{width:64px;height:64px;border-radius:18px;box-shadow:0 0 34px rgba(63,208,255,.3)}
+  .lockbox h2{font:600 23px/1.2 var(--fs)}
+  .lockbox p{color:var(--dim);font-size:13px}
+  .lockbox input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-align:center;font-size:20px;letter-spacing:.35em;outline:none}
+  .lockbox input:focus{border-color:rgba(63,208,255,.55)}
+  .lockgo{width:100%;padding:13px;border-radius:14px;background:linear-gradient(135deg,#5fe0ff,#3b8dff 55%,#7b5cff);color:#04101f;font:600 14px/1 var(--fn);box-shadow:0 10px 26px rgba(60,180,255,.28)}
+  .lockerr{min-height:17px;color:#ff9aa0!important;font-size:12.5px!important}
   .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);z-index:60;padding:9px 14px;border-radius:999px;background:#101728;border:1px solid var(--line);color:#e6f4ff;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
   .toast.on{opacity:1;transform:translateX(-50%)}
 
@@ -310,7 +330,14 @@
     <div class="srow"><span>Web search</span><span id="sSearch">—</span></div>
     <div class="sbtns">
       <button class="sbtn" id="ttsToggle" aria-pressed="false"><span>Read answers aloud <small>Voice reply in Hindi and English</small></span><span class="sw"></span></button>
+      <button class="sbtn" id="lockBtn" aria-pressed="false"><span>App lock (PIN) <small>Ask for a PIN on open and after 1 minute away</small></span><span class="sw"></span></button>
+      <div class="lockform" id="lockForm" hidden>
+        <input id="lockPin" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN" aria-label="New app lock PIN">
+        <button type="button" id="lockSave">Save PIN</button>
+      </div>
+      <button class="sbtn" id="exportBtn"><span>Share or copy all chats <small>Plain-text transcript</small></span><span>→</span></button>
       <button class="sbtn" id="clearBtn"><span>Clear this chat <small>Removes the open chat from this phone</small></span><span>→</span></button>
+      <button class="sbtn danger" id="deleteAllBtn"><span>Delete all chats <small>Removes every saved chat on this phone</small></span><span>→</span></button>
       <a class="sbtn" href="./privacy-policy.html"><span>Privacy Policy</span><span>→</span></a>
       <a class="sbtn" href="https://aura-live-81185.web.app/proof.html" target="_blank" rel="noopener"><span>Proof page</span><span>→</span></a>
       <a class="sbtn" href="https://github.com/sourabh7300/aura" target="_blank" rel="noopener"><span>Source code <small>MIT licensed</small></span><span>→</span></a>
@@ -319,6 +346,16 @@
   </div>
 </div>
 
+<div class="lockwrap" id="lockWrap" hidden>
+  <div class="lockbox">
+    <svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fe0ff"/><stop offset=".55" stop-color="#3b8dff"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#0a1020"/><circle cx="24" cy="24" r="12" fill="none" stroke="url(#lg)" stroke-width="3.4"/><circle cx="24" cy="24" r="4.6" fill="url(#lg)"/></svg>
+    <h2>AURA is locked</h2>
+    <p>Enter your PIN to open your chats.</p>
+    <input id="lockInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="Enter PIN">
+    <button type="button" id="lockUnlock" class="lockgo">Unlock</button>
+    <p class="lockerr" id="lockErr"></p>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -331,6 +368,7 @@
   var STORE = "aura_mobile_v2";
   var OLD_STORE = "aura_mobile_chat_v1";
   var TTS_STORE = "aura_mobile_tts";
+  var LOCK_STORE = "aura_mobile_lock";
   var chats = [];          /* { id, title, at, msgs:[{role,text,img}] } */
   var current = null;      /* active chat object */
   var pendingImage = "";
@@ -345,6 +383,10 @@
   var currentAudio = null;
   var speakingBtn = null;
   var historyQuery = "";
+  var lockOn = false;
+  var locked = false;
+  var hiddenAt = 0;
+  var offlinePending = null;
 
   function $(id) { return document.getElementById(id); }
   var main = $("main"), home = $("home"), msgs = $("msgs"), input = $("input"),
@@ -399,6 +441,18 @@
     parts.forEach(function (para) {
       var lines = para.split("\n").filter(function (l) { return l.trim() !== ""; });
       if (!lines.length) return;
+      /* markdown table: | a | b | + | --- | --- | rows */
+      var isTable = lines.length >= 2 && lines.every(function (l) { return /^\s*\|.*\|\s*$/.test(l); }) && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[1]) && /-/.test(lines[1]);
+      if (isTable) {
+        var cells = function (l) { return l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (x) { return x.trim(); }); };
+        var head = cells(lines[0]);
+        html += '<div class="tblwrap"><table><thead><tr>' + head.map(function (c) { return "<th>" + inline(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+        lines.slice(2).forEach(function (l) {
+          html += "<tr>" + cells(l).map(function (c) { return "<td>" + inline(c) + "</td>"; }).join("") + "</tr>";
+        });
+        html += "</tbody></table></div>";
+        return;
+      }
       var allUl = lines.every(function (l) { return /^\s*[-*•]\s+/.test(l); });
       var allOl = lines.every(function (l) { return /^\s*\d+[.)]\s+/.test(l); });
       if (allUl || allOl) {
@@ -409,6 +463,14 @@
           html += "<li>" + inline(body) + "</li>";
         });
         html += "</" + tag + ">";
+      } else if (lines.every(function (l) { return /^\s*#{2,4}\s+/.test(l); })) {
+        lines.forEach(function (l) {
+          var m = /^\s*(#{2,4})\s+(.*)$/.exec(l);
+          var htag = m[1].length >= 4 ? "h4" : "h3";
+          html += "<" + htag + ">" + inline(m[2]) + "</" + htag + ">";
+        });
+      } else if (lines.every(function (l) { return /^\s*>\s?/.test(l); })) {
+        html += "<blockquote>" + lines.map(function (l) { return inline(l.replace(/^\s*>\s?/, "")); }).join("<br>") + "</blockquote>";
       } else {
         html += "<p>" + lines.map(inline).join("<br>") + "</p>";
       }
@@ -431,20 +493,31 @@
   }
 
   /* ---------- chats store ---------- */
-  function saveAll() {
-    try {
-      if (current) current.at = Date.now();
-      chats.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
-      var safe = chats.slice(0, 30).map(function (c) {
+  function saveAll(withImages) {
+    if (current) current.at = Date.now();
+    chats.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    /* photos are kept in saved chats up to a fixed character budget, newest first */
+    var imgBudget = withImages === false ? 0 : 1500000;
+    function build(budget) {
+      var left = budget;
+      return chats.slice(0, 30).map(function (c) {
         return {
           id: c.id, title: c.title || "New chat", at: c.at || Date.now(),
           msgs: (c.msgs || []).slice(-60).map(function (m) {
-            return { role: m.role, text: m.text || "", hadImg: !!m.img };
+            var img = "";
+            if (m.img && left > 0 && m.img.length <= left) { img = m.img; left -= m.img.length; }
+            return { role: m.role, text: m.text || "", img: img, hadImg: !!m.img };
           })
         };
       });
-      localStorage.setItem(STORE, JSON.stringify({ current: current ? current.id : "", chats: safe }));
-    } catch (e) { /* storage full or private mode — chat still works this session */ }
+    }
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ current: current ? current.id : "", chats: build(imgBudget) }));
+    } catch (e) {
+      /* quota: keep the text and drop older photos, then try once more */
+      try { localStorage.setItem(STORE, JSON.stringify({ current: current ? current.id : "", chats: build(0) })); }
+      catch (e2) { /* private mode or full — chat still works this session */ }
+    }
   }
   function loadAll() {
     var data = null;
@@ -455,8 +528,9 @@
         var ms = [];
         c.msgs.forEach(function (m) {
           if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.text !== "string") return;
-          if (!m.text.trim() && !m.hadImg) return;
-          ms.push({ role: m.role, text: m.text, img: "" });
+          if (!m.text.trim() && !m.hadImg && !m.img) return;
+          var img = (m.role === "user" && typeof m.img === "string" && /^data:image\//.test(m.img)) ? m.img : "";
+          ms.push({ role: m.role, text: m.text, img: img });
         });
         if (!ms.length) return;
         chats.push({ id: String(c.id || uid()), title: String(c.title || "Chat").slice(0, 80), at: Number(c.at) || Date.now(), msgs: ms });
@@ -619,7 +693,7 @@
     msgs.appendChild(n);
     scrollBottom(true);
   }
-  function addErrorBubble(text) {
+  function addErrorBubble(text, onRetry) {
     var row = document.createElement("div");
     row.className = "row assistant";
     var b = document.createElement("div");
@@ -632,13 +706,14 @@
     rt.addEventListener("click", function () {
       if (busy) return;
       row.remove();
-      runTurn();
+      if (typeof onRetry === "function") onRetry(); else runTurn();
     });
     meta.appendChild(rt);
     row.appendChild(b);
     row.appendChild(meta);
     msgs.appendChild(row);
     scrollBottom(true);
+    return row;
   }
   function dayLabel(ts) {
     var d = new Date(ts || Date.now());
@@ -955,6 +1030,7 @@
 
     function finish(text) {
       finished = true;
+      offlinePending = null;
       ref.m = { role: "assistant", text: text, img: "" };
       chatRef.msgs.push(ref.m);
       if (chatRef.title === "New chat") chatRef.title = titleFrom(chatRef.msgs);
@@ -973,7 +1049,14 @@
       ref.row.remove();
       if (current !== chatRef) { toast("Answer failed — open that chat and retry"); return; }
       if (err && err.outOfTokens) { addErrorBubble(err.message || "Today's free answer limit is reached."); return; }
-      addErrorBubble((err && err.message) || "Backend unreachable. Check your connection and try again.");
+      var emsg = String((err && err.message) || "");
+      var looksOffline = navigator.onLine === false || /Failed to fetch|NetworkError|load failed|network/i.test(emsg);
+      if (looksOffline) {
+        var eb = addErrorBubble("You are offline. Your question is saved and will send when the internet returns.", function () { runTurn(); });
+        offlinePending = { chat: chatRef, row: eb };
+        return;
+      }
+      addErrorBubble(emsg || "Backend unreachable. Check your connection and try again.");
     }
 
     callStream(apiMsgs, function (t) { partial = t; if (current === chatRef) setBubbleText(ref, t, true); }, abortCtl.signal)
@@ -1168,6 +1251,111 @@
     });
   }
 
+  /* ---------- app lock (PIN) ---------- */
+  function pinHash(pin) {
+    var s = "aura-lock:" + pin;
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      try {
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        });
+      } catch (e) { /* fall through to the small hash */ }
+    }
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return Promise.resolve("f:" + (h >>> 0).toString(36));
+  }
+  function paintLock() {
+    var b = $("lockBtn");
+    if (b) b.setAttribute("aria-pressed", lockOn ? "true" : "false");
+  }
+  function showLock(show) {
+    locked = !!show;
+    $("lockWrap").hidden = !show;
+    if (show) {
+      $("lockErr").textContent = "";
+      $("lockInput").value = "";
+      setTimeout(function () { try { $("lockInput").focus(); } catch (e) {} }, 60);
+    }
+  }
+  function tryUnlock() {
+    var pin = $("lockInput").value.trim();
+    if (!/^\d{4,6}$/.test(pin)) { $("lockErr").textContent = "Enter your 4 to 6 digit PIN."; return; }
+    pinHash(pin).then(function (h) {
+      var saved = "";
+      try { saved = localStorage.getItem(LOCK_STORE) || ""; } catch (e) {}
+      if (h === saved) { showLock(false); toast("Unlocked"); }
+      else { $("lockErr").textContent = "Wrong PIN. Try again."; $("lockInput").value = ""; }
+    });
+  }
+  var lockAction = "set";
+  $("lockBtn").addEventListener("click", function () {
+    var f = $("lockForm");
+    if (!f.hidden) { f.hidden = true; return; }
+    lockAction = lockOn ? "off" : "set";
+    $("lockSave").textContent = lockAction === "off" ? "Turn off" : "Save PIN";
+    $("lockPin").placeholder = lockAction === "off" ? "Current PIN" : "4–6 digit PIN";
+    $("lockPin").value = "";
+    f.hidden = false;
+    try { $("lockPin").focus(); } catch (e) {}
+  });
+  $("lockSave").addEventListener("click", function () {
+    var pin = $("lockPin").value.trim();
+    if (!/^\d{4,6}$/.test(pin)) { toast("PIN must be 4 to 6 digits"); return; }
+    pinHash(pin).then(function (h) {
+      var saved = "";
+      try { saved = localStorage.getItem(LOCK_STORE) || ""; } catch (e) {}
+      if (lockAction === "off") {
+        if (h !== saved) { toast("Wrong PIN"); return; }
+        lockOn = false;
+        try { localStorage.removeItem(LOCK_STORE); } catch (e) {}
+        paintLock(); $("lockForm").hidden = true;
+        toast("App lock is off");
+        return;
+      }
+      try { localStorage.setItem(LOCK_STORE, h); } catch (e) { toast("Storage is not available"); return; }
+      lockOn = true;
+      paintLock(); $("lockForm").hidden = true;
+      toast("App lock is on");
+    });
+  });
+  $("lockUnlock").addEventListener("click", tryUnlock);
+  $("lockInput").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); tryUnlock(); } });
+
+  /* ---------- export + delete all ---------- */
+  function transcript() {
+    var out = [];
+    chats.slice().reverse().forEach(function (c) {
+      if (!c.msgs || !c.msgs.length) return;
+      out.push("=== " + (c.title || "Chat") + " ===");
+      c.msgs.forEach(function (m) {
+        out.push((m.role === "user" ? "You: " : "AURA: ") + (m.text || (m.img ? "[photo]" : "")));
+      });
+      out.push("");
+    });
+    return out.join("\n").trim();
+  }
+  $("exportBtn").addEventListener("click", function () {
+    var text = transcript();
+    if (!text) { toast("No chats to share yet"); return; }
+    if (navigator.share) {
+      navigator.share({ title: "AURA chats", text: text }).catch(function () {});
+      closeSheet("set");
+    } else {
+      copyText(text).then(function () { toast("All chats copied"); closeSheet("set"); }).catch(function () { toast("Share failed"); });
+    }
+  });
+  $("deleteAllBtn").addEventListener("click", function () {
+    if (typeof window.confirm === "function" && !window.confirm("Delete all chats from this phone? This cannot be undone.")) return;
+    chats = [];
+    try { localStorage.removeItem(STORE); localStorage.removeItem(OLD_STORE); } catch (e) {}
+    newChat(false);
+    renderChat();
+    renderHistory();
+    closeSheet("set");
+    toast("All chats deleted");
+  });
+
   /* ---------- wiring ---------- */
   input.addEventListener("input", function () { autoGrow(); updateSend(); });
   input.addEventListener("keydown", function (ev) {
@@ -1196,6 +1384,7 @@
   });
 
   function startNew() {
+    offlinePending = null;
     if (busy) stopTurn();
     stopVoice();
     if (current && !current.msgs.length) { closeAllSheets(); showHome(true); return; }
@@ -1273,15 +1462,30 @@
   }, { passive: true });
   jumpBtn.addEventListener("click", function () { scrollBottom(true); });
 
-  window.addEventListener("online", function () { setStatus("wait", "Checking"); checkHealth(); });
+  window.addEventListener("online", function () {
+    setStatus("wait", "Checking"); checkHealth();
+    if (offlinePending && current === offlinePending.chat && !busy) {
+      var op = offlinePending; offlinePending = null;
+      if (op.row && op.row.parentNode) op.row.remove();
+      runTurn();
+    }
+  });
   window.addEventListener("offline", function () { setStatus("off", "Offline"); paintSettings(null); });
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && !health) checkHealth();
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!health) checkHealth();
+    if (lockOn && hiddenAt && Date.now() - hiddenAt > 60000) { stopVoice(); showLock(true); }
+    hiddenAt = 0;
   });
 
   /* ---------- boot ---------- */
-  try { ttsOn = localStorage.getItem(TTS_STORE) === "1"; } catch (e) {}
+  try {
+    ttsOn = localStorage.getItem(TTS_STORE) === "1";
+    lockOn = !!localStorage.getItem(LOCK_STORE);
+  } catch (e) {}
   paintTts();
+  paintLock();
+  if (lockOn) showLock(true);
   buildTemplates();
   loadAll();
   renderChat();

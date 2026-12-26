@@ -2,8 +2,18 @@
 
 AURA mobile is one web app (`mobile.html`) wrapped by Capacitor 7 for both stores.
 The same clean chat UI ships on Android and iOS: multiple local chats, streaming
-answers, voice input, server voice reply (`/v1/tts`), one photo attach, templates,
-Code mode, share/copy/retry, and an about sheet fed by `/health`.
+answers, voice input, server voice reply (`/v1/tts`), one photo attach (photos
+stay in saved chats), templates, Code mode, share/copy/retry, markdown tables,
+headings and quotes, offline retry when the internet returns, an optional PIN
+app lock (hash only), share/copy all chats, delete all chats, and an about sheet
+fed by `/health`.
+
+Tests for the page (no keys, no network):
+
+```powershell
+node mobile.test.js              # static contract, 39 checks
+node tools/mobile-check.js       # real headless Chrome flow, 27 checks
+```
 
 App id: `io.github.sourabh7300.aura` · App name: `AURA`
 Web build folder: `www/` (built by `node tools/build-mobile.js`)
@@ -65,7 +75,7 @@ Outputs:
 - `android/app/build/outputs/apk/release/app-release.apk` — signed release APK for testing on a phone
 - `android/app/build/outputs/bundle/release/app-release.aab` — Play Console upload bundle
 
-Version is `versionCode 2` / `versionName "2.0"` in `android/app/build.gradle`. Raise
+Version is `versionCode 3` / `versionName "2.1"` in `android/app/build.gradle`. Raise
 both before every Play upload.
 
 Android manifest facts (keep them):
