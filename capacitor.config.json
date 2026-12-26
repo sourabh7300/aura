@@ -17,7 +17,7 @@
   },
   "server": {
     "androidScheme": "https",
-    "iosScheme": "capacitor",
+    "iosScheme": "https",
     "hostname": "localhost",
     "allowNavigation": [
       "aura-backend-jomj.onrender.com",
