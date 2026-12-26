@@ -189,6 +189,51 @@ that bounces or asks not to be contacted.
   BITS Pilani, SIIC IIT Kanpur). All 10 delivered. Replies and bounces checked on
   24 Dec 2026 at 15:13 UTC (inbox and spam): no reply and no bounce from any of the
   10. Full per-contact rows and thread IDs are in `docs/aura-small-sponsors-20dec.md`.
+- **25 Dec 2026 inbox check and 20 Dec wave follow-ups:** Checked inbox, spam and
+  bounce notices on 25 Dec 2026 at 15:45 UTC. Sent the 9 prepared one-time follow-ups
+  for the 20 Dec wave to Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry,
+  Gaurav Sen, iStart Rajasthan, Startup Oasis, ACIC-VGU Foundation and JECRC
+  Incubation Centre. No reply had arrived from any of them before sending. HCB is
+  closed; Emergent Ventures was thanked on 23 Dec and its follow-up stays optional on
+  27 Dec if the owner has not submitted the proposal.
+- **PIEDS BITS Pilani (thread `1a2a810cea51e6de`) replied on 25 Dec 2026 at 04:12 UTC:**
+  external solo founders can apply for incubation programmes; there are no open calls
+  right now; follow PIEDS on LinkedIn and the website and apply when a call opens.
+  Sent a short thank-you reply on 25 Dec and removed its follow-up draft; no further
+  follow-up.
+- **Delivery delays (25 Dec 2026 check):** MySirG (`contact@mysirg.com`, thread
+  `1a2a8103eed45d29`) got a delay notice on 24 Dec at 17:40 UTC (status 4.4.3, DNS/MX
+  lookup failed; Gmail retries until 27 Dec 04:39 PST). CURAJ Incubation Foundation
+  (`contact@curajif.in`, thread `1a2a7ed671862d0c`) got a delay notice on 24 Dec at
+  16:08 UTC (status 4.4.1, recipient server timeout; retry until 27 Dec 04:01 PST).
+  Neither is delivered yet. Hold their 31 Dec follow-ups and check delivery on 27 Dec.
+  No new human reply from the rest of the 24 Dec waves; Telusko auto-reply only.
+  Gate Smashers `gatesmashers2018@gmail.com` still has no bounce or reply.
+
+### New company targets — 10 drafts ready (25 Dec 2026, not sent)
+
+All 10 contacts were checked against the company's own official page on 25 Dec 2026.
+One recipient per email, no BCC. These are new targets not contacted in the 18 Dec or
+24 Dec waves. Each draft is in Gmail; sending stays with the owner (suggested pace:
+2 personalised emails a day). Follow up once after 7 days from the send date, then stop.
+
+| Company / target | Type | Verified contact (official source) | Fit angle | Draft ID |
+|---|---|---|---|---|
+| Sarvam AI | Indian-language AI | press@sarvam.ai (sarvam.ai/contact-us) | Hinglish voice input/output; same Indian-language goal for learners | r-730134869209872451 |
+| HCL GUVI | Vernacular coding edtech | info@guvi.in (guvi.in/faq, official terms) | Coding taught in native languages including Hindi; Hinglish study tools | r-2670166363407192198 |
+| PhysicsWallah | Exam-prep edtech | pr@pw.live (pw.live media enquiries) | Students study in Hindi and English; offline workbench and Hinglish helper | r2618727605185306033 |
+| Unstop | Student opportunities platform | partner@unstop.com (unstop.com/about partnerships) | Student community and events; share free study tools or sponsorship | r-3702777321715262368 |
+| Devfolio | Student hackathon/developer community | hello@devfolio.co (devfolio.co footer) | Solo-student MIT project; community showcase or sponsorship | r4416032341164394098 |
+| HackerEarth | Developer assessment/community | contact@hackerearth.com (hackerearth.com footer) | Large developer community and college contests; showcase or sponsorship | r771015186798296176 |
+| Newton School | Coding/data edtech | support@newtonschool.co (newtonschool.co/contact) | Software/data students; free Hinglish assistant and offline workbench | r9127047796628442404 |
+| Testbook | Exam-prep platform | support@testbook.com (testbook.com/customer-support) | Hindi and English exam learners; offline study workbench | r-8610549452199063507 |
+| Masai School | Career/tech education | admissions@masaischool.com (masaischool.com/contact) | Students and career changers; free Hinglish study assistant | r-7139920696771380276 |
+| SigNoz | Indian open-source dev tool | support@signoz.io (signoz.io/support) | Indian open-source company; MIT project sponsorship or community share | r7741910490516239188 |
+
+**Check before sending:** if an address bounces or asks not to be contacted, remove it and
+record it in the tracker. The drafts use only the honest status: MIT, v1.0 released
+23 Dec 2026, 122 automated checks, 1 GitHub star, 1 Microsoft Store listing, early-stage
+solo student developer, no ads and no user data sold.
 
 **International + referral emails sent 18 Dec 2026 (11 total)**
 
@@ -355,6 +400,8 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; HCB closed 23 Dec after final reply (no fiscal sponsors to recommend); EV confirmed the Mercatus page on 22 Dec and thanked 23 Dec; no reply yet from the other four (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Owner writes and submits the Emergent Ventures proposal; follow up once on 27 Dec 2026 where there is still no reply |
 | 24 Dec | 24 Dec 2026 educator/college wave | Email | Raj Vikramaditya/Striver (striver@takeuforward.org), Tanay Pratap (tanay.mit@gmail.com), Love Babbar/CodeHelp (partnerwithbabbar@gmail.com), Apna College (partnerships@apnacollege.in), Jenny's Lectures (info@jennyslectures.com), Telusko (connect@telusko.com), CodeChef (partnership@codechef.com), MIIC MNIT Jaipur (miic@mnit.ac.in), CURAJ Incubation Foundation (contact@curajif.in), GeeksforGeeks Campus (campus@geeksforgeeks.org) | Sent 24 Dec 2026: 10 delivered; Telusko auto-reply from Harsh Rawal; no human reply yet (checked 24 Dec). Gate Smashers: info@gatesmashers.com bounced `550 5.1.1` (thread `1a2a7ed1a5a1239b`) and connect@gatesmashers.com bounced `550 5.1.1` (thread `1a2a80addb000429`); third attempt to gatesmashers2018@gmail.com sent (thread `1a2a80bd4b052468`), no bounce at last check; replaced by GeeksforGeeks Campus. Details in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply; skip info@ and connect@; follow up gatesmashers2018@gmail.com only if no bounce |
 | 24 Dec | 24 Dec 2026 second wave (10 verified contacts) | Email | Educators/edtech: Krish Naik (krishnaik06@gmail.com), CampusX/Nitish Singh (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate/Sanchit Jain (contact@knowledgegate.in), MySirG/Saurabh Shukla (contact@mysirg.com), Coding Blocks/Varun Kohli (varun@codingblocks.com). Incubators: IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), PIEDS BITS Pilani (tbi@pieds-bitspilani.org), SIIC IIT Kanpur (siic@iitk.ac.in) | Sent 24 Dec 2026; all 10 delivered. Replies/bounces checked 24 Dec 2026, 15:13 UTC: no reply and no bounce from any of the 10. All addresses verified from official pages/channels. Thread IDs in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply |
+| 25 Dec | New company wave (10 drafts ready) | Email drafts | Sarvam AI (press@sarvam.ai), HCL GUVI (info@guvi.in), PhysicsWallah (pr@pw.live), Unstop (partner@unstop.com), Devfolio (hello@devfolio.co), HackerEarth (contact@hackerearth.com), Newton School (support@newtonschool.co), Testbook (support@testbook.com), Masai School (admissions@masaischool.com), SigNoz (support@signoz.io) | Drafts created 25 Dec 2026; NOT sent. All contacts checked on official pages; one recipient per draft; no BCC. Draft IDs in the new company table above | Owner sends when ready; follow up once on 7 days after sending if no reply |
+| 31 Dec (planned) | Pre-send check for 24 Dec wave follow-ups | Gmail | 9 remaining drafts: Krish Naik (krishnaik06@gmail.com), CampusX (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate (contact@knowledgegate.in), MySirG (contact@mysirg.com), Coding Blocks (varun@codingblocks.com), IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), SIIC IIT Kanpur (siic@iitk.ac.in) | NOT sent yet. On 31 Dec first check inbox, spam and bounce/delay notices for these threads; send a draft only if the contact has no reply, no bounce and no unresolved delivery delay. MySirG stays on hold if delivery delay is unresolved | Run this check on 31 Dec 2026 before sending |
 | | | | | | |
 
 ## 6. After a sponsor says yes

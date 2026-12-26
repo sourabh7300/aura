@@ -63,7 +63,7 @@ T-Hub follow-ups (threads and auto-reply details in
 | Telusko (Navin Reddy) | Coding educator | connect@telusko.com | Sent 24 Dec 2026; delivered; auto-reply from Harsh Rawal; wait for a human reply | Follow up once on 31 Dec 2026 if no human reply |
 | CodeChef | Competitive programming platform/community | partnership@codechef.com | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
 | MIIC MNIT Jaipur | Incubation centre, MNIT Jaipur | miic@mnit.ac.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
-| CURAJ Incubation Foundation | Incubation centre, CURAJ | contact@curajif.in | Sent 24 Dec 2026; delivered | Follow up once on 31 Dec 2026 if no reply |
+| CURAJ Incubation Foundation | Incubation centre, CURAJ | contact@curajif.in | Sent 24 Dec 2026; delivery delayed 4.4.1 (server timeout, notice 24 Dec 16:08 UTC; Gmail retries until 27 Dec) | Hold follow-up until delivered; check 27 Dec |
 | GeeksforGeeks Campus | Student/campus community | campus@geeksforgeeks.org | Sent 24 Dec 2026; delivered; replacement for bounced Gate Smashers | Follow up once on 31 Dec 2026 if no reply |
 | Gate Smashers | Coding educator | info@gatesmashers.com; connect@gatesmashers.com; gatesmashers2018@gmail.com | Bounced: info@ `550 5.1.1` (thread `1a2a7ed1a5a1239b`), connect@ `550 5.1.1` (thread `1a2a80addb000429`). Sent to gatesmashers2018@gmail.com from official YouTube descriptions (thread `1a2a80bd4b052468`); no bounce at last check | info@ and connect@ closed; follow up gatesmashers2018@gmail.com once on 31 Dec 2026 only if no bounce or reply |
 
@@ -72,7 +72,8 @@ T-Hub follow-ups (threads and auto-reply details in
 All 10 addresses were verified from the person's or organisation's official page or
 channel. One recipient per email, no BCC. All 10 delivered. Replies and bounces
 checked on 24 Dec 2026 at 15:13 UTC (inbox and spam): no reply and no bounce from any
-of the 10.
+of the 10. Update 25 Dec 2026: PIEDS replied and was thanked (closed); MySirG got a
+delivery-delay notice (not delivered yet; hold follow-up until after 27 Dec).
 
 | Target | Who they are | Verified contact (source) | Thread ID | Follow-up |
 |---|---|---|---|---|
@@ -80,11 +81,11 @@ of the 10.
 | CampusX (Nitish Singh) | Data science educator/edtech | support@campusx.in (official site / YouTube business enquiries) | 1a2a80fad0fefdf5 | 31 Dec 2026 |
 | Neso Academy | Computer science educator | admin@nesoacademy.org (official website contact) | 1a2a80faacd84bfe | 31 Dec 2026 |
 | KnowledgeGate (Sanchit Jain) | GATE/CS educator | contact@knowledgegate.in (official contact page) | 1a2a8103ebe5e91f | 31 Dec 2026 |
-| MySirG (Saurabh Shukla) | Programming educator | contact@mysirg.com (official contact page) | 1a2a8103eed45d29 | 31 Dec 2026 |
+| MySirG (Saurabh Shukla) | Programming educator | contact@mysirg.com (official contact page) | 1a2a8103eed45d29 | Hold: delivery delayed 4.4.3 (DNS/MX, notice 24 Dec 17:40 UTC; Gmail retries until 27 Dec); follow up on 31 Dec only after delivery resolves |
 | Coding Blocks (Varun Kohli) | Coding edtech | varun@codingblocks.com (official Campus Connect page) | 1a2a8103e04950d0 | 31 Dec 2026 |
 | IIT Madras Incubation Cell | Incubator, IIT Madras Research Park | office@incubation.iitm.ac.in (official site) | 1a2a810cc63fbd45 | 31 Dec 2026 |
 | SINE IIT Bombay | Incubator, IIT Bombay | sine@sineiitb.org (official contact page) | 1a2a810ccd14f0ce | 31 Dec 2026 |
-| PIEDS BITS Pilani | Incubator/accelerator, BITS Pilani | tbi@pieds-bitspilani.org (official contact page) | 1a2a810cea51e6de | 31 Dec 2026 |
+| PIEDS BITS Pilani | Incubator/accelerator, BITS Pilani | tbi@pieds-bitspilani.org (official contact page) | 1a2a810cea51e6de | Replied 25 Dec 2026: external solo founders eligible, no open call now; thanked and closed |
 | SIIC IIT Kanpur | Incubator, IIT Kanpur | siic@iitk.ac.in (official contact page) | 1a2a8110889aabec | 31 Dec 2026 |
 
 ## 2. Programmes with a real form — do these next (no cold email needed)
@@ -163,7 +164,7 @@ graduation, NLnet (low fit for India-only).
 | Skip for now | Akshay Saini | ~2.08M YouTube | support@namastedev.com (support only) | Wrong inbox; need a warm intro |
 | Skip for now | Hoppscotch / ToolJet / Appsmith founders | Brand reach, not personal | Company general inboxes only | Already contacted companies on 18 Dec; founder-to-founder advice only |
 
-## 5. Follow-up email (send once on 27 Dec if there is no reply)
+## 5. Follow-up email (used for the 20 Dec wave on 25 Dec 2026)
 
 Subject: Re: <same subject>
 
@@ -218,5 +219,9 @@ Subject: Re: <same subject>
 | 24 Dec | SINE IIT Bombay | Email | sine@sineiitb.org | Sent 24 Dec 2026; delivered (thread `1a2a810ccd14f0ce`) | Follow up once on 31 Dec 2026 if no reply |
 | 24 Dec | PIEDS BITS Pilani | Email | tbi@pieds-bitspilani.org | Sent 24 Dec 2026; delivered (thread `1a2a810cea51e6de`) | Follow up once on 31 Dec 2026 if no reply |
 | 24 Dec | SIIC IIT Kanpur | Email | siic@iitk.ac.in | Sent 24 Dec 2026; delivered (thread `1a2a8110889aabec`) | Follow up once on 31 Dec 2026 if no reply |
+| 25 Dec | Inbox check + 20 Dec wave follow-ups | Gmail | educators, iStart, Startup Oasis, ACIC-VGU, JECRC JIC | Checked inbox and spam at 15:45 UTC: no reply from the 9; sent their prepared one-time follow-ups (one per email, no BCC). HCB closed; EV thanked 23 Dec, optional follow-up 27 Dec | Closed unless they reply |
+| 25 Dec | PIEDS BITS Pilani | Email | tbi@pieds-bitspilani.org | Replied 25 Dec 04:12 UTC: external solo founders can apply, no open calls now, follow LinkedIn/website. Sent short thank-you reply; removed follow-up draft (thread `1a2a810cea51e6de`) | Closed; apply when a call opens |
+| 25 Dec | Delivery delays | Gmail | MySirG, CURAJ Incubation Foundation | Delay notices only: MySirG 4.4.3 DNS/MX (24 Dec 17:40 UTC, retries until 27 Dec); CURAJ 4.4.1 server timeout (24 Dec 16:08 UTC, retries until 27 Dec). Not delivered yet | Hold 31 Dec follow-ups; check delivery on 27 Dec |
+| 31 Dec (planned) | Pre-send check for 24 Dec wave follow-ups | Gmail | 9 remaining drafts: Krish Naik, CampusX, Neso Academy, KnowledgeGate, MySirG, Coding Blocks, IIT Madras Incubation Cell, SINE IIT Bombay, SIIC IIT Kanpur | NOT sent yet. On 31 Dec first check inbox, spam and all bounce/delay notices for these threads; send a draft only if the contact has no reply, no bounce and no unresolved delivery delay. MySirG stays on hold if its delay is unresolved | Run this check on 31 Dec 2026 before pressing send |
 | Next | Sentry / DeepSource / Directus / Netlify / Strapi | Forms | official pages above | Not submitted | Owner completes forms |
 | Next | AICTE APF, iStart portal, UpcubateX | Portals | official pages above | Not submitted | Owner applies |
