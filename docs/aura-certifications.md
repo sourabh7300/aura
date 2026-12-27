@@ -39,15 +39,15 @@ Check after push:
 curl -s https://api.scorecard.dev/projects/github.com/sourabh7300/aura | head -40
 ```
 
-First run (27 Dec 2026, commit `767485a`): **score 4.3 / 10**. Good marks for
-License (10), Security-Policy (10), Dangerous-Workflow (10), Maintained (10),
-Binary-Artifacts (9) and Pinned-Dependencies (8). Low or zero marks for
-Branch-Protection, Code-Review, Token-Permissions, SAST, Fuzzing,
-Dependency-Update-Tool, Vulnerabilities and Contributors. A follow-up commit adds
-Dependabot and read-only workflow permissions, so the next run should rise.
-Owner-side items that can raise it further: branch protection, signed releases,
-CII Best Practices badge. Some checks stay low for a solo early project; report
-them honestly.
+First run (27 Dec 2026, commit `767485a`): **score 4.3 / 10**. After adding
+Dependabot and job-scoped read/write workflow permissions (commit `5919aa1`), the
+next run scored **6.0 / 10** (27 Dec 2026, 15:58 UTC). Current top marks: License 10,
+Security-Policy 10, Dangerous-Workflow 10, Maintained 10, Token-Permissions 10,
+Dependency-Update-Tool 10, Binary-Artifacts 9, Pinned-Dependencies 8. Still low or
+zero: Branch-Protection, Code-Review, SAST, Fuzzing, Vulnerabilities, Contributors,
+CI-Tests (inconclusive) and CII-Best-Practices. Owner-side items that can raise it
+further: branch protection, signed releases, the OpenSSF Best Practices badge.
+Some checks stay low for a solo early project; report them honestly.
 
 ## 2. OpenSSF Best Practices Badge — owner submits once (about 10 minutes)
 
