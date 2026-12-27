@@ -766,10 +766,13 @@ def _notify_now(title: str, body: str) -> None:
 def _speak(text: str):
     if os.name != "nt" or not shutil.which("powershell"):
         return None
-    # a light, polite female voice (Zira when present) at a calm pace — never the heavy default
+    # a gentle, polite female voice at a calm pace: Indian English (Heera/Neerja) first
+    # when installed, then Zira, then any female voice — never the heavy default
     script = (
         "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-        "try { $s.SelectVoice('Microsoft Zira Desktop') } catch { try { $s.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::Female) } catch {} }; "
+        "$picked = $false; "
+        "foreach ($n in @('Microsoft Heera Desktop','Microsoft Neerja Desktop','Microsoft Zira Desktop')) { if (-not $picked) { try { $s.SelectVoice($n); $picked = $true } catch {} } }; "
+        "if (-not $picked) { try { $s.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::Female) } catch {} }; "
         "$s.Rate = -1; $s.Volume = 100; $s.Speak($env:AURA_SAY)"
     )
     try:

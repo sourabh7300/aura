@@ -3,6 +3,9 @@
 [![License](https://img.shields.io/badge/license-MIT-4caf50?style=for-the-badge)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-AURA-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/sourabh7300)
 [![Stars](https://img.shields.io/github/stars/sourabh7300/aura?style=for-the-badge&color=f5a623)](https://github.com/sourabh7300/aura/stargazers)
+[![CI](https://github.com/sourabh7300/aura/actions/workflows/ci.yml/badge.svg)](https://github.com/sourabh7300/aura/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sourabh7300/aura/badge)](https://scorecard.dev/viewer/?uri=github.com/sourabh7300/aura)
+[![Release](https://img.shields.io/github/v/release/sourabh7300/aura?style=for-the-badge&color=7b5cff)](https://github.com/sourabh7300/aura/releases/tag/v1.0)
 
 <p align="center"><img src="assets/brand/aura-mark.svg" alt="AURA logo" width="92"></p>
 
@@ -105,6 +108,19 @@ API keys are separate: copies must use their own keys and backend. Third-party
 dependencies keep their own MIT/Apache-2.0 licences. The MIT licence makes AURA
 eligible for FOSS United Project Grants and the Neon Open Source Program; prepared
 form answers are in [`docs/aura-grant-applications.md`](docs/aura-grant-applications.md).
+
+## ✅ Trust, certifications and contributing
+
+The badges at the top are real links, not decoration: CI shows the latest run, and
+OpenSSF Scorecard publishes a signed security-health score after each push to
+`main`. Earned and pending badges are tracked in
+[`docs/aura-certifications.md`](docs/aura-certifications.md). The OpenSSF Best
+Practices badge needs one owner login; the ready answers are on that page.
+
+- Contribute: [`CONTRIBUTING.md`](CONTRIBUTING.md) — build steps, test commands, PR rules
+- Community: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- Security report: [`SECURITY.md`](SECURITY.md)
+- Reach and launch plan: [`docs/aura-reach-plan.md`](docs/aura-reach-plan.md)
 
 ## 🔁 Model names, keys and live data — three things that go stale
 

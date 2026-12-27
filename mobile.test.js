@@ -21,6 +21,7 @@ const mobile = fs.existsSync(mobilePath) ? fs.readFileSync(mobilePath, "utf8") :
 const proof = fs.readFileSync(path.join(ROOT, "proof.html"), "utf8");
 const build = fs.readFileSync(path.join(ROOT, "tools", "build-mobile.js"), "utf8");
 const backend = fs.readFileSync(path.join(ROOT, "aura-backend", "server.js"), "utf8");
+const hook = fs.readFileSync(path.join(ROOT, "hook.html"), "utf8");
 
 console.log("AURA mobile app");
 ok("mobile.html exists and is a full page", /^<!doctype html>/i.test(mobile) && /<\/html>\s*$/.test(mobile));
@@ -53,6 +54,12 @@ ok("chat history stays on the device only", /localStorage\.setItem\(STORE/.test(
 ok("old single-chat history is migrated, not lost", mobile.includes('OLD_STORE = "aura_mobile_chat_v1"') && /loadAll/.test(mobile));
 ok("multiple chats with list, switch, search and delete", /function renderHistory/.test(mobile) && /function deleteChat/.test(mobile) && /histSearch/.test(mobile));
 ok("answers can be read aloud with the server voice and a browser fallback", mobile.includes('"/v1/tts"') && /speakBrowser/.test(mobile) && /speechSynthesis/.test(mobile));
+ok("browser voice is calm and polite: Indian English female first, soft rate and pitch",
+  /function pickBrowserVoice/.test(mobile) && /pref = \["en-in", "en-gb", "en-us", "en"\]/.test(mobile) && /u\.rate = 0\.96; u\.pitch = 1\.04/.test(mobile));
+ok("desktop prompt carries the POLITE VOICE rule and a gentler English pace",
+  /POLITE VOICE \(owner order\)/.test(hook) && /pref: \["en-in", "en-gb", "en-us", "en-au", "en"\], rate: 0\.96/.test(hook));
+ok("backend adds the polite voice rule to both chat lanes and the repair pass",
+  /const AURA_STYLE_RULES/.test(backend) && (backend.match(/withPoliteRules\(messages\)/g) || []).length >= 2 && /Keep the reply kind, calm and respectful/.test(backend));
 ok("read-aloud can be switched on in settings", /TTS_STORE/.test(mobile) && /ttsToggle/.test(mobile));
 ok("answers can be shared with the phone share sheet", /navigator\.share/.test(mobile));
 ok("answers can be copied, code blocks copied and the last answer retried", /codecopy/.test(mobile) && /function regenerateFrom/.test(mobile));

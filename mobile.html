@@ -841,13 +841,35 @@
       });
     });
   }
+  /* a gentle, polite voice: Indian English first (Heera/Neerja when installed),
+     then other female English voices, at a calm pace and a soft pitch */
+  function pickBrowserVoice(text) {
+    try {
+      var vs = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
+      if (!vs || !vs.length) return null;
+      if (/[\u0900-\u097F]/.test(text)) {
+        for (var h = 0; h < vs.length; h++) if (/^hi([-_]|$)/i.test(vs[h].lang || "")) return vs[h];
+        return null;
+      }
+      var pref = ["en-in", "en-gb", "en-us", "en"];
+      var soft = /(female|woman|heera|neerja|kalpana|swara|zira|aria|jenny|eva|sonia|libby|michelle|samantha|karen|moira|tessa|fiona)/i;
+      for (var p = 0; p < pref.length; p++) {
+        for (var i = 0; i < vs.length; i++) {
+          if (String(vs[i].lang || "").toLowerCase().indexOf(pref[p]) === 0 && soft.test(vs[i].name || "")) return vs[i];
+        }
+      }
+      return null;
+    } catch (e) { return null; }
+  }
   function speakBrowser(text) {
     return new Promise(function (res, rej) {
       try {
         if (!window.speechSynthesis) return rej(new Error("no speech"));
         var u = new SpeechSynthesisUtterance(speakText(text));
-        u.lang = /[\u0900-\u097F]/.test(u.text) ? "hi-IN" : "en-IN";
-        u.rate = 1; u.pitch = 1;
+        var v = pickBrowserVoice(u.text);
+        if (v) u.voice = v;
+        u.lang = v && v.lang ? v.lang : (/[\u0900-\u097F]/.test(u.text) ? "hi-IN" : "en-IN");
+        u.rate = 0.96; u.pitch = 1.04;
         u.onend = function () { res(); };
         u.onerror = function () { rej(new Error("speech failed")); };
         window.speechSynthesis.speak(u);
