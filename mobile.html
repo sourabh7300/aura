@@ -1108,34 +1108,134 @@
     fr.readAsDataURL(file);
   }
 
-  /* ---------- voice input ---------- */
+  /* ---------- voice input ----------
+     Chrome / desktop: the browser SpeechRecognition engine.
+     Android WebView and iOS have no SpeechRecognition (the old APK hid the mic
+     button), so those record 16 kHz mono PCM here and send a WAV to POST /v1/stt. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
+  var recorder = { active: false, ctx: null, stream: null, node: null, gain: null, bufs: [], rate: 16000, timer: 0 };
+  var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+  function recCleanup() {
+    clearTimeout(recorder.timer); recorder.timer = 0;
+    try { if (recorder.node) recorder.node.disconnect(); } catch (e) {}
+    try { if (recorder.gain) recorder.gain.disconnect(); } catch (e) {}
+    try { if (recorder.stream) recorder.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (recorder.ctx && recorder.ctx.state !== "closed") recorder.ctx.close(); } catch (e) {}
+    recorder.active = false; recorder.ctx = null; recorder.stream = null; recorder.node = null; recorder.gain = null;
+    recorder.bufs = [];
+    micBtn.classList.remove("rec");
+  }
+  function wavBase64(bufs, srcRate) {
+    var total = 0;
+    bufs.forEach(function (b) { total += b.length; });
+    if (!total) return "";
+    var all = new Float32Array(total), off = 0;
+    bufs.forEach(function (b) { all.set(b, off); off += b.length; });
+    var ratio = Math.max(1, (srcRate || 16000) / 16000);
+    var outLen = Math.max(1, Math.floor(total / ratio));
+    var bytes = new Uint8Array(44 + outLen * 2), dv = new DataView(bytes.buffer);
+    function tag(o, s) { for (var k = 0; k < s.length; k++) bytes[o + k] = s.charCodeAt(k); }
+    tag(0, "RIFF"); dv.setUint32(4, 36 + outLen * 2, true); tag(8, "WAVE"); tag(12, "fmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    tag(36, "data"); dv.setUint32(40, outLen * 2, true);
+    for (var o = 0; o < outLen; o++) {
+      var pos = o * ratio, b0 = Math.floor(pos), f = pos - b0;
+      var s0 = all[b0] || 0, s1 = all[b0 + 1] == null ? s0 : all[b0 + 1];
+      var s = Math.max(-1, Math.min(1, s0 * (1 - f) + s1 * f));
+      dv.setInt16(44 + o * 2, Math.round(s * 32767), true);
+    }
+    var bin = "";
+    for (var z = 0; z < bytes.length; z += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(z, z + 0x8000));
+    return btoa(bin);
+  }
+  function addHeardText(t) {
+    if (!t) return;
+    input.value = (input.value ? input.value.replace(/\s+$/, "") + " " : "") + t;
+    autoGrow(); updateSend();
+  }
+  function stopRecAndSend() {
+    if (!recorder.active) return;
+    var bufs = recorder.bufs, rate = recorder.rate;
+    recCleanup();
+    var audio = "";
+    try { audio = wavBase64(bufs, rate); } catch (e) { audio = ""; }
+    if (!audio || audio.length < 4000) { toast("Recording too short — tap the mic and speak"); return; }
+    toast("Samajh raha hoon…");
+    fetch(BASE + "/v1/stt", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ audio: audio, lang: "" })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      var t = String(j.text || "").trim();
+      if (!t) { toast("No speech heard — try again"); return; }
+      addHeardText(t);
+      toast("Voice text added");
+    }).catch(function (e) {
+      var m = String((e && e.message) || "");
+      if (/permission|not-allowed|denied/i.test(m)) toast("Microphone permission is off");
+      else if (navigator.onLine === false) toast("You are offline — voice needs internet");
+      else toast("Voice input did not work");
+    });
+  }
+  function startRec() {
+    if (!canRecord) { toast("Voice input is not available on this phone"); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var ctx = new AC();
+      var src = ctx.createMediaStreamSource(stream);
+      var node = ctx.createScriptProcessor(4096, 1, 1);
+      var gain = ctx.createGain();
+      gain.gain.value = 0; /* do not play the mic back into the speaker */
+      recorder.ctx = ctx; recorder.stream = stream; recorder.node = node; recorder.gain = gain;
+      recorder.bufs = []; recorder.rate = ctx.sampleRate || 16000; recorder.active = true;
+      node.onaudioprocess = function (ev) {
+        if (!recorder.active) return;
+        recorder.bufs.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      };
+      src.connect(node); node.connect(gain); gain.connect(ctx.destination);
+      try { if (ctx.state === "suspended") ctx.resume(); } catch (e) {}
+      micBtn.classList.add("rec");
+      toast("Bolo… tap the mic again to stop");
+      recorder.timer = setTimeout(function () { stopRecAndSend(); }, 30000);
+    }).catch(function (e) {
+      var m = String((e && e.message) || (e && e.name) || "");
+      if (/denied|not-allowed|permission/i.test(m)) toast("Microphone permission is off");
+      else toast("Voice input is not available on this phone");
+    });
+  }
+  function startSR() {
+    if (listening) { try { recognition.stop(); } catch (e) {} return; }
+    try {
+      recognition = new SR();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = function () { listening = true; micBtn.classList.add("rec"); toast("Bolo…"); };
+      recognition.onresult = function (ev) {
+        var t = "";
+        try { t = ev.results[0][0].transcript || ""; } catch (e) {}
+        addHeardText(t);
+      };
+      recognition.onerror = function (ev) {
+        if (ev && ev.error === "not-allowed") toast("Microphone permission is off");
+        else if (ev && ev.error !== "aborted" && ev.error !== "no-speech") toast("Voice input did not work");
+      };
+      recognition.onend = function () { listening = false; micBtn.classList.remove("rec"); recognition = null; };
+      recognition.start();
+    } catch (e) { listening = false; micBtn.classList.remove("rec"); toast("Voice input is not available"); }
+  }
+  if (!SR && !canRecord) {
     micBtn.hidden = true;
   } else {
     micBtn.addEventListener("click", function () {
-      if (listening) { try { recognition.stop(); } catch (e) {} return; }
-      try {
-        recognition = new SR();
-        recognition.lang = "en-IN";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        recognition.onstart = function () { listening = true; micBtn.classList.add("rec"); toast("Bolo…"); };
-        recognition.onresult = function (ev) {
-          var t = "";
-          try { t = ev.results[0][0].transcript || ""; } catch (e) {}
-          if (t) {
-            input.value = (input.value ? input.value.replace(/\s+$/, "") + " " : "") + t;
-            autoGrow(); updateSend();
-          }
-        };
-        recognition.onerror = function (ev) {
-          if (ev && ev.error === "not-allowed") toast("Microphone permission is off");
-          else if (ev && ev.error !== "aborted" && ev.error !== "no-speech") toast("Voice input did not work");
-        };
-        recognition.onend = function () { listening = false; micBtn.classList.remove("rec"); recognition = null; };
-        recognition.start();
-      } catch (e) { listening = false; micBtn.classList.remove("rec"); toast("Voice input is not available"); }
+      if (SR) { startSR(); return; }
+      if (recorder.active) stopRecAndSend();
+      else startRec();
     });
   }
 

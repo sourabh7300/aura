@@ -45,7 +45,10 @@ ok("server has the stream and completions routes this page calls",
 
 /* phone features — added to match the best Play Store Aura assistants */
 ok("one photo can be attached and compressed before send", /readAsDataURL/.test(mobile) && /toDataURL\("image\/jpeg"/.test(mobile) && /"image_url"/.test(mobile));
-ok("voice input hides itself when the phone has no speech engine", /webkitSpeechRecognition/.test(mobile) && /micBtn\.hidden\s*=\s*true/.test(mobile));
+ok("voice input uses SpeechRecognition and falls back to a /v1/stt recorder lane on WebView",
+  /webkitSpeechRecognition/.test(mobile) && /getUserMedia/.test(mobile) && mobile.includes('"/v1/stt"') &&
+  /wavBase64/.test(mobile) && /micBtn\.hidden\s*=\s*true/.test(mobile));
+ok("the server has the speech route the recorder lane calls", backend.includes('app.post("/v1/stt"'));
 ok("chat history stays on the device only", /localStorage\.setItem\(STORE/.test(mobile) && mobile.includes('STORE = "aura_mobile_v2"'));
 ok("old single-chat history is migrated, not lost", mobile.includes('OLD_STORE = "aura_mobile_chat_v1"') && /loadAll/.test(mobile));
 ok("multiple chats with list, switch, search and delete", /function renderHistory/.test(mobile) && /function deleteChat/.test(mobile) && /histSearch/.test(mobile));

@@ -48,6 +48,19 @@ const BACKEND = process.env.AURA_BACKEND_URL || "https://aura-backend-jomj.onren
    catches the exact failure that made the app look dead inside the dashboard. */
 const CORS_PROBES = ["https://anna.partners", "https://preview.anna.partners", "https://sourabh7300.github.io", "null"];
 const ANNA_SLUG = "aura-ai";
+/* Files that stay on this machine and must never be committed or pushed:
+   the outreach trackers (contacts + notes) and the MIIC prep notes. An untracked
+   test stub (*.stub.js) that no tracked file refers to is also local-only: publish
+   never adds it and it does not block a publish. A stub that tracked code DOES
+   refer to still stops the publish, so a test can never ship without its stub. */
+const LOCAL_ONLY = [
+  "docs/aura-sponsor-outreach.md",
+  "docs/aura-small-sponsors-20dec.md",
+  "docs/aura-miic-demo-script.md",
+  "docs/aura-miic-business-note.md"
+];
+const isStub = f => /\.stub\.js$/i.test(f);
+const trackedRefs = f => spawnSync("git", ["grep", "-q", "-F", "--", path.basename(f)], { cwd: ROOT }).status === 0;
 
 const argv = process.argv.slice(2);
 const has = f => argv.includes(f);
@@ -68,10 +81,10 @@ function ok(name, detail) { results.push({ name, ok: true, detail }); console.lo
 function bad(name, detail) { results.push({ name, ok: false, detail }); console.log("  ✗ " + name + (detail ? " — " + detail : "")); }
 function sh(cmd, cwd) {
   if (DRY) { console.log("  [dry] " + cmd); return ""; }
-  return execSync(cmd, { cwd: cwd || ROOT, stdio: "inherit" });
+  return execSync(cmd, { cwd: cwd || ROOT, stdio: "inherit", timeout: 600000 });
 }
 function cap(cmd, cwd) {
-  try { return execSync(cmd, { cwd: cwd || ROOT, stdio: "pipe", encoding: "utf8" }); }
+  try { return execSync(cmd, { cwd: cwd || ROOT, stdio: "pipe", encoding: "utf8", timeout: 60000 }); }
   catch (e) { return ((e.stdout || "") + (e.stderr || "")).trim(); }
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -96,18 +109,24 @@ function verCmp(a, b) {
   return 0;
 }
 
-async function fetchText(url) {
-  try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? plain(await r.text()) : null; }
-  catch (e) { return null; }
+async function fetchText(url, ms) {
+  try {
+    const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(ms || 15000) });
+    return r.ok ? plain(await r.text()) : null;
+  } catch (e) { return null; }
 }
 
 /* ---------- 0. verify gate: nothing ships from a red tree ---------- */
 async function verify() {
   if (!DO_VERIFY) return true;
   step("0/6 · verify (backend syntax + every suite)");
-  if (DRY) { console.log("  [dry] node verify.js"); ok("verify plan", "14 suites + syntax, then publish"); return true; }
+  if (DRY) { console.log("  [dry] node verify.js"); ok("verify plan", "every suite + syntax, then publish"); return true; }
   if (!fs.existsSync(path.join(ROOT, "verify.js"))) { bad("verify gate", "verify.js missing"); return false; }
-  const r = spawnSync(process.execPath, ["verify.js"], { cwd: ROOT, stdio: "inherit" });
+  const r = spawnSync(process.execPath, ["verify.js"], { cwd: ROOT, stdio: "inherit", timeout: 900000 });
+  if (r.error && r.error.code === "ETIMEDOUT") {
+    bad("verify gate", "verify did not finish in 15 min — killed; publish aborted");
+    return false;
+  }
   if (r.status !== 0) {
     bad("verify gate", "a check is red — publish aborted before any destination moved");
     return false;
@@ -137,7 +156,6 @@ async function pages() {
   const want = sha(local);
   if (DRY) { console.log("  [dry] git add -u && commit && push  (build " + want.slice(0, 7) + ")"); return ok("Pages plan", "commit + push, then both URLs verified against build " + want.slice(0, 7)); }
 
-  sh("git add -u", ROOT);
   /* new install-app files are untracked until the first push, and `git add -u`
      ignores untracked paths */
   const fresh = ["manifest.webmanifest", "sw.js", "offline.html", "privacy-policy.html", "robots.txt", "sitemap.xml", "og-image.png", "icon-192.png", "icon-512.png"]
@@ -147,6 +165,23 @@ async function pages() {
   if (fs.existsSync(path.join(ROOT, "assets", "og"))) fresh.push("assets/og");
   /* Search Console owner files are named by Google, so they are never in a fixed list */
   for (const f of fs.readdirSync(ROOT)) if (/^google[A-Za-z0-9_-]+\.html$/.test(f)) fresh.push(f);
+  /* SAFETY: a new source file (for example a test stub the edited test needs) is
+     untracked until someone adds it. `git add -u` skips it, so the push would carry
+     a test that needs a file the remote does not have. Stop before staging. */
+  const allowed = f => fresh.some(x => f === x || f.startsWith(x + "/")) ||
+    LOCAL_ONLY.indexOf(f) >= 0 || (isStub(f) && !trackedRefs(f));
+  const untracked = cap("git ls-files --others --exclude-standard", ROOT)
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean).filter(f => !allowed(f));
+  if (untracked.length) {
+    bad("untracked files", "commit or ignore these first — git would not ship them: " + untracked.slice(0, 5).join(", ") + (untracked.length > 5 ? " (+" + (untracked.length - 5) + " more)" : ""));
+    return false; /* tree is not ready: stop before any destination moves */
+  }
+  sh("git add -u", ROOT);
+  /* `git add -u` stages every modified tracked file; take the tracked local-only
+     docs back out so the outreach trackers never reach the commit */
+  const keptTracked = cap("git ls-files -- " + LOCAL_ONLY.map(f => JSON.stringify(f)).join(" "), ROOT)
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  for (const f of keptTracked) cap("git reset -q HEAD -- " + JSON.stringify(f), ROOT);
   /* A path in .gitignore (assets/og is build output) makes plain `git add` exit 1 and
      took the whole publish down with it. Skip what git will refuse instead. */
   const addable = fresh.filter(f => spawnSync("git", ["check-ignore", "-q", f], { cwd: ROOT }).status !== 0);
@@ -161,16 +196,25 @@ async function pages() {
   }
   /* A push that is rejected (the daily audit commits on its own schedule) used to be
      swallowed here, so the summary claimed "pushed" while GitHub still had the old
-     head. Rebase once and retry; report a real failure instead of a false success. */
+     head. Rebase once and retry; report a real failure instead of a false success.
+     --autostash lets the rebase run while local-only docs stay modified. */
   let pushed = false;
   for (let attempt = 1; attempt <= 2 && !pushed; attempt++) {
     try { sh("git push origin HEAD:main", ROOT); pushed = true; }
     catch (e) {
-      try { sh("git pull --rebase origin main", ROOT); } catch (e2) { break; }
+      try { sh("git pull --rebase --autostash origin main", ROOT); }
+      catch (e2) {
+        /* never leave the repo stuck in a half-finished rebase */
+        try { sh("git rebase --abort", ROOT); } catch (e3) { }
+        break;
+      }
     }
   }
   if (pushed) ok(committed ? "pushed" : "nothing to commit", "build " + want.slice(0, 7));
-  else bad("git push", "rejected by the remote and the rebase retry failed — run git pull --rebase && git push");
+  else {
+    bad("git push", "rejected by the remote and the rebase retry failed — run git pull --rebase && git push");
+    return false; /* nothing was pushed: do not deploy the other destinations alone */
+  }
 
   for (let i = 1; i <= 8; i++) {
     let all = true;
@@ -178,8 +222,8 @@ async function pages() {
       const live = await fetchText(u + "?v=" + Date.now());
       if (!live || sha(live) !== want) { all = false; break; }
     }
-    if (all) return ok("live pages match", "both URLs byte-identical (" + (i * 20) + "s)");
-    await sleep(20000);
+    if (all) return ok("live pages match", "both URLs byte-identical (" + ((i - 1) * 20) + "s)");
+    if (i < 8) await sleep(20000);
   }
   bad("live pages", "still serving an older build after ~3 min — Pages build may be queued");
 }
@@ -193,7 +237,7 @@ async function backend() {
   const startedBefore = (() => { try { return JSON.parse(before).started; } catch (e) { return null; } })();
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aura-pf-"));
-  let mirrored = false;
+  let mirrored = false, mirrorFailed = false;
   try {
     sh("git clone --depth 1 " + PORTFOLIO_REPO + " " + JSON.stringify(tmp), ROOT);
     const src = path.join(ROOT, "aura-backend");
@@ -233,13 +277,27 @@ async function backend() {
     const changed = staged(tmp);
     if (changed) {
       sh('git commit -m "AURA backend mirror [build ' + sha(plain(fs.readFileSync(path.join(ROOT, "aura.html"), "utf8"))).slice(0, 7) + ']"', tmp);
-      sh("git push origin HEAD:main", tmp);
+      /* the portfolio repo gets other commits too (daily audit), so retry a rejected
+         push after one rebase instead of failing the mirror */
+      let pushed = false;
+      for (let attempt = 1; attempt <= 2 && !pushed; attempt++) {
+        try { sh("git push origin HEAD:main", tmp); pushed = true; }
+        catch (e) {
+          try { sh("git pull --rebase origin main", tmp); }
+          catch (e2) {
+            try { sh("git rebase --abort", tmp); } catch (e3) { }
+            break;
+          }
+        }
+      }
+      if (!pushed) throw new Error("mirror push rejected after rebase retry");
       mirrored = true;
       ok("mirrored " + copied + " backend files", "Render will redeploy");
     } else {
       ok("backend already in sync", copied + " files identical");
     }
   } catch (e) {
+    mirrorFailed = true;
     bad("backend mirror", String(e.message || e).slice(0, 160));
   } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { }
@@ -249,25 +307,29 @@ async function backend() {
      the new commit. The first version of this check waited only for `started` to
      change, read the old process and reported drift while the deploy was still
      queued. Poll for the stamp itself, and report it only once. */
-  let restarted = !mirrored, live = "", liveStarted = "";
-  try {
-    const want = require(path.join(ROOT, "aura-backend", "source-stamp.js")).stamp();
-    for (let i = 1; i <= (mirrored ? 15 : 1); i++) {
-      if (mirrored) await sleep(20000);
-      let j = {};
-      try { j = JSON.parse(await fetchText(BACKEND + "/health")); } catch (e) { continue; }
-      if (j.started && startedBefore && j.started !== startedBefore) { restarted = true; liveStarted = j.started; }
-      live = j.srcBuild || "";
-      if (live === want) break;
+  /* a failed mirror pushed nothing, so no live claim is possible — skip the poll */
+  if (!mirrorFailed) {
+    let restarted = !mirrored, live = "", liveStarted = "";
+    try {
+      const want = require(path.join(ROOT, "aura-backend", "source-stamp.js")).stamp();
+      for (let i = 1; i <= (mirrored ? 15 : 1); i++) {
+        if (mirrored) await sleep(20000);
+        let j = {};
+        /* one slow or empty /health answer must not end the whole poll loop */
+        try { j = JSON.parse((await fetchText(BACKEND + "/health")) || "{}") || {}; } catch (e) { continue; }
+        if (j.started && startedBefore && j.started !== startedBefore) { restarted = true; liveStarted = j.started; }
+        live = j.srcBuild || "";
+        if (live === want) break;
+      }
+      if (!mirrored) ok("backend unchanged", "no redeploy needed");
+      else if (live === want) {
+        ok("backend restarted", restarted ? (liveStarted || "new process") : "new stamp without a visible restart");
+        ok("live build matches repo", want);
+      }
+      else bad("live build", "repo " + want + " · live " + (live || "no stamp — the host runs an older build") + " · Render had ~5 min");
+    } catch (e) {
+      bad("live build check", String((e && e.message) || e).slice(0, 160));
     }
-    if (!mirrored) ok("backend unchanged", "no redeploy needed");
-    else if (live === want) {
-      ok("backend restarted", restarted ? (liveStarted || "new process") : "new stamp without a visible restart");
-      ok("live build matches repo", want);
-    }
-    else bad("live build", "repo " + want + " · live " + (live || "no stamp — the host runs an older build") + " · Render had ~5 min");
-  } catch (e) {
-    bad("live build check", String((e && e.message) || e).slice(0, 160));
   }
 
   /* the actual promise: every own origin gets a CORS preflight */
@@ -277,11 +339,12 @@ async function backend() {
       try {
         const r = await fetch(BACKEND + "/v1/chat/completions", {
           method: "OPTIONS",
-          headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" }
+          headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+          signal: AbortSignal.timeout(10000)
         });
         if ((r.status === 204 || r.status === 200) && (r.headers.get("access-control-allow-origin") || "") === origin) { passed = true; break; }
       } catch (e) { }
-      await sleep(10000);
+      if (i < 6) await sleep(10000);
     }
     passed ? ok("CORS " + origin) : bad("CORS " + origin, "preflight still blocked");
   }
@@ -410,7 +473,7 @@ function summary() {
   console.log("AURA publish-all" + (DRY ? " (dry run)" : "") + " — " + new Date().toISOString().slice(0, 16).replace("T", " "));
   if (!(await verify())) return summary();
   await build();
-  await pages();
+  if (await pages() === false) return summary();
   await backend();
   await firebase();
   await anna();

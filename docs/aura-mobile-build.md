@@ -2,7 +2,9 @@
 
 AURA mobile is one web app (`mobile.html`) wrapped by Capacitor 7 for both stores.
 The same clean chat UI ships on Android and iOS: multiple local chats, streaming
-answers, voice input, server voice reply (`/v1/tts`), one photo attach (photos
+answers, voice input (browser SpeechRecognition where it exists; otherwise the
+button records 16 kHz WAV and sends it to `POST /v1/stt`, because Android WebView
+and iOS have no SpeechRecognition), server voice reply (`/v1/tts`), one photo attach (photos
 stay in saved chats), templates, Code mode, share/copy/retry, markdown tables,
 headings and quotes, offline retry when the internet returns, an optional PIN
 app lock (hash only), share/copy all chats, delete all chats, and an about sheet
@@ -99,7 +101,8 @@ is locked (OneDrive sync or a running daemon). Close the locker or run
 ## 2. iOS
 
 The Xcode project is in `ios/App/App.xcworkspace` (Capacitor 7 template, bundle id
-`io.github.sourabh7300.aura`, deployment target iOS 14). `Info.plist` already asks
+`io.github.sourabh7300.aura`, deployment target iOS 14.3 — the first iOS with
+`getUserMedia` in WKWebView, which the mic recorder fallback needs). `Info.plist` already asks
 for camera, microphone, photo library and speech recognition with plain-English
 reasons, and sets `ITSAppUsesNonExemptEncryption = false` (HTTPS only).
 
@@ -123,7 +126,9 @@ In Xcode:
    if the first is not registered in your account).
 2. Confirm version `2.0` and build number `2` (or higher).
 3. Pick **Any iOS Device (arm64)** → Product → Archive.
-4. In Organizer choose **Distribute App → App Store Connect → Upload**.
+4. In Organizer choose **Distribute App → App Store Connect → Upload**. WKWebView has
+   no SpeechRecognition, so the mic button records 16 kHz WAV and calls `POST /v1/stt`
+   (needs `NSMicrophoneUsageDescription`, already set, and iOS 14.3+).
 5. In App Store Connect fill the app record, attach the build to a TestFlight group,
    then submit for review.
 

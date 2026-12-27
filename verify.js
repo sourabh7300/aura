@@ -85,8 +85,12 @@ const SUITES = [
   { name: "backend · debug", cwd: BACKEND, file: "debug.test.js" },
   { name: "backend · notes-summary", cwd: BACKEND, file: "notes-summary-route.test.js" },
   { name: "backend · demo-route", cwd: BACKEND, file: "demo-route.test.js" },
+  { name: "backend · chat-deadline", cwd: BACKEND, file: "chat-deadline.test.js", env: { CHAT_DEADLINE_MS: "1500" } },
+  { name: "backend · lessons-route", cwd: BACKEND, file: "lessons-route.test.js" },
+  { name: "backend · stream-route", cwd: BACKEND, file: "stream-route.test.js" },
   { name: "mobile app", cwd: ROOT, file: "mobile.test.js" }
 ];
+const SUITE_TIMEOUT_MS = 300000;
 
 function checkSuites() {
   const out = [];
@@ -97,15 +101,79 @@ function checkSuites() {
       continue;
     }
     const t0 = Date.now();
-    const r = spawnSync(process.execPath, [s.file], { cwd: s.cwd, encoding: "utf8" });
-    out.push({
+    /* a hung suite must fail the gate, not hang publish-all forever */
+    const env = s.env ? Object.assign({}, process.env, s.env) : process.env;
+    const r = spawnSync(process.execPath, [s.file], { cwd: s.cwd, encoding: "utf8", timeout: SUITE_TIMEOUT_MS, env });
+    const item = {
       name: "suite · " + s.name,
       ok: r.status === 0,
       ms: Date.now() - t0,
       output: ((r.stdout || "") + (r.stderr || "")).trim()
-    });
+    };
+    if (r.error && r.error.code === "ETIMEDOUT") item.detail = "timed out after " + Math.round(SUITE_TIMEOUT_MS / 1000) + "s — killed";
+    out.push(item);
   }
   return out;
+}
+
+/* ---------- 2b. root scripts and tools parse too ---------- */
+function checkRootScripts() {
+  const t0 = Date.now();
+  const vm = require("vm");
+  const bad = [];
+  const files = [];
+  try {
+    for (const f of fs.readdirSync(ROOT)) if (/\.(js|cjs)$/.test(f)) files.push(f);
+    for (const f of fs.readdirSync(path.join(ROOT, "tools"))) if (/\.js$/.test(f)) files.push(path.join("tools", f));
+  } catch (e) { bad.push("cannot list scripts: " + String(e.message || e)); }
+  for (const f of files) {
+    let code = fs.readFileSync(path.join(ROOT, f), "utf8");
+    if (/^#!/.test(code)) code = code.replace(/^#[^\n]*\n/, "");
+    try { new vm.Script(code, { filename: f }); }
+    catch (e) { bad.push(f + ": " + String((e && e.message) || e).split("\n")[0]); }
+  }
+  return [{
+    name: "syntax · root scripts + tools",
+    ok: bad.length === 0,
+    ms: Date.now() - t0,
+    detail: bad.length ? bad.slice(0, 3).join(" · ") : files.length + " scripts parse",
+    output: bad.join("\n")
+  }];
+}
+
+/* ---------- 2c. the phone bundle copies match mobile.html ---------- */
+function checkMobileBuild() {
+  const t0 = Date.now();
+  const plain = s => s.replace(/\r\n/g, "\n");
+  const read = f => (fs.existsSync(path.join(ROOT, f)) ? plain(fs.readFileSync(path.join(ROOT, f), "utf8")) : null);
+  const bad = [];
+  const pairs = [
+    ["www/index.html", "mobile.html"],
+    ["www/offline.html", "offline.html"],
+    ["www/privacy-policy.html", "privacy-policy.html"],
+    ["android/app/src/main/assets/public/index.html", "mobile.html"],
+    ["android/app/src/main/assets/public/offline.html", "offline.html"],
+    ["android/app/src/main/assets/public/privacy-policy.html", "privacy-policy.html"]
+  ];
+  if (fs.existsSync(path.join(ROOT, "ios", "App", "App", "public"))) {
+    pairs.push(["ios/App/App/public/index.html", "mobile.html"]);
+    pairs.push(["ios/App/App/public/offline.html", "offline.html"]);
+    pairs.push(["ios/App/App/public/privacy-policy.html", "privacy-policy.html"]);
+  }
+  for (const [copy, orig] of pairs) {
+    const want = read(orig);
+    if (want == null) continue;
+    const got = read(copy);
+    if (got == null) { bad.push(copy + " is missing"); continue; }
+    if (got !== want) bad.push(copy + " is stale");
+  }
+  return [{
+    name: "build · mobile bundle matches mobile.html",
+    ok: bad.length === 0,
+    ms: Date.now() - t0,
+    detail: bad.length ? (bad.slice(0, 3).join(" · ") + " — run node tools/build-mobile.js && npx cap sync android ios") : "www, android and ios copies are current",
+    output: bad.join("\n")
+  }];
 }
 
 /* ---------- 3. the standalone copy must match aura.html ---------- */
@@ -338,7 +406,7 @@ function checkDiscovery() {
 
 /* ---------- 7. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkSuites()).concat(checkStandalone()).concat(checkPhone()).concat(checkMobileApp()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkWorkbench()).concat(checkDesktopAgent()).concat(checkPwa()).concat(checkDiscovery());
+const checks = checkSyntax().concat(checkRootScripts()).concat(checkSuites()).concat(checkMobileBuild()).concat(checkStandalone()).concat(checkPhone()).concat(checkMobileApp()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkWorkbench()).concat(checkDesktopAgent()).concat(checkPwa()).concat(checkDiscovery());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {
