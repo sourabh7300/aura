@@ -39,6 +39,16 @@ Check after push:
 curl -s https://api.scorecard.dev/projects/github.com/sourabh7300/aura | head -40
 ```
 
+First run (27 Dec 2026, commit `767485a`): **score 4.3 / 10**. Good marks for
+License (10), Security-Policy (10), Dangerous-Workflow (10), Maintained (10),
+Binary-Artifacts (9) and Pinned-Dependencies (8). Low or zero marks for
+Branch-Protection, Code-Review, Token-Permissions, SAST, Fuzzing,
+Dependency-Update-Tool, Vulnerabilities and Contributors. A follow-up commit adds
+Dependabot and read-only workflow permissions, so the next run should rise.
+Owner-side items that can raise it further: branch protection, signed releases,
+CII Best Practices badge. Some checks stay low for a solo early project; report
+them honestly.
+
 ## 2. OpenSSF Best Practices Badge — owner submits once (about 10 minutes)
 
 Official page: <https://bestpractices.dev/en>. It is free. Log in with the owner's
@@ -82,6 +92,7 @@ Notes before submitting:
 | File | Why |
 |---|---|
 | `.github/workflows/scorecard.yml` | OpenSSF Scorecard run + public badge |
+| `.github/dependabot.yml` | Weekly GitHub Actions and npm update PRs (raises the Scorecard dependency check) |
 | `CONTRIBUTING.md` | Contribution process, local build, test and PR rules |
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1, private reporting contact |
 | `docs/aura-certifications.md` | This page: what is earned, automatic, or pending |
