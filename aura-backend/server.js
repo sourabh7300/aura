@@ -1126,7 +1126,7 @@ app.use((req, res, next) => {
   const okOrigin = ALLOW_ORIGINS.includes(origin) || ANNA_HOST.test(origin) || origin === "null" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   /* count the caller before deciding, so a rejected stranger still appears in the report */
   try { ORIGINS.track(SITE_HITS, origin); } catch (e) { dbg(e); }
-  if (req.path === "/health" || req.path === "/" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/capabilities" || req.path === "/v1/scorecard" || req.path === "/v1/metrics" || req.path === "/v1/social/radar" || req.path === "/v1/squad/beat") {
+  if (req.path === "/health" || req.path === "/" || req.path === "/live" || req.path === "/api/live" || req.path === "/v1/ping" || req.path === "/v1/identity" || req.path === "/v1/capabilities" || req.path === "/v1/scorecard" || req.path === "/v1/metrics" || req.path === "/v1/social/radar" || req.path === "/v1/squad/beat") {
     /* public paths still need CORS headers or browsers block the boot ping */
     if (okOrigin) { res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin"); }
     /* the app itself saves chats/notes with PUT and wipes them with DELETE —
