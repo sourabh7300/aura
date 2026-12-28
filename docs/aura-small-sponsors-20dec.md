@@ -113,8 +113,9 @@ SINE IIT Bombay, SIIC IIT Kanpur. Do not send any mail before this check.
 ## 1e. IIT Madras Incubation Cell — reply draft (not sent)
 
 Reply only on the same thread (`1a2a810cc63fbd45`, Yamini K,
-`Yamini@incubation.iitm.ac.in`). Attach `docs/aura-iitm-one-pager.pdf`. Replace
-`[PHONE NUMBER]` before sending; never put the phone number in git or chat.
+`Yamini@incubation.iitm.ac.in`). The replied Gmail draft with the contact number was
+created on 28 Dec 2026; attach `docs/aura-iitm-one-pager.pdf` before sending. Never put
+the phone number in git or chat.
 
 Subject: Re: AURA — free offline study workbench for students (same thread)
 
