@@ -168,22 +168,24 @@ async function liveCheck() {
     };
     const ghState = String(h.githubCheck || "unchecked");
     const ghWhen = h.githubCheckedAt ? " · checked " + new Date(h.githubCheckedAt).toISOString() : "";
+    // Host-side secrets (GH_TOKEN, Claude keys) and the optional NIM brain lane are
+    // reported as WARN, not FAIL: the service still answers from the healthy key bank.
     if (h.github !== "configured") {
-      show("github", false, "GH_TOKEN not set on live host — GitHub mirror + self-edit lane is off; add GH_TOKEN on Render");
+      show("github", false, "GH_TOKEN not set on live host — GitHub mirror + self-edit lane is off; add GH_TOKEN on Render", true);
     } else if (ghState === "ok") {
       show("github", true, "GH_TOKEN valid" + ghWhen);
     } else if (ghState === "invalid") {
-      show("github", false, "githubCheck INVALID — GH_TOKEN rejected (401/403); refresh GH_TOKEN on Render" + ghWhen);
+      show("github", false, "githubCheck INVALID — GH_TOKEN rejected (401/403); refresh GH_TOKEN on Render" + ghWhen, true);
     } else {
-      show("github", false, "githubCheck " + ghState + " — GH_TOKEN not proven valid; refresh GH_TOKEN on Render" + ghWhen);
+      show("github", false, "githubCheck " + ghState + " — GH_TOKEN not proven valid; refresh GH_TOKEN on Render" + ghWhen, true);
     }
     const cl = h.claude || {};
     if (cl.available && cl.workspace) {
       show("Claude lane", true, "ANTHROPIC_API_KEY + ANTHROPIC_WORKSPACE_ID configured");
     } else if (cl.available) {
-      show("Claude lane", false, "MISSING Claude workspace — ANTHROPIC_WORKSPACE_ID not set on live host");
+      show("Claude lane", false, "MISSING Claude workspace — ANTHROPIC_WORKSPACE_ID not set on live host", true);
     } else {
-      show("Claude lane", false, "MISSING Claude lane — ANTHROPIC_API_KEY + ANTHROPIC_WORKSPACE_ID not set on live host");
+      show("Claude lane", false, "MISSING Claude lane — ANTHROPIC_API_KEY + ANTHROPIC_WORKSPACE_ID not set on live host", true);
     }
     const kh = h.keyHealth || {};
     const bankGood = h.keysLive === h.keysTotal && h.keysTotal > 0 && !(Number(kh.dead) > 0) && !(Number(kh.cooling) > 0);
@@ -198,7 +200,7 @@ async function liveCheck() {
     show("code lane", !!h.codeLane, h.codeLane ? "AI_KEY_CODE configured" : "AI_KEY_CODE not set (falls back to bank)", true);
     show("admin lane", !!h.adminLane, h.adminLane ? "AI_KEY_ADMIN configured" : "AI_KEY_ADMIN not set (falls back to bank)", true);
     show("NVIDIA NIM", !!h.nimKey, h.nimKey ? "NVIDIA_NIM_KEY configured" : "NVIDIA_NIM_KEY not set", true);
-    show("brain", !!(h.brain && h.brain.ok), h.brain ? ("via " + h.brain.via + " · status " + h.brain.status + (h.brain.note ? " · " + h.brain.note : "")) : "no brain record");
+    show("brain", !!(h.brain && h.brain.ok), h.brain ? ("via " + h.brain.via + " · status " + h.brain.status + (h.brain.note ? " · " + h.brain.note : "")) : "no brain record", true);
     show("crashes", h.crashes === 0, String(h.crashes) + " crashes · build " + h.build + " · " + (h.srcBuild || ""));
     if (h.started) console.log("  started: " + h.started + " · uptime: " + Math.round(h.uptime || 0) + "s");
     const m = await jsonReq(LIVE_URL + "/v1/models", { headers: { Origin: "https://sourabh7300.github.io" } }, 65000);
