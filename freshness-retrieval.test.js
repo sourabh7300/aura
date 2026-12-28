@@ -119,6 +119,31 @@ ok("a real name passes", F.looksLikePerson("Sam Altman"));
 ok("the extractor refuses a product pair as the CEO",
   F.quickPerson("who is the current CEO of Microsoft", [{ title: "Xbox news", snippet: "Recent Xbox is the CEO of Microsoft." }]) === null);
 
-console.log("");
-if (fail) { console.log(fail + " check(s) failed, " + pass + " passed"); process.exit(1); }
-console.log("all " + pass + " freshness-retrieval checks passed");
+console.log("\nRAG: the uploaded file is found with the right words (28 Dec 2026)");
+ok("RAG asks the topic-aware question, not the whole transcript blob", /RAG\.retrieve\(ragOwner\(req\), query, 5\)/.test(server) && /searchQuery\(messages\)\) \|\| currentAsk\(ask\.content\)/.test(server));
+ok("the stream lane gives a first document query more than 1.2s", /deadline\(withRagContext\(messages, req\), 4000, messages\)/.test(server));
+(async function () {
+  const { createRag } = require("./aura-backend/rag");
+  const rag = createRag({});
+  await rag.addFile("u1", { name: "policy.pdf", text: "Refunds are allowed within seven days of purchase.\n\nShipping takes ten working days for remote areas.", pages: 2 });
+  const hit = await rag.retrieve("u1", "refund policy", 2);
+  ok("stemming links refund with refunds", hit.length > 0 && /refund/i.test(hit[0].text), JSON.stringify(hit.map(h => h.text)));
+  ok("the chunk keeps its file name and page", hit.length > 0 && hit[0].file === "policy.pdf" && hit[0].page >= 1);
+
+  const rag2 = createRag({});
+  await rag2.addFile("u2", { name: "a.txt", text: "The capital of a country is its main city." });
+  await rag2.addFile("u2", { name: "c.txt", text: "Capital letters start a sentence." });
+  await rag2.addFile("u2", { name: "b.txt", text: "Canberra is a city in Australia." });
+  const rare = await rag2.retrieve("u2", "capital canberra", 3);
+  ok("the rare word outranks the common word", rare.length > 0 && rare[0].file === "b.txt", JSON.stringify(rare.map(h => h.file + ":" + h.text)));
+
+  const rag3 = createRag({});
+  await rag3.addFile("u4", { name: "exact.txt", text: "Our refund policy is simple and fair." });
+  await rag3.addFile("u4", { name: "split.txt", text: "Policy number 12 covers a refund request made yesterday." });
+  const phrase = await rag3.retrieve("u4", "refund policy", 2);
+  ok("the exact phrase wins", phrase.length > 0 && phrase[0].file === "exact.txt", JSON.stringify(phrase.map(h => h.file)));
+
+  console.log("");
+  if (fail) { console.log(fail + " check(s) failed, " + pass + " passed"); process.exit(1); }
+  console.log("all " + pass + " freshness-retrieval checks passed");
+})().catch(e => { console.error("RAG test crashed:", e); process.exit(1); });

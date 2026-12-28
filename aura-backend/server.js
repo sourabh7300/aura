@@ -1734,7 +1734,11 @@ async function withRagContext(messages, req) {
     if (messages.some(m => m && typeof m.content === "string" && m.content.includes("THE USER'S OWN DOCUMENTS"))) return messages;
     const ask = [...messages].reverse().find(m => m && m.role === "user" && typeof m.content === "string" && m.content.trim());
     if (!ask || String(ask.content).length < 4) return messages;
-    const hits = await RAG.retrieve(ragOwner(req), ask.content, 5);
+    /* the page sends the whole thread inside one user message; retrieving with that
+       blob diluted the real question with old turns and date lines. Ask the same
+       topic-aware helper the web lane uses (28 Dec 2026). */
+    const query = (typeof searchQuery === "function" && searchQuery(messages)) || currentAsk(ask.content) || ask.content;
+    const hits = await RAG.retrieve(ragOwner(req), query, 5);
     if (!hits.length) return messages;
     return withSystemBeforeAsk(messages, RAG.contextBlock(hits));
   } catch (e) { return messages; }
@@ -6425,8 +6429,10 @@ app.post("/v1/chat/stream", async (req, res) => {
   messages = withPoliteRules(messages);
   /* the visitor's own script, last thing the model reads (same rule as the proxy lane) */
   { const _sn = scriptNote(lastUserMsg(messages)); if (_sn) messages = messages.concat([{ role: "system", content: _sn }]); }
-  /* stream lane gets the same server-side document memory as the proxy route */
-  messages = await deadline(withRagContext(messages, req), 1200, messages);
+  /* stream lane gets the same server-side document memory as the proxy route.
+     1.2s cut off the first query while the embedding call was still running, so an
+     uploaded document produced no context and the answer ignored the file (28 Dec 2026). */
+  messages = await deadline(withRagContext(messages, req), 4000, messages);
   if (process.env.AURA_DEBUG) console.log("[timing] rag " + (Date.now() - __t0) + "ms");
   /* NO EVIDENCE, NO "LATEST" IN THE STREAM LANE (4 Dec 2026): the app reads this lane,
      and here a token cannot be un-sent, so the guard sits BEFORE the model. A moving
@@ -6589,7 +6595,6 @@ app.post("/v1/chat/stream", async (req, res) => {
         while (!closed) {
           const { done, value } = await reader.read();
           if (done) break;
-          if (derailed) { try { await reader.cancel(); } catch (e) { dbg(e); } break; }
           if (derailed) { try { await reader.cancel(); } catch (e) { dbg(e); } break; }
           buf += dec.decode(value, { stream: true });
           const lines = buf.split("\n"); buf = lines.pop() || "";
