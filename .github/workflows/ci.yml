@@ -6,7 +6,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Every HTML file must be a complete document
         # hook.html and pages-block.html are SOURCE fragments: tools/inject.js and
         # tools/splice-pages.js build the real page out of them, so neither is a page.

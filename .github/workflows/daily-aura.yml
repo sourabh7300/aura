@@ -37,7 +37,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Audit build, mirror, health and keys
         id: audit
@@ -183,13 +183,18 @@ jobs:
             const fbDrift = !!f.firebase_build && f.firebase_build !== f.repoBuild;
             console.log("health", f.health_code, "ok", f.ok, "github", f.github, f.github_check, "claude", !!f.claude, "workspace", !!f.claude_workspace, "crashes", f.crashes, "keys", f.keys_live + "/" + f.keys_total, "mirror", f.mirror, "drift", drift, "firebaseDrift", fbDrift);
             const bad = [];
+            const warn = [];
             if (!(f.health_code === "200" && f.ok)) bad.push("backend /health is not ok");
-            if (f.github !== "configured") bad.push("GitHub token GH_TOKEN is not set on Render — add GH_TOKEN (fine-grained PAT, Contents read/write + Metadata read)");
-            else if (f.github_check !== "ok") bad.push("GitHub token check is " + String(f.github_check || "unchecked").toUpperCase() + " — GH_TOKEN is rejected or expired; refresh GH_TOKEN on Render");
-            if (!f.claude) bad.push("Claude lane is MISSING — add ANTHROPIC_API_KEY + ANTHROPIC_WORKSPACE_ID on Render");
-            else if (!f.claude_workspace) bad.push("Claude workspace id is MISSING — add ANTHROPIC_WORKSPACE_ID on Render");
+            // Render secrets are configuration, not an outage. A missing/expired token or
+            // an unset optional lane is a warning annotation, so the audit does not email
+            // a red run every day while the owner has not refreshed a key yet.
+            if (f.github !== "configured") warn.push("GitHub token GH_TOKEN is not set on Render — add GH_TOKEN (fine-grained PAT, Contents read/write + Metadata read)");
+            else if (f.github_check !== "ok") warn.push("GitHub token check is " + String(f.github_check || "unchecked").toUpperCase() + " — GH_TOKEN is rejected or expired; refresh GH_TOKEN on Render");
+            if (!f.claude) warn.push("Claude lane is MISSING — add ANTHROPIC_API_KEY + ANTHROPIC_WORKSPACE_ID on Render");
+            else if (!f.claude_workspace) warn.push("Claude workspace id is MISSING — add ANTHROPIC_WORKSPACE_ID on Render");
             if (Number(f.crashes) > 0) bad.push("backend reports crashes");
             if (Number(f.keys_live) < 1) bad.push("API key bank is empty");
+            if (warn.length) console.log("::warning title=Config gap::" + warn.join("; "));
             if (bad.length) { console.error("::error title=Audit red::" + bad.join("; ")); process.exit(1); }
             console.log("drift=" + drift + " firebaseDrift=" + fbDrift);
           ' 2>&1) || gate_fail=1

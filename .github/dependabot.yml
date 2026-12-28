@@ -1,17 +1,29 @@
 version: 2
 # Keep GitHub Actions pins and npm dependencies patched. Scorecard checks this.
+# Updates are grouped and capped so one weekly PR per ecosystem arrives instead of
+# a burst of single-package PR emails.
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    groups:
+      root-npm:
+        patterns: ["*"]
   - package-ecosystem: "npm"
     directory: "/aura-backend"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    groups:
+      backend-npm:
+        patterns: ["*"]
