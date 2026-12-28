@@ -207,8 +207,16 @@ that bounces or asks not to be contacted.
   (`contact@curajif.in`, thread `1a2a7ed671862d0c`) got a delay notice on 24 Dec at
   16:08 UTC (status 4.4.1, recipient server timeout; retry until 27 Dec 04:01 PST).
   Neither is delivered yet. Hold their 31 Dec follow-ups and check delivery on 27 Dec.
-  No new human reply from the rest of the 24 Dec waves; Telusko auto-reply only.
-  Gate Smashers `gatesmashers2018@gmail.com` still has no bounce or reply.
+  **27 Dec 2026 outcome:** CURAJ (`contact@curajif.in`) bounced at 15:56 UTC (recipient
+  server did not accept); removed from follow-ups. A replacement note was sent to
+  `ia.cif@curaj.ac.in` (official CURAJ Incubation Foundation contact page) on 27 Dec,
+  thread `1a2b844a4a859d52`. MySirG got a second delay notice on 26 Dec at 05:45 UTC
+  (retry for 30 more hours) and showed no bounce at the 27 Dec 16:10 UTC check.
+  **MySirG outcome (27 Dec 2026, 17:10 UTC):** `contact@mysirg.com` bounced with a DNS
+  error (MX lookup of mysirg.com failed, thread `1a2a8103eed45d29`). Removed from
+  follow-ups; needs a verified alternate address before any retry. No new human reply
+  from the rest of the 24 Dec waves; Telusko auto-reply only. Gate Smashers
+  `gatesmashers2018@gmail.com` still has no bounce or reply.
 
 ### New company targets — 10 drafts ready (25 Dec 2026, not sent)
 
@@ -234,6 +242,136 @@ One recipient per email, no BCC. These are new targets not contacted in the 18 D
 record it in the tracker. The drafts use only the honest status: MIT, v1.0 released
 23 Dec 2026, 122 automated checks, 1 GitHub star, 1 Microsoft Store listing, early-stage
 solo student developer, no ads and no user data sold.
+
+### 26 Dec 2026 — new format sent (no sponsor ask) + replies
+
+The owner changed the format: the message now presents AURA as a personal project and
+asks two questions — is it useful for your users/students, and what one change would
+make it more useful? No money or sponsor ask. The owner reads the replies and takes
+the conversation forward.
+
+**Replies sent (2)**
+
+- **MIIC MNIT Jaipur (Dr. Sanjay Gaur, `miic@mnit.ac.in`, thread `1a2a7ed64e8a0fce`):**
+  replied 26 Dec 2026 inviting the owner for a brief discussion on **28 Dec 2026 at
+  4:00 PM** at MIIC; asked about the business side. Reply sent (message
+  `1a2b32256466a9db`) confirming the visit, giving honest business points (free/MIT,
+  no paying users yet, future options: paid managed/team version for colleges, hosting,
+  support, training services; wants advice on model, incubation and mentoring) and
+  promising a short demo plus a one-page note. Owner visit: 28 Dec 2026, 4:00 PM.
+- **GeeksforGeeks Campus (`campus@geeksforgeeks.org`, thread `1a2a7ee499cb10d2`):**
+  replied 26 Dec 2026 offering in-kind support only (coding contests, hackathons,
+  career/GATE workshops; course coupons and co-branded certificates; minimum 400
+  registrations; no monetary sponsorship). Reply sent (message `1a2b3225746197b9`)
+  clarifying no event is running now, no money ask, and asking whether AURA can be
+  shared as a free study resource and how to make it more useful for students. GFG
+  replied again on 27 Dec 2026 at 04:09 UTC that campus collaborations stay limited to
+  coding contests, hackathons and career/GATE workshops. No reply sent; closed. If a
+  400+ registration event comes later, owner will write about the in-kind option.
+
+**New format emails sent to the 10 new companies (26 Dec 2026, one each, no BCC,
+no sponsor mention when sent; the 25 Dec sponsor-format drafts were NOT used and
+remain as old drafts in Gmail)**
+
+| Company | Recipient | Thread ID |
+|---|---|---|
+| Sarvam AI | press@sarvam.ai | 1a2b322562cc4d7f |
+| HCL GUVI | info@guvi.in | 1a2b3225742e092c |
+| PhysicsWallah | pr@pw.live | 1a2b322a22ecc71d |
+| Unstop | partner@unstop.com | 1a2b322a2ec8025f |
+| Devfolio | hello@devfolio.co | 1a2b322a5fb4a3f8 |
+| HackerEarth | contact@hackerearth.com | 1a2b322a351eb873 |
+| Newton School | support@newtonschool.co | 1a2b322f7294d726 |
+| Testbook | support@testbook.com | 1a2b322f782b629f |
+| Masai School | admissions@masaischool.com | 1a2b322f6fc42a37 |
+| SigNoz | support@signoz.io | 1a2b322f757be13a |
+
+All 10 use the same honest status (MIT, early-stage solo student, one GitHub star,
+demo and repo links) and ask for a usefulness opinion, not money. Owner reads the
+replies; follow up once on 2 Jan 2027 only where there is no reply and no bounce.
+
+**26 Dec 2026 later check (inbox, spam, bounces):**
+
+- **HackerEarth (`contact@hackerearth.com`, thread `1a2b322a351eb873`) bounced** at
+  16:15 UTC with a Google Groups failure: the group does not exist or does not
+  accept posts. Removed from follow-ups; needs a different verified contact before
+  any retry.
+- **Testbook (`support@testbook.com`, thread `1a2b322f782b629f`) sent an auto-ack:**
+  support ticket `4799445`. Not a human reply; wait for a human answer, no reply
+  or duplicate ticket sent.
+- No new human reply after the 26 Dec sends (MIIC and GeeksforGeeks replies were
+  already answered earlier on 26 Dec). The other 9 addresses show no bounce yet.
+
+### 27 Dec 2026 — Singapore + Dubai/UAE wave (new format, 12 sent)
+
+The owner asked to take AURA international with local companies in Singapore and
+Dubai/UAE. Sent 12 emails on 27 Dec 2026, one each, no BCC, no sponsor or money ask,
+same new format: personal project intro, honest status (MIT, v1.0 23 Dec 2026, one
+GitHub star, solo student), two questions (is it useful for your students/users; what
+one change would make it more useful), and a request to forward if another team
+handles the topic. Each address is from the company's own contact page.
+
+| Company | Location | Recipient (official page) | Thread ID |
+|---|---|---|---|
+| Geniebook | Singapore | care@geniebook.com (geniebook.com/contact) | 1a2b8232c2cc9177 |
+| CommonTown | Singapore | partnership@commontown.com (commontown.com/contact-us) | 1a2b8232d293c6a1 |
+| Growtrics AI | Singapore | hello@growtrics.ai (growtrics.ai/contact-us) | 1a2b8232d6005756 |
+| Noverse Inc | Singapore | hq@noverseinc.com (noverseinc.com/contact-us) | 1a2b8232d0267f97 |
+| Siguan AI | Singapore | partners@siguanai.com (siguanai.com/en/contact) | 1a2b8232d72a047c |
+| SmartBook (Explico) | Singapore | contact@smartbook.com.sg (smartbook.com.sg/contact) | 1a2b8232d3561a3a |
+| Taaleem | Dubai, UAE | info@taaleem.ae (taaleem.ae/contact) | 1a2b8232d3db3753 |
+| Alef Education | Abu Dhabi, UAE | business@alefeducation.com (alefeducation.com/contact) | 1a2b8232c9be9128 |
+| Capytech | Dubai, UAE | contact@capytech.com (capytech.com/en/contact) | 1a2b82384453f2d7 |
+| Edutech Middle East | Dubai, UAE | enquiry@edutech.com (edutech.com/contact) | 1a2b8238404aed5d |
+| HawkNest AI | Dubai, UAE | support@hawknest.ai (hawknest.ai/contact) | 1a2b8238416cb261 |
+| LearnIT Academy | Dubai, UAE | info@learnitacademy.com (learnitacademy.com/contact) | 1a2b82384e0bf460 |
+
+First check 20 minutes after sending (27 Dec 2026, ~15:40 UTC): no bounce or auto-reply
+from any of the 12 yet.
+
+**27 Dec 2026 later check (~16:10 UTC, inbox and bounces):**
+
+- **Siguan AI (`partners@siguanai.com`, thread `1a2b8232d72a047c`) bounced** at
+  15:34 UTC with `550 5.1.1 Address does not exist`. Replacement sent to
+  `hello@siguanai.com` (listed on siguanai.com/en/contact for product, partnerships
+  and press), thread `1a2b844a6d520d0e`. Closed unless a human replies; follow up
+  once on 3 Jan 2027 only if no reply and no bounce.
+- **SmartBook / Explico (`contact@smartbook.com.sg`, thread `1a2b8232d3561a3a`)
+  bounced** at 15:34 UTC with `550 5.1.1`. Replacement sent to `info@explico.sg`
+  (official Explico contact page; Explico Pte Ltd runs SmartBook), thread
+  `1a2b844a6cc8ef84`. Closed unless a human replies; follow up once on 3 Jan 2027
+  only if no reply and no bounce.
+- The other 10 addresses showed no bounce or reply at this check. Owner reads human
+  replies. Follow up once on 3 Jan 2027 only where there is no reply and no bounce.
+  City note: Alef Education is in Abu Dhabi; Taaleem and the other four are Dubai-based.
+
+**28 Dec 2026 check (~14:15 UTC, inbox, spam and bounces):**
+
+- **Replacement emails (27 Dec):** no reply and no bounce on Siguan AI
+  `hello@siguanai.com` (thread `1a2b844a6d520d0e`), Explico/SmartBook
+  `info@explico.sg` (thread `1a2b844a6cc8ef84`) and CURAJ `ia.cif@curaj.ac.in`
+  (thread `1a2b844a4a859d52`). All three threads have only the sent message.
+  Follow up once on 3 Jan 2027 only if still no reply and no bounce.
+- **Singapore/Dubai wave (27 Dec):** no reply and no bounce from the 10 delivered
+  addresses: Geniebook, CommonTown, Growtrics AI, Noverse, Taaleem, Alef Education,
+  Capytech, Edutech Middle East, HawkNest AI and LearnIT Academy. Spam folder has no
+  new mail. Follow up once on 3 Jan 2027 only where there is still no reply and no
+  bounce. Bounced addresses `partners@siguanai.com` and `contact@smartbook.com.sg`
+  stay closed.
+- **MySirG (`contact@mysirg.com`, 24 Dec wave):** bounced at 27 Dec 17:10 UTC (DNS
+  error, MX lookup failed). Removed from follow-ups; needs a verified alternate
+  address before any retry.
+- **IIT Madras Incubation Cell (`office@incubation.iitm.ac.in`, 24 Dec wave) replied
+  on 28 Dec 2026 at 03:39 UTC:** Yamini K (Associate - Startup Applications,
+  `Yamini@incubation.iitm.ac.in`) thanked the owner for the enquiry and asked for a
+  brief call. She asked for a contact number and a company deck, and said the team
+  will share a proposed date and time. Reply only on the same thread. The owner needs
+  to reply with a short deck/one-pager and contact number (no secrets in email).
+- **28 Dec 2026 draft cleanup:** Deleted the MySirG (bounced 27 Dec) and IIT Madras
+  Incubation Cell (replied 28 Dec, asked for a call) 31 Dec follow-up drafts from
+  Gmail. Seven 31 Dec follow-up drafts remain pending in Gmail: Krish Naik, CampusX,
+  Neso Academy, KnowledgeGate, Coding Blocks, SINE IIT Bombay and SIIC IIT Kanpur.
+  Nothing was sent.
 
 **International + referral emails sent 18 Dec 2026 (11 total)**
 
@@ -396,12 +534,17 @@ Subject: Sponsoring AURA — a free voice-first desktop assistant built in India
 | 18 Dec | 11 international/referral emails | Email | Nikhil Saxena (TestMu AI), DeepL, Otter.ai, Mozilla, Automattic, Replit, HackerRank, Superhuman/Grammarly, Udemy, Quizlet, Khan Academy | Sent 18 Dec 2026; one follow-up each sent 23 Dec 2026 sharing AURA v1.0 release notes | Closed unless they reply; no second follow-up |
 | 18 Dec | T-Hub (SmartDesk) | Email | contact@t-hub.co | 18 Dec auto-reply; follow-up sent 24 Dec 2026 (thread `1a289400d2dc6718`); no human reply yet (checked 24 Dec) | Closed unless a human replies |
 | 18 Dec | Duolingo Partnerships | Official form + email follow-up | https://forms.gle/9fZJgUeCy8UzjxmGA · partnerships@duolingo.com | Form submitted 18 Dec 2026; page said "Your response has been recorded". Follow-up sent 24 Dec 2026 (thread `1a289415259cf19c`); auto-reply + Zendesk ticket `19159555` asks for the partnership form — already submitted, so no duplicate form or reply sent | Closed unless a human replies |
-| 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; no reply yet (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Follow up once on 27 Dec 2026 (do not send early) |
-| 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; HCB closed 23 Dec after final reply (no fiscal sponsors to recommend); EV confirmed the Mercatus page on 22 Dec and thanked 23 Dec; no reply yet from the other four (checked 23 Dec); details in `docs/aura-small-sponsors-20dec.md` | Owner writes and submits the Emergent Ventures proposal; follow up once on 27 Dec 2026 where there is still no reply |
-| 24 Dec | 24 Dec 2026 educator/college wave | Email | Raj Vikramaditya/Striver (striver@takeuforward.org), Tanay Pratap (tanay.mit@gmail.com), Love Babbar/CodeHelp (partnerwithbabbar@gmail.com), Apna College (partnerships@apnacollege.in), Jenny's Lectures (info@jennyslectures.com), Telusko (connect@telusko.com), CodeChef (partnership@codechef.com), MIIC MNIT Jaipur (miic@mnit.ac.in), CURAJ Incubation Foundation (contact@curajif.in), GeeksforGeeks Campus (campus@geeksforgeeks.org) | Sent 24 Dec 2026: 10 delivered; Telusko auto-reply from Harsh Rawal; no human reply yet (checked 24 Dec). Gate Smashers: info@gatesmashers.com bounced `550 5.1.1` (thread `1a2a7ed1a5a1239b`) and connect@gatesmashers.com bounced `550 5.1.1` (thread `1a2a80addb000429`); third attempt to gatesmashers2018@gmail.com sent (thread `1a2a80bd4b052468`), no bounce at last check; replaced by GeeksforGeeks Campus. Details in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply; skip info@ and connect@; follow up gatesmashers2018@gmail.com only if no bounce |
-| 24 Dec | 24 Dec 2026 second wave (10 verified contacts) | Email | Educators/edtech: Krish Naik (krishnaik06@gmail.com), CampusX/Nitish Singh (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate/Sanchit Jain (contact@knowledgegate.in), MySirG/Saurabh Shukla (contact@mysirg.com), Coding Blocks/Varun Kohli (varun@codingblocks.com). Incubators: IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), PIEDS BITS Pilani (tbi@pieds-bitspilani.org), SIIC IIT Kanpur (siic@iitk.ac.in) | Sent 24 Dec 2026; all 10 delivered. Replies/bounces checked 24 Dec 2026, 15:13 UTC: no reply and no bounce from any of the 10. All addresses verified from official pages/channels. Thread IDs in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply |
-| 25 Dec | New company wave (10 drafts ready) | Email drafts | Sarvam AI (press@sarvam.ai), HCL GUVI (info@guvi.in), PhysicsWallah (pr@pw.live), Unstop (partner@unstop.com), Devfolio (hello@devfolio.co), HackerEarth (contact@hackerearth.com), Newton School (support@newtonschool.co), Testbook (support@testbook.com), Masai School (admissions@masaischool.com), SigNoz (support@signoz.io) | Drafts created 25 Dec 2026; NOT sent. All contacts checked on official pages; one recipient per draft; no BCC. Draft IDs in the new company table above | Owner sends when ready; follow up once on 7 days after sending if no reply |
-| 31 Dec (planned) | Pre-send check for 24 Dec wave follow-ups | Gmail | 9 remaining drafts: Krish Naik (krishnaik06@gmail.com), CampusX (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate (contact@knowledgegate.in), MySirG (contact@mysirg.com), Coding Blocks (varun@codingblocks.com), IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), SIIC IIT Kanpur (siic@iitk.ac.in) | NOT sent yet. On 31 Dec first check inbox, spam and bounce/delay notices for these threads; send a draft only if the contact has no reply, no bounce and no unresolved delivery delay. MySirG stays on hold if delivery delay is unresolved | Run this check on 31 Dec 2026 before sending |
+| 20 Dec | Indian dev educators (Hitesh Choudhary, Piyush Garg, Kunal Kushwaha, CodeWithHarry, Gaurav Sen) | Email | verified public inboxes | Sent 20 Dec 2026; one-time follow-up sent to all 5 on 25 Dec 2026; details in `docs/aura-small-sponsors-20dec.md` | Closed unless they reply; no more follow-ups |
+| 20 Dec | Jaipur / student programmes (iStart Rajasthan, Startup Oasis, ACIC-VGU, JECRC JIC, HCB, Emergent Ventures India) | Email | verified official inboxes | Sent 20 Dec 2026; one-time follow-up sent to iStart, Startup Oasis, ACIC-VGU and JECRC JIC on 25 Dec 2026; HCB closed 23 Dec after final reply; EV thanked 23 Dec and its follow-up was not sent; details in `docs/aura-small-sponsors-20dec.md` | Closed unless they reply; owner writes and submits the Emergent Ventures proposal when ready |
+| 24 Dec | 24 Dec 2026 educator/college wave | Email | Raj Vikramaditya/Striver (striver@takeuforward.org), Tanay Pratap (tanay.mit@gmail.com), Love Babbar/CodeHelp (partnerwithbabbar@gmail.com), Apna College (partnerships@apnacollege.in), Jenny's Lectures (info@jennyslectures.com), Telusko (connect@telusko.com), CodeChef (partnership@codechef.com), MIIC MNIT Jaipur (miic@mnit.ac.in), CURAJ Incubation Foundation (contact@curajif.in), GeeksforGeeks Campus (campus@geeksforgeeks.org) | Sent 24 Dec 2026; Telusko auto-reply from Harsh Rawal; MIIC replied 26 Dec (visit 28 Dec 4:00 PM); GFG replied 26 and 27 Dec (event-only, closed). CURAJ `contact@curajif.in` got delay notices, then bounced 27 Dec 15:56 UTC; replacement sent to `ia.cif@curaj.ac.in` (thread `1a2b844a4a859d52`), no reply or bounce at the 28 Dec check. IIT Madras Incubation Cell replied 28 Dec 03:39 UTC and asked for a brief call with a contact number and company deck; follow-up draft held. Gate Smashers: info@gatesmashers.com and connect@gatesmashers.com bounced `550 5.1.1`; third attempt to gatesmashers2018@gmail.com sent, no bounce at last check. Details in `docs/aura-small-sponsors-20dec.md` | One follow-up on 31 Dec 2026 where there is no human reply; skip bounced CURAJ `contact@curajif.in`, info@ and connect@; do not send the IIT Madras draft (they replied); follow up gatesmashers2018@gmail.com only if no bounce |
+| 24 Dec | 24 Dec 2026 second wave (10 verified contacts) | Email | Educators/edtech: Krish Naik (krishnaik06@gmail.com), CampusX/Nitish Singh (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate/Sanchit Jain (contact@knowledgegate.in), MySirG/Saurabh Shukla (contact@mysirg.com), Coding Blocks/Varun Kohli (varun@codingblocks.com). Incubators: IIT Madras Incubation Cell (office@incubation.iitm.ac.in), SINE IIT Bombay (sine@sineiitb.org), PIEDS BITS Pilani (tbi@pieds-bitspilani.org), SIIC IIT Kanpur (siic@iitk.ac.in) | Sent 24 Dec 2026; all 10 delivered. Replies/bounces checked 24 Dec 2026, 15:13 UTC: no reply and no bounce from any of the 10. All addresses verified from official pages/channels. Thread IDs in `docs/aura-small-sponsors-20dec.md`. 28 Dec check: PIEDS replied 25 Dec (closed); IIT Madras Incubation Cell replied 28 Dec 03:39 UTC and asked for a brief call; MySirG `contact@mysirg.com` bounced 27 Dec 17:10 UTC (DNS MX lookup failed) and is removed from follow-ups. MySirG and IIT Madras 31 Dec drafts deleted from Gmail on 28 Dec 2026 | Seven pending 31 Dec drafts remain (Krish Naik, CampusX, Neso Academy, KnowledgeGate, Coding Blocks, SINE IIT Bombay, SIIC IIT Kanpur); send only where there is no human reply and no bounce |
+| 25 Dec | New company wave (10 drafts ready) | Email drafts | Sarvam AI (press@sarvam.ai), HCL GUVI (info@guvi.in), PhysicsWallah (pr@pw.live), Unstop (partner@unstop.com), Devfolio (hello@devfolio.co), HackerEarth (contact@hackerearth.com), Newton School (support@newtonschool.co), Testbook (support@testbook.com), Masai School (admissions@masaischool.com), SigNoz (support@signoz.io) | Old sponsor-format drafts NOT used. All 10 were sent on 26 Dec 2026 in the new no-sponsor-ask format (thread IDs in the 26 Dec section) | Owner reads replies; follow up once on 2 Jan 2027 only if no reply and no bounce |
+| 26 Dec | MIIC MNIT Jaipur (Dr. Sanjay Gaur) | Email reply | miic@mnit.ac.in (thread `1a2a7ed64e8a0fce`) | Replied inviting a discussion on 28 Dec 2026 at 4:00 PM at MIIC and asking about the business side; owner reply confirmed the visit with honest business points (message `1a2b32256466a9db`) | Owner visits MIIC on 28 Dec 2026 at 4:00 PM with demo + one-page note |
+| 26 Dec | GeeksforGeeks Campus | Email reply | campus@geeksforgeeks.org (thread `1a2a7ee499cb10d2`) | Replied 26 Dec 2026 with in-kind terms only (contests/hackathons/workshops, min 400 registrations, no money). Owner reply sent (message `1a2b3225746197b9`): thanked them, clarified no event now, asked if AURA can be shared as a free study resource and what would make it more useful. GFG replied again 27 Dec 04:09 UTC repeating the event-only limits | Closed; no follow-up needed unless a 400+ event is planned |
+| 31 Dec (planned) | Pre-send check for 24 Dec wave follow-ups | Gmail | 7 pending drafts in Gmail after the 28 Dec cleanup: Krish Naik (krishnaik06@gmail.com), CampusX (support@campusx.in), Neso Academy (admin@nesoacademy.org), KnowledgeGate (contact@knowledgegate.in), Coding Blocks (varun@codingblocks.com), SINE IIT Bombay (sine@sineiitb.org), SIIC IIT Kanpur (siic@iitk.ac.in). MySirG (bounced 27 Dec) and IIT Madras Incubation Cell (replied 28 Dec, asked for a call) drafts were deleted from Gmail on 28 Dec 2026 | NOT sent yet. On 31 Dec first check inbox, spam and bounce notices for these 7 threads; send a draft only if the contact has no reply and no bounce | Run this check on 31 Dec 2026 before sending |
+| 27 Dec | Singapore wave (6, new format) | Email | Geniebook (care@geniebook.com), CommonTown (partnership@commontown.com), Growtrics AI (hello@growtrics.ai), Noverse Inc (hq@noverseinc.com), Siguan AI (partners@siguanai.com), SmartBook/Explico (contact@smartbook.com.sg) | Sent 27 Dec 2026, one each, no BCC, no money/sponsor ask. Later check ~16:10 UTC: Siguan `partners@` bounced `550 5.1.1`; SmartBook `contact@` bounced `550 5.1.1`; other 4 no bounce or reply yet. Replacements sent: Siguan `hello@siguanai.com` (thread `1a2b844a6d520d0e`), Explico/SmartBook `info@explico.sg` (thread `1a2b844a6cc8ef84`). 28 Dec check: still no reply and no bounce on the 2 replacements or on the 4 delivered SG addresses | Follow up once on 3 Jan 2027 only where there is no reply and no bounce; skip bounced addresses |
+| 27 Dec | Dubai/UAE wave (6, new format) | Email | Taaleem (info@taaleem.ae), Alef Education (business@alefeducation.com), Capytech (contact@capytech.com), Edutech Middle East (enquiry@edutech.com), HawkNest AI (support@hawknest.ai), LearnIT Academy (info@learnitacademy.com) | Sent 27 Dec 2026, one each, no BCC, no money/sponsor ask; no bounce or auto-reply at first check (~15:40 UTC), at the ~16:10 UTC check and at the 28 Dec ~14:15 UTC check; thread IDs in the 27 Dec section | Follow up once on 3 Jan 2027 only where there is no reply and no bounce |
+| 26 Dec | SigNoz | Email | support@signoz.io (thread `1a2b322f757be13a`) | Only an automated Pylon satisfaction survey arrived on 26 Dec 16:17 UTC; no human reply yet | Follow up once on 2 Jan 2027 only if there is still no human reply or bounce |
 | | | | | | |
 
 ## 6. After a sponsor says yes
