@@ -265,6 +265,7 @@ function page(opts) {
       <button id="tabbtn-logs" role="tab" data-tab="logs" aria-selected="false" aria-controls="tab-logs">Logs</button>
     </nav>
     <div class="side-foot">
+      <a href="/live" target="_blank" rel="noreferrer noopener">public /live</a>
       <a href="/health" target="_blank" rel="noreferrer noopener">public /health</a>
       <span>No secrets on this page.</span>
       <span id="lastRefresh"></span>
