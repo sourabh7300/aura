@@ -1354,7 +1354,7 @@ window.__auraSoftReload = function(url){ return window.__auraReloadOnce(url); };
     }
     function harvest(txt){
       var out = [], m;
-      var re = /\(((?:\\.|[^\\()])*)\)\s*(Tj|TJ|')|<([0-9A-Fa-f\s]{4,})>\s*(Tj|TJ|')|\[((?:[^\[\]]|\\.)*)\]\s*TJ|(T\*|TD|Td|ET)/g;
+      var re = /\(((?:\\.|[^\\()])*)\)\s*(Tj|TJ|')|<([0-9A-Fa-f\s]{4,})>\s*(Tj|TJ|')|\[((?:[^\\\[\]]|\\.)*)\]\s*TJ|(T\*|TD|Td|ET)/g;
       while((m = re.exec(txt))){
         if(m[1] != null){ out.push(unescapePdf(m[1]) + (m[2] === "'" ? "\n" : "")); }
         else if(m[3] != null){ out.push(hexText(m[3]) + (m[4] === "'" ? "\n" : "")); }
