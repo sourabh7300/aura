@@ -155,6 +155,43 @@ press still needs `"Zeus, confirm"` and bridge `--live`. No bridge token means a
 note in the card, not a blind confirm. `ghost-notes.test.js` checks the row format,
 the cap and the dry-run-first call.
 
+## How AURA can outperform general AI tools (honest version)
+
+AURA does not try to win on raw model size. The weights are rented, so a bigger
+lab can always train a stronger base model. AURA's edge is the layer around the
+model: it acts, computes, cites and stays on the device. That is where a chat
+window is weak.
+
+| Job | A plain chat tool | AURA | Edge |
+|---|---|---|---|
+| Add up a 4,000-row sheet | Sends rows as text; totals are guessed | Statistics and group totals computed on-device over every row; the sample is labelled a sample | Correct sums without a round-trip |
+| Read a table back | Prints a paragraph | Staged card with real rows, sort, filter, export CSV, copy table | The result can be checked and reused |
+| Move a file | Cannot touch the disk | Dry-run list (`from -> to`) first, real move only after "Zeus, confirm" and bridge `--live` | Action with a visible plan |
+| Remember your own notes | Forgets between chats | Search notes, Use / Delete, summary of one note checked against its text | Your record stays yours |
+| Answer a live figure | Guesses or stops at a cutoff | Search lane plus one source row: source, date, checked at | A dated claim carries its proof |
+| Meet a person who signs or speaks | Typing only | Camera reads signs on-device; Hinglish voice commands work offline | Same answer in more hands |
+| Work without internet | Stops | Cached shell plus local model fallback | Keeps working when the net does not |
+| Follow a correction | Starts fresh next time | Lesson memory inside the process (7 days, memory only) | Fewer repeated mistakes |
+| Say what is broken | Silent | `/v1/capabilities` and `/v1/models` name the missing key or retired model | The user can fix it, not guess |
+| Share one session across devices | No | Mesh relay pairs a second device to the same live session | One session, two screens |
+
+**Speed points already in the build.** Heavy number work runs in the page, not on
+the server: spreadsheet statistics, camera reads and offline voice commands never
+wait on a network call. Answers stream. Five provider lanes plus the reserve brain
+fall back when one stalls or a model retires. The mesh and cached shell cut the
+round-trips a normal tool needs. These are design choices; no speed number is
+claimed here until a test prints one.
+
+**Where AURA cannot win.** Raw reasoning power of a frontier model, training runs,
+a large memorised knowledge base, and big-budget brand trust. Do not promise those
+in a pitch. Promise the row that the checks above keep green: on-device accuracy,
+dated sources, consent before actions, honest status, and a working answer with no
+account.
+
+**The one-line pitch.** *AURA is the only assistant you can check: numbers are
+computed on your device, every live claim carries its source and date, and every
+file move shows its plan before it happens.*
+
 ## Next, in order
 
 1. **Memory across a restart.** The lesson ring forgets on boot; that is the biggest
