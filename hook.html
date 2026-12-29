@@ -1975,7 +1975,7 @@ window.__auraSoftReload = function(url){ return window.__auraReloadOnce(url); };
         }
         return 'No messages yet';
       }
-      function esc(s){ return String(s || '').replace(/[<>&"]/g, function(ch){ return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[ch]; }); }
+      function esc(s){ return String(s || '').replace(/[<>&"']/g, function(ch){ return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[ch]; }); }
 
       function paintChats(){
         var list = document.getElementById('chlist');
