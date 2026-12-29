@@ -209,9 +209,10 @@ async function liveCheck() {
       const a = m.body.lanes && m.body.lanes.answer;
       const n = m.body.lanes && m.body.lanes.nim;
       const laneText = x => (x && x.checked ? (x.live.length + " live, " + x.retired.length + " retired") : ("not checked" + (x && x.note ? " (" + String(x.note).slice(0, 90) + ")" : "")));
-      console.log("  models: vision " + laneText(v) + " · answer " + (a && a.checked ? laneText(a) : "provider list not available") + " · nim " + laneText(n));
+      console.log("  models: vision " + laneText(v) + " · answer " + laneText(a) + " · nim " + laneText(n));
       if (v && v.retired && v.retired.length) { console.log("  FAIL vision model list has retired ids: " + v.retired.join(", ")); fail++; }
       if (a && a.retired && a.retired.length) { console.log("  WARN answer model list has retired ids: " + a.retired.join(", ")); warn++; }
+      if (a && !a.checked && /invalid api key|401|403/i.test(String(a.note || ""))) { console.log("  WARN answer lane · Groq rejected the key bank during the model probe (" + a.note + ") — public chat answers come from Gemini/NIM until the key is replaced"); warn++; }
       if (n && n.retired && n.retired.length) { console.log("  WARN nim model list has retired ids: " + n.retired.join(", ")); warn++; }
     } else {
       console.log("  FAIL /v1/models · HTTP " + m.status);

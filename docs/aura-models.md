@@ -68,6 +68,13 @@ counts. A key that answers `401` is dropped from the pool until it cools; the ne
 uses the next key. `keyreport.js` owns the selection so the control room and the real
 rotation cannot disagree.
 
+**Live finding (29 Dec 2026):** `/v1/models` ran the Groq list probe with the first bank
+key and Groq answered `Invalid API Key`. Public answers still work because Gemini is
+tried first and the NIM lane answers next, so the invalid bank keys were never cooled
+and `/health` kept saying `3/3 live` — that count means "not cooling", not "proven".
+`key-health.js --live` now prints a WARN line for this case. The fix needs a valid
+`AI_KEY_PRIMARY` / `AI_KEY_BACKUP` value on Render (or remove the bad values).
+
 **Measured 14 Dec 2026:** 3 keys, 3 live, 0 dead; `search: "tavily"`; vision models
 `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`;
 `/v1/capabilities` 7/7 live.
