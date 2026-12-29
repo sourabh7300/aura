@@ -39,8 +39,10 @@ node aura-backend/roster.test.js
 ```
 
 Reading the answer: `"checked": false` means the probe did not run in that process (cold
-start, or a missing key) — not that everything is dead. `"retired": []` with
-`"checked": true` is the green line you want.
+start, or a missing key) — not that everything is dead. The lane `note` now names the
+cause (`provider probe failed: HTTP 401 …`, with any `gsk_` text redacted), and
+`key-health.js --live` prints that note. `"retired": []` with `"checked": true` is
+the green line you want.
 
 **First live run (14 Dec 2026, after the route went out).** It found two real dead ids,
 so it was worth building:

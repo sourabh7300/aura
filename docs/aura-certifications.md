@@ -71,7 +71,7 @@ when the form asks for evidence:
 | Security policy and private report | `SECURITY.md`; email reply within 72 hours |
 | Licence | `LICENSE` (MIT) |
 | Public repository | `https://github.com/sourabh7300/aura` |
-| Tests | `node verify.js` (133 checks); CI workflow `.github/workflows/ci.yml` |
+| Tests | `node verify.js` (138 checks); CI workflow `.github/workflows/ci.yml` |
 | Build steps | `CONTRIBUTING.md` build block (`tools/splice-pages.js`, `tools/inject.js`, `syntax-check.js`, `sync-standalone.js`) |
 | Release notes | `docs/aura-v1.0-release-notes.md`; GitHub tag `v1.0` |
 | Known limits | `README.md` and `docs/aura-v1.0-release-notes.md` limits section |

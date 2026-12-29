@@ -37,7 +37,7 @@ Use GitHub Issues: <https://github.com/sourabh7300/aura/issues>. Include:
    node syntax-check.js
    node sync-standalone.js
    node mobile.test.js              # if you changed mobile.html
-   node verify.js                   # full gate: 133 checks (about 2.5 minutes)
+   node verify.js                   # full gate: 138 checks (about 2.5 minutes)
    ```
 
 5. If you changed `mobile.html`, also run:
