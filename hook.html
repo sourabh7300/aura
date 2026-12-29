@@ -3137,7 +3137,11 @@ function makeQR(text) {
         "font:13px/1.45 Inter,system-ui,sans-serif;display:none";
       document.body.appendChild(b);
     }
-    b.innerHTML = '<b style="display:block;margin-bottom:4px">' + title + '</b><div style="color:#a9bccd;margin-bottom:8px">' + body + '</div>';
+    /* build nodes with textContent: a mesh peer's device name is not trusted HTML */
+    b.textContent = '';
+    var bt = document.createElement('b'); bt.style.cssText = 'display:block;margin-bottom:4px'; bt.textContent = String(title || '');
+    var bd = document.createElement('div'); bd.style.cssText = 'color:#a9bccd;margin-bottom:8px'; bd.textContent = String(body || '');
+    b.appendChild(bt); b.appendChild(bd);
     if(btn){
       var ok = document.createElement("button"); ok.textContent = btn;
       ok.style.cssText = "padding:7px 12px;border-radius:9px;border:0;background:linear-gradient(135deg,#48c8ff,#2f7bff);color:#04121f;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer";
@@ -9805,10 +9809,12 @@ function makeQR(text) {
     }
     place();
     if(!state){ chip.style.display = "none"; return; }
-    chip.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:' +
-      (state === "awake" ? "#5cf0a8" : state === "off" ? "#ff8f8f" : "#48c8ff") +
-      ';box-shadow:0 0 8px ' + (state === "awake" ? "#5cf0a8" : "#48c8ff") + '"></span>' +
-      '<span>' + text + '</span>';
+    chip.textContent = '';
+    var dot = document.createElement('span');
+    var col = state === "awake" ? "#5cf0a8" : state === "off" ? "#ff8f8f" : "#48c8ff";
+    dot.style.cssText = 'width:6px;height:6px;border-radius:50%;background:' + col + ';box-shadow:0 0 8px ' + (state === "awake" ? "#5cf0a8" : "#48c8ff");
+    var lbl = document.createElement('span'); lbl.textContent = String(text || '');
+    chip.appendChild(dot); chip.appendChild(lbl);
     chip.style.display = "inline-flex";
   }
   /* sit just above the composer card whatever its height is */
