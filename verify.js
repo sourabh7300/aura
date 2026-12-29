@@ -79,6 +79,7 @@ const SUITES = [
   { name: "backend · identity", cwd: BACKEND, file: "identity.test.js" },
   { name: "backend · capabilities", cwd: BACKEND, file: "capabilities.test.js" },
   { name: "backend · roster", cwd: BACKEND, file: "roster.test.js" },
+  { name: "backend · nim-models", cwd: BACKEND, file: "nim-models.test.js" },
   { name: "backend · scorecard", cwd: BACKEND, file: "scorecard.test.js" },
   { name: "backend · metrics", cwd: BACKEND, file: "metrics.test.js" },
   { name: "backend · benchmark", cwd: BACKEND, file: "benchmark.js" },

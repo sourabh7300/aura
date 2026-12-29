@@ -28,8 +28,8 @@ was a way to *see* the drift.
 
 - `aura-backend/roster.js` — pure comparison. Three states, never two: live, **retired**,
   and **not checked** (an empty probe must not slander a working model).
-- `GET /v1/models` — public, names only. Compares `PUBLIC_MODELS` and `VISION_MODELS` with
-  the account's own list and names the retired ids.
+- `GET /v1/models` — public, names only. Compares `PUBLIC_MODELS`, `VISION_MODELS` and
+  `NIM_MODELS` with the account's own list and names the retired ids.
 - `aura-backend/roster.test.js` — 15 checks, no network, no key. Suite `backend · roster`
   in `verify.js`.
 
@@ -86,9 +86,31 @@ counted as a reserve.
 4. If a lane is off, `/v1/capabilities` names the missing variable. Fix the variable, not
    the message.
 
-## 5. What is not built
+## 5. NIM ladder after the 29 Dec 2026 retirement
 
-- No automatic alert when a model is retired; the route has to be read.
+NVIDIA returned HTTP 410 for `nvidia/nemotron-3-super-120b-a12b`, while `server.js`
+still shipped it in five fallback lists. The public NIM catalogue
+(`https://integrate.api.nvidia.com/v1/models`, no key needed) lists these chat ids today:
+`nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`,
+`nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-bolt-e4b`,
+`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `nvidia/nemotron-3.5-decision-8b`,
+`qwen/qwen4-35b-a3b`, `z-ai/glm-5.3-flash`.
+
+- `NIM_MODELS` in `server.js` is now the only NIM ladder. It replaces the dead id with
+  `nvidia/nemotron-3.5-super-vl-120b-a12b`, and the env names `NIM_MODEL_FAST`,
+  `NIM_MODEL_BACKUP`, `NIM_MODEL_FLAGSHIP` can override each slot.
+- The squad brain loop now sends `chat_template_kwargs: { thinking: false }` (plain retry
+  on 400) like the chat lanes, so a reasoning model no longer returns an empty `content`
+  at cap 1200.
+- `nimModels()` caches the provider list for an hour; `/v1/models` publishes a `nim` lane,
+  and `tools/key-health.js --live` prints its live/retired counts and warns on retired ids.
+- `aura-backend/nim-models.test.js` (offline, no key) guards the ladder, the flag and both
+  readers. Suite `backend · nim-models` in `verify.js`, also run by CI.
+
+## 6. What is not built
+
+- No push alert when a model is retired; `key-health.js --live` (daily audit) warns, and
+  `/v1/models` has to be read.
 - `FALLBACK_MODELS` in `claude.js` is still a hand-written list, and it cannot be checked
   from here while the key is unscoped. Two of its three ids (`claude-3-7-sonnet-latest`,
   `claude-3-5-sonnet-latest`) are old names; the first entry `claude-sonnet-4-5` is the

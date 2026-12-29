@@ -207,8 +207,12 @@ async function liveCheck() {
     if (m.ok && m.body) {
       const v = m.body.lanes && m.body.lanes.vision;
       const a = m.body.lanes && m.body.lanes.answer;
-      console.log("  models: vision " + (v && v.checked ? (v.live.length + " live, " + v.retired.length + " retired") : "not checked") + " · answer " + (a && a.checked ? (a.live.length + " live, " + a.retired.length + " retired") : "provider list not available"));
+      const n = m.body.lanes && m.body.lanes.nim;
+      const laneText = x => (x && x.checked ? (x.live.length + " live, " + x.retired.length + " retired") : "not checked");
+      console.log("  models: vision " + laneText(v) + " · answer " + (a && a.checked ? laneText(a) : "provider list not available") + " · nim " + laneText(n));
       if (v && v.retired && v.retired.length) { console.log("  FAIL vision model list has retired ids: " + v.retired.join(", ")); fail++; }
+      if (a && a.retired && a.retired.length) { console.log("  WARN answer model list has retired ids: " + a.retired.join(", ")); warn++; }
+      if (n && n.retired && n.retired.length) { console.log("  WARN nim model list has retired ids: " + n.retired.join(", ")); warn++; }
     } else {
       console.log("  FAIL /v1/models · HTTP " + m.status);
       fail++;

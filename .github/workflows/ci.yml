@@ -62,6 +62,10 @@ jobs:
           node aura-backend/origins.test.js
       - name: "Backend regression — answer freshness rules"
         run: node aura-backend/freshness.test.js
+      - name: "Backend regression — model roster and NIM ladder (offline, no keys)"
+        run: |
+          node aura-backend/roster.test.js
+          node aura-backend/nim-models.test.js
       - name: "Backend regression — control room"
         run: node aura-backend/admin.test.js
       - name: "Backend regression — bot desk (offline, no keys)"
