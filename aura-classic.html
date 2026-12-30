@@ -4557,7 +4557,7 @@ function pushSys(t){
 }
 function msgTag(){return (PERSONAS[persona()]||PERSONAS.aura).name+" ▸"}
 /* ---------------- markdown renderer (ChatGPT-style rich answers) ---------------- */
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function renderMD(t){
   if(!t)return"";
   const blocks=[];
@@ -4586,7 +4586,7 @@ function renderMD(t){
     const seg=m.replace(/^\s*(?:<br>)*\s*SOURCES?:\s*/i,"");
     const raw=seg.split(/(?:<br>\s*)+|\n+/).map(x=>x.replace(/^\s*(?:<br>)+|\s+$/g,""));
     const items=[];
-    raw.forEach(x=>{const bare=x.replace(/<[^>]+>/g,"").trim();if(/^https?:\/\//.test(bare)&&items.length){items[items.length-1]+=" — "+x.trim()}else if(x&&bare.length>3)items.push(x)});
+    raw.forEach(x=>{const bare=x.replace(/<script[\s\S]*?<\/script[^>]*>/gi,"").replace(/<[^>]*>?/g,"").replace(/[<>]/g,"").trim();if(/^https?:\/\//.test(bare)&&items.length){items[items.length-1]+=" — "+x.trim()}else if(x&&bare.length>3)items.push(x)});
     if(!items.length)return "";
     const chips=items.map(function(it,i){
       const mm=it.match(/\[(\d+)\]\s*(.*)/);
@@ -4595,9 +4595,9 @@ function renderMD(t){
       let host="";
       if(um){host=um[1].replace(/^https?:\/\//,"").replace(/\/$/,"");const dn=host.split("/")[0].replace(/^www\./,"");label=label.replace(um[1],"").replace(/—\s*$/,"").replace(/\s{2,}/g," ").trim()||dn;host=dn}
       else{const hm=label.match(/\b([a-z0-9-]+\.(?:com|org|net|io|ai|dev|news|gov|edu)(?:\.in)?)\b/i);if(hm)host=hm[1]}
-      const href=um?um[1]:(lastSrc&&/^https?:/.test(lastSrc)?lastSrc:null);
-      const inner='<span class="srcn">'+num+'</span><span class="srct">'+label+'</span>'+(host?'<span class="srch">'+host+'</span>':'');
-      return href?'<a class="src-card" href="'+href+'" target="_blank" rel="noopener">'+inner+'</a>':'<span class="src-card">'+inner+'</span>';
+      let href=um?um[1]:(lastSrc&&/^https?:/.test(lastSrc)?lastSrc:null);if(href){try{const hu=new URL(href);if(hu.protocol!=="http:"&&hu.protocol!=="https:")href=null}catch(e){href=null}}
+      const inner='<span class="srcn">'+esc(num)+'</span><span class="srct">'+esc(label)+'</span>'+(host?'<span class="srch">'+esc(host)+'</span>':'');
+      return href?'<a class="src-card" href="'+esc(href)+'" target="_blank" rel="noopener">'+inner+'</a>':'<span class="src-card">'+inner+'</span>';
     }).join("");
     return '<div class="srcbox"><div class="srcbox-t">🔗 SOURCES</div><div class="srcgrid">'+chips+'</div></div>';
   });
@@ -4699,7 +4699,7 @@ async function newsBrief(){
     let items=[...txt.matchAll(/^#{1,4}\s*\[([^\]]{15,220})\]\(https?:\/\/news\.google\.com/gm)].map(m=>m[1].trim());
     if(items.length<3){
       items=[...txt.matchAll(/<title>([\s\S]*?)<\/title>/g)].slice(1,8).map(m=>
-        m[1].replace(/<!\[CDATA\[|\]\]>/g,"").replace(/&amp;/g,"&").replace(/&apos;/g,"'").replace(/&quot;/g,'"').replace(/ - [^-]+$/,"")
+        m[1].replace(/<!\[CDATA\[|\]\]>/g,"").replace(/&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/ - [^-]+$/,"")
       ).filter(t=>t&&!/^News/i.test(t));
     }
     items=[...new Set(items)].slice(0,7).filter(Boolean);
@@ -6192,7 +6192,7 @@ window.AuraDocs=(function(){
     }
     if(!raw)throw new Error("word/document.xml not found — is this really a .docx?");
     return raw.replace(/<w:tab[^>]*\/>/g," ").replace(/<w:br[^>]*\/>/g,"\n").replace(/<\/w:p>/g,"\n").replace(/<[^>]+>/g,"")
-      .replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"\"").replace(/&#39;/g,"'")
+      .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"\"").replace(/&#39;/g,"'").replace(/&amp;/g,"&")
       .replace(/[ \t\u00a0]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
   }
   /* server memory: the same upload is indexed server-side so answers follow the
@@ -6292,7 +6292,7 @@ window.AuraDocs=(function(){
     }
     inp.click();
   }
-  function esc2(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function esc2(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
   function modal(){
     const old=document.getElementById("docsMenu");if(old)old.remove();
     const ov=document.createElement("div");ov.id="docsMenu";
@@ -8677,7 +8677,7 @@ async function gatherEvidence(term){
     (async()=>{try{const hits=await wikiCandidates(term);for(const h of hits.slice(0,2)){try{return{k:"Wikipedia",title:h.title,extract:(await wikiSummary(h.title)).extract,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(h.title.replace(/ /g,"_"))}}catch(e){}}}catch(e){}return null})(),
     (async()=>null)(), /* DDG lane retired — no CORS header, see ddgAnswer() */
     (async()=>{try{const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&exchars=2200&redirects=1&format=json&origin=*&titles="+encodeURIComponent(term),{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;const d=await r.json();const p=Object.values(d.query.pages)[0];const ex=(p.extract||"").trim();if(ex.length<80)throw 0;return{k:"Wikipedia (expanded)",title:p.title,extract:ex,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))}}catch(e){}return null})(),
-    (async()=>{try{const r=await fetch("https://en.wiktionary.org/api/rest_v1/page/definition/"+encodeURIComponent(term.split(/\s+/).pop()),{signal:AbortSignal.timeout(7000)});if(!r.ok)throw 0;const d=await r.json();const en=d.en&&d.en[0];const def=en&&((en.definitions||[])[0]||{}).definition;if(!def)throw 0;return{k:"Wiktionary",title:term,extract:def.replace(/<[^>]+>/g,"")}}catch(e){}return null})()
+    (async()=>{try{const r=await fetch("https://en.wiktionary.org/api/rest_v1/page/definition/"+encodeURIComponent(term.split(/\s+/).pop()),{signal:AbortSignal.timeout(7000)});if(!r.ok)throw 0;const d=await r.json();const en=d.en&&d.en[0];const def=en&&((en.definitions||[])[0]||{}).definition;if(!def)throw 0;return{k:"Wiktionary",title:term,extract:def.replace(/<script[\s\S]*?<\/script[^>]*>/gi,"").replace(/<[^>]*>?/g,"").replace(/[<>]/g,"")}}catch(e){}return null})()
   ];
   const res=await Promise.allSettled(jobs);
   /* dedupe: sources that repeat each other add nothing to the reasoning */
@@ -10284,13 +10284,13 @@ const AuraMeshNode=(function(){
     ov.id="meshNodeSheet";
     ov.innerHTML='<div class="card"><h3>📡 MESH NODE</h3>'+
       '<div class="row"><span>status</span><b>'+(status==="live"?"live":(status==="closed"?"mesh closed":"offline/retrying"))+'</b></div>'+
-      '<div class="row"><span>mesh code</span><b>'+code+'</b></div>'+
-      '<div class="row"><span>device</span><b>'+__meshDeviceName()+'</b></div>'+
-      '<div class="row"><span>node id</span><b>'+__meshNodeId()+'</b></div>'+
+      '<div class="row"><span>mesh code</span><b>'+esc(code)+'</b></div>'+
+      '<div class="row"><span>device</span><b>'+esc(__meshDeviceName())+'</b></div>'+
+      '<div class="row"><span>node id</span><b>'+esc(__meshNodeId())+'</b></div>'+
       '<div class="row"><span>relay</span><b>'+(rtt?rtt+" ms":"—")+'</b></div>'+
       '<div class="row"><span>peers</span><b>'+peers+'</b></div>'+
       '<div class="row"><span>commands run</span><b>'+ran+'</b></div>'+
-      (lastErr?'<div class="row err"><span>last</span><b>'+String(lastErr).replace(/[<>]/g,"").slice(0,70)+'</b></div>':"")+
+      (lastErr?'<div class="row err"><span>last</span><b>'+esc(String(lastErr).slice(0,70))+'</b></div>':"")+
       '<div class="btns"><button id="mnsClose" class="b2">Close</button><button id="mnsOff" class="b1">DISCONNECT</button></div>'+
       '<div class="hint">This device stays joined until you press DISCONNECT.</div></div>';
     document.body.appendChild(ov);
@@ -10470,13 +10470,13 @@ const AuraMeshOwner=(function(){
     const j=await __meshFetch("/v1/mesh/command",{code,nodeId:nodeId||"all",cmd,arg});
     return j;
   }
-  function esc(s){return String(s==null?"":s).replace(/[<>]/g,"")}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
   function ago(ms){const s=Math.round((ms||0)/1000);return s<60?s+"s":Math.round(s/60)+"m"}
   function statusLine(){
     const live=devices.filter(d=>d.fresh).length;
     return '<div class="st '+(armed?'on':'')+'"><span class="dot"></span>'+
       (armed?"CONNECTED":"DISCONNECTED")+" · "+live+"/"+devices.length+" live"+
-      (rtt?" · relay "+rtt+"ms":"")+(code?" · "+code:"")+'</div>';
+      (rtt?" · relay "+rtt+"ms":"")+(code?" · "+esc(code):"")+'</div>';
   }
   function devList(){
     if(!devices.length)return '<div style="opacity:.6;font-size:11.5px;margin:8px 0">No device joined yet — tap <b>show QR</b> and scan it with your phone, or send yourself the link.</div>';
@@ -10531,7 +10531,7 @@ const AuraMeshOwner=(function(){
       if(!stBox)return;
       stBox.innerHTML=statusLine();
       codeBox.innerHTML=code
-        ? '<div class="code">'+code+'</div><div style="text-align:center;margin-bottom:6px">'+
+        ? '<div class="code">'+esc(code)+'</div><div style="text-align:center;margin-bottom:6px">'+
           '<button class="btn" id="mxCopy">copy code</button>'+
           '<button class="btn" id="mxLink">copy link</button>'+
           '<button class="btn" id="mxQr">'+(qrOn?'hide QR':'show QR')+'</button>'+
@@ -11825,7 +11825,7 @@ function edSync(rebuild){
     const upto=ed.value.slice(0,ed.selectionStart).split("\n");
     caret.textContent="ln "+upto.length+", col "+(upto[upto.length-1].length+1)
   }
-  if(sl){const lang=document.getElementById("codeLang").value;sl.innerHTML="<b>"+lang+"</b>"}
+  if(sl){const lang=document.getElementById("codeLang").value;sl.textContent=lang}
 }
 function edIndent(ed){
   const s=ed.selectionStart,e=ed.selectionEnd,v=ed.value;
@@ -12171,7 +12171,7 @@ async function webResearch(q){
   try{const r=await fetch("https://r.jina.ai/https://html.duckduckgo.com/html/?q="+encodeURIComponent(q.slice(0,220)),{signal:AbortSignal.timeout(14000)});
     const t=await r.text();
     const re=/##\s*\[([^\]]{8,150})\]\((https?:\/\/[^)\s]+)\)/g;let m2;
-    while((m2=re.exec(t))&&out.hits.length<5){let u=m2[2];try{u=decodeURIComponent((u.match(/uddg=([^&]+)/)||[])[1]||u)}catch(e){}if(/^https?:\/\//.test(u)&&!u.includes("duckduckgo.com"))out.hits.push({t:m2[1].trim(),u})}}catch(e){}
+    while((m2=re.exec(t))&&out.hits.length<5){let u=m2[2];try{u=decodeURIComponent((u.match(/uddg=([^&]+)/)||[])[1]||u)}catch(e){}if(/^https?:\/\//.test(u)){try{const uh=new URL(u).hostname.toLowerCase();if(uh!=="duckduckgo.com"&&!uh.endsWith(".duckduckgo.com"))out.hits.push({t:m2[1].trim(),u})}catch(e){}}}}catch(e){}
   if(out.hits.length){
     try{const pr=await fetch("https://r.jina.ai/"+out.hits[0].u,{signal:AbortSignal.timeout(14000)});
       const pt=await pr.text();out.txt=pt.replace(/^Title:.*\n/m,"").replace(/^URL Source:.*\n/m,"").replace(/Markdown Content:/,"").replace(/!\[[^\]]*\]\([^)]*\)/g," ").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\n{2,}/g,"\n").slice(0,3500)}catch(e){}}
@@ -12718,7 +12718,7 @@ const AuraAuth = (function(){
       const curId = localStorage.getItem("aura_current_user_id") || "";
       let cur = users.find(function(x){ return x.id === curId; });
       if(!cur){
-        cur = { id: "u_" + ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "" + Math.floor(Math.random() * 999))), name: name, role: "user", created: Date.now() };
+        cur = { id: "u_" + ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "" + (Math.floor(performance.now() * 1000) % 999))), name: name, role: "user", created: Date.now() };
         users.push(cur);
         localStorage.setItem("aura_current_user_id", cur.id);
       }else if(String(cur.name || "").toLowerCase() !== name.toLowerCase()){
@@ -12906,7 +12906,7 @@ const AuraAuth = (function(){
               /* keep any previously verified role — wiping it here made every SHIP
                  button silently die after a page reload until this fix */
               const __prev=(function(){try{return JSON.parse(localStorage.getItem(FB_LIVE_KEY)||"null")}catch(e){return null}})()||{};
-              localStorage.setItem(FB_LIVE_KEY, JSON.stringify({uid:u.uid, email:u.email||"", phone:u.phoneNumber||"", name:accountNameOf(u), tok:tok, role:__prev.role, ts:Date.now()}));
+              localStorage.setItem(FB_LIVE_KEY, JSON.stringify({uid:u.uid, email:u.email||"", phone:u.phoneNumber?("•••• "+String(u.phoneNumber).replace(/\D/g,"").slice(-4)):"", name:accountNameOf(u), tok:tok, role:__prev.role, ts:Date.now()}));
               /* the account — not the device — decides the name and the greeting */
               try{ adoptAccountName(accountNameOf(u), u.uid); }catch(e){}
               try{ AuraAuth.refreshRole(); }catch(e){}
@@ -13161,7 +13161,7 @@ const AuraAuth = (function(){
       if(now - rl.window >= 10 * 60 * 1000){ rl.window = now; rl.n = 0; }
       rl.n++;
       localStorage.setItem("aura_otp_rate", JSON.stringify(rl));
-      otp = String(Math.floor(100000 + Math.random() * 900000));
+      const __ob = new Uint32Array(1); crypto.getRandomValues(__ob); otp = String(100000 + (__ob[0] % 900000));
       otpExp = Date.now() + 5 * 60 * 1000;
       otpElevate = !!(isMail && isPhone) && email === ADMIN_IDENTITY.email && phone === ADMIN_IDENTITY.phone;
       window.__otpTries = 0;
@@ -13229,7 +13229,7 @@ const AuraAuth = (function(){
       let u = forceNew ? null : users.find(function(x){ return x.name.toLowerCase() === name.toLowerCase(); });
       if(!u){
         const uid = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID()
-          : ('u_' + (Date.now() * 1000 + Math.floor(Math.random() * 1000)));
+          : ('u_' + Date.now().toString(36) + Math.floor(performance.now() * 1000).toString(36));
         u = { id: uid, name: name, role: 'user', created: Date.now() };
         users.push(u);
         localStorage.setItem("aura_users_registry", JSON.stringify(users));
@@ -13754,7 +13754,7 @@ document.addEventListener("DOMContentLoaded",function(){
     ["kratos","erlang","arthur","phoenix"].forEach(function(id){if(!Array.isArray(S.chats[id]))S.chats[id]=[]});
     function save(){try{localStorage.setItem(KEY,JSON.stringify({who:S.who,chats:S.chats,orders:S.orders.slice(-40),sweep:S.sweep,world:S.world,learned:S.learned.slice(-30),staged:S.staged,shift:S.shift,pins:S.pins||{},follow:S.follow||{}}))}catch(e){}}
     function isAdmin(){try{return typeof AuraAuth!=="undefined"&&AuraAuth.isAdmin()}catch(e){return false}}
-    function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+    function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
     function ago(t){const m=Math.max(0,Math.round((Date.now()-(t||0))/60000));return m<1?"just now":m+" min ago"}
     /* TRAINING DATABASE — the squad's Mythos-class playbook (code-embedded, always current;
        PHOENIX persists learned lessons + world stamps alongside it in localStorage). */
@@ -14333,7 +14333,7 @@ document.addEventListener("DOMContentLoaded",function(){
     }
     function autoBase(){try{return backendUrl()}catch(e){return ""}}
     function autoAgo(ts){if(!ts)return "never";const m=Math.round((Date.now()-ts)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
-    function autoEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+    function autoEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
     /* SQUAD-LANE TIMEOUT (owner's report 22 Oct 2026: "✗ signal timed out" + panel
        UNREACHABLE): the old 60 s fetch window kept dying on Render's free-tier cold
        start (~50 s before the first byte) and on long lanes — the page aborted the
@@ -15379,7 +15379,7 @@ counters live) + an exact recovery line: no-session → sign-in pending; stale s
     }
     suStatus.textContent="building — running her patch against a live copy of this page…";
     let src="<!doctype html>"+document.documentElement.outerHTML
-      .replace(/<script[^>]*>[\s\S]*?<\/script>/g,function(m){return /src=/.test(m)?m:"<script>/* disabled in sandbox */<\/script>"});
+      .replace(/<script[^>]*>[\s\S]*?<\/script\s*>/gi,function(m){return /src=/.test(m)?m:"<script>/* disabled in sandbox */<\/script>"});
     const li=src.lastIndexOf("</body>");
     if(li<0){suStatus.textContent="build failed: page structure unreadable";suBuildBtn.disabled=false;return}
     src=src.slice(0,li)+"<script>(function(){var api={css:function(t){var s=document.createElement('style');s.setAttribute('data-aura-su','1');s.textContent=t;document.head.appendChild(s)},html:function(sel,pos,h){var t=document.querySelector(sel);if(!t)throw new Error('no element: '+sel);t.insertAdjacentHTML(pos||'beforeend',h)},js:function(c){(new Function(c))()},note:function(n){}};var doc=document;try{"+suState.patch.replace(/\\u0000/g,"")+"}catch(e){document.title='PATCH ERROR: '+e.message}document.title+=' · SU OK'})();<\/script>"+src.slice(li);
