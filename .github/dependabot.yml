@@ -19,6 +19,11 @@ updates:
     groups:
       root-npm:
         patterns: ["*"]
+    # Capacitor majors (7 → 9) need a native Android/iOS migration and cannot be
+    # proven by CI; bump them by hand in a tested migration instead of a PR.
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "npm"
     directory: "/aura-backend"
     schedule:
