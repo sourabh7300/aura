@@ -48,7 +48,7 @@ async function main() {
   let pass = 0, fail = 0;
   const check = (name, ok, detail) => {
     if (ok) { pass++; console.log("  ok " + name); }
-    else { fail++; console.log("  FAIL " + name + (detail !== undefined ? " — " + JSON.stringify(detail) : "")); }
+    else { fail++; console.log("  FAIL " + name); }
   };
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aura-bridge-"));

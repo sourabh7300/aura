@@ -69,7 +69,7 @@ suite("CURRENCY_Q + currencyMetaReply precision pair", () => {
    (settings rendered raw, no brains): regex-extracted engines still "passed" because
    they compile in isolation. Every script block must parse as a whole. */
 suite("aura.html script blocks parse (whole-app gate)", () => {
-  const blocks = [...src.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  const blocks = [...src.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].filter(m => !m[0].startsWith("<script src"));
   ok("page has script blocks", blocks.length >= 2);
   blocks.forEach((m, i) => {
     try { new Function(m[1]); ok("script block #" + (i + 1) + " parses", true); }

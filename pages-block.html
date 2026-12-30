@@ -423,7 +423,7 @@
         '<div class="card2"><h4>Most answers</h4><div class="log" id="auraAdTop" style="height:210px"></div></div></div>';
       while(tpl.firstChild) page.appendChild(tpl.firstChild);
       var room = page.querySelector("#auraAdRoom");
-      if(room) room.href = roomHref();
+      if(room) room.setAttribute("href", roomHref());
       page.querySelector("#auraAdRefresh").onclick = function(){ adminLoad(true); };
     }
     return page;

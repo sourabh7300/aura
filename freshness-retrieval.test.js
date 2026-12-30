@@ -28,8 +28,8 @@ ok("an identity ask gets a plain news phrasing", F.variants("who is the current 
 ok("variants are unique and capped", F.variants("latest python version").length <= 3);
 
 console.log("\nfreshness: the official home ranks first");
-ok("python.org is the official domain for python", F.officialDomains("latest python version").includes("python.org"));
-ok("nodejs.org for node", F.officialDomains("latest node lts").includes("nodejs.org"));
+ok("python.org is the official domain for python", F.officialDomains("latest python version").some(d => d === "python.org"));
+ok("nodejs.org for node", F.officialDomains("latest node lts").some(d => d === "nodejs.org"));
 ok("an unknown product has no official domain", F.officialDomains("best lunch box").length === 0);
 
 console.log("\nfreshness: results are ranked newest and official first");
@@ -38,8 +38,9 @@ const ranked = F.rank("latest python version", [
   { title: "Download Python | Python.org", snippet: "Download the latest version of Python. Download Python 3.15.2.", url: "https://www.python.org/downloads/", date: "2026-06-10" },
   { title: "Python 3.13.7 released", snippet: "August 14, 2025, the newest stable version of Python is 3.13.7.", url: "https://news.example/py", date: "2025-08-14" },
 ]);
-ok("python.org is the first result", ranked[0].url.includes("python.org"));
-ok("the placeholder page is demoted", ranked[ranked.length - 1].url.includes("seo.example"));
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+ok("python.org is the first result", hostOf(ranked[0].url) === "python.org");
+ok("the placeholder page is demoted", hostOf(ranked[ranked.length - 1].url) === "seo.example");
 
 console.log("\nfreshness: a result set must carry the slot");
 const good = [

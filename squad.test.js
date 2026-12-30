@@ -657,7 +657,7 @@ suite("Autopilot — browser extension (MV3 watch)", () => {
   try { pop = fs.readFileSync(path.join(__dirname, "extension", "popup.html"), "utf8"); } catch (e) {}
   if (!man) { skipSuite("  [extension/manifest.json missing]"); return; }
   ok("manifest is MV3 with the permissions it needs", man.manifest_version === 3 && ["alarms", "notifications", "storage"].every(p => man.permissions.includes(p)));
-  ok("it only talks to its own backend origin", Array.isArray(man.host_permissions) && man.host_permissions.every(h => h.indexOf("aura-backend-jomj.onrender.com") >= 0));
+  ok("it only talks to its own backend origin", Array.isArray(man.host_permissions) && man.host_permissions.every(h => { try { return new URL(h.replace(/\*$/, "")).hostname === "aura-backend-jomj.onrender.com"; } catch (e) { return false; } }));
   ok("background watches the public heartbeat (no admin lane)", bg.indexOf("/v1/squad/beat") >= 0 && bg.indexOf("/v1/squad/state") < 0 && bg.indexOf("/v1/squad/publish") < 0);
   ok("badge + notifications are driven by real counters", /setBadgeText/.test(bg) && /missionsDone/.test(bg) && /notifications\.create/.test(bg) && /publish queue/i.test(bg));
   ok("popup shows cycles, missions, publishes and the batch", /id="cycles"/.test(pop) && /id="missions"/.test(pop) && /id="publishes"/.test(pop) && /id="batch"/.test(pop));
