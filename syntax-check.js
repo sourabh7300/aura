@@ -1,7 +1,7 @@
 /* parse-check: extract every inline <script> block and compile it (no execution) */
 const fs = require('fs');
 const vm = require('vm');
-const re = /<script([^>]*)>([\s\S]*?)<\/script>/g;
+const re = /<script([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 let m, i = 0, bad = 0;
 for (const file of ['aura.html', 'mobile.html']) {
   const full = __dirname + '/' + file;

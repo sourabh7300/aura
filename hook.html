@@ -121,12 +121,23 @@ window.__auraSoftReload = function(url){ return window.__auraReloadOnce(url); };
     }catch(e){}
   })();
 
+  /* a non-predictable id: crypto first, time only as the last resort */
+  function auraRndId(len){
+    try{
+      if(window.crypto && crypto.getRandomValues){
+        var a = new Uint8Array(len || 6); crypto.getRandomValues(a);
+        var s = ""; for(var i = 0; i < a.length; i++) s += (a[i] % 36).toString(36);
+        return s;
+      }
+    }catch(e){}
+    return Date.now().toString(36);
+  }
   function owner(){
     try{
       var v = localStorage.getItem("aura_owner_v1");
       if(!v || !/^[A-Za-z0-9_-]{8,64}$/.test(v)){
         v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, "")
-                                                  : ("g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+                                                  : ("g" + Date.now().toString(36) + auraRndId(5));
         localStorage.setItem("aura_owner_v1", v);
       }
       return v;
@@ -135,9 +146,9 @@ window.__auraSoftReload = function(url){ return window.__auraReloadOnce(url); };
   var nodeId = (function(){
     try{
       var v = localStorage.getItem("aura_mesh_node");
-      if(!v){ v = "n" + Math.random().toString(36).slice(2, 10); localStorage.setItem("aura_mesh_node", v); }
+      if(!v){ v = "n" + auraRndId(6); localStorage.setItem("aura_mesh_node", v); }
       return v;
-    }catch(e){ return "n" + Math.random().toString(36).slice(2, 10); }
+    }catch(e){ return "n" + auraRndId(6); }
   })();
   /* one hard mute for everything AURA can make a sound with */
   function auraMuted(){ try{ return localStorage.getItem("aura_sound_off") === "1"; }catch(e){ return false; } }
@@ -4061,7 +4072,7 @@ function makeQR(text) {
       /* repair titles in place — nothing is thrown away */
       chats = chats.filter(function(c){ return c && Array.isArray(c.msgs); }).map(function(c){
         var t = String(c.title || (c.msgs[0] && c.msgs[0].t) || "Chat").slice(0, 48);
-        return { id: c.id || (Date.now() + Math.random()), title: t, msgs: c.msgs, ts: c.ts || c.at || Date.now() };
+        return { id: c.id || (Date.now().toString(36) + auraRndId(4)), title: t, msgs: c.msgs, ts: c.ts || c.at || Date.now() };
       });
       /* nothing here yet? bring the old engine's saved sessions across, so a device that
          chatted on the classic deck still opens with its history instead of a blank list */
@@ -4073,7 +4084,7 @@ function makeQR(text) {
             var m = conv.map(function(x){
               return { r: (x && (x.role === "user" || x.r === "u")) ? "u" : "a", t: String((x && (x.content || x.t)) || "") };
             }).filter(function(x){ return x.t; });
-            return m.length ? { id: s.created || s.at || (Date.now() + Math.random()),
+            return m.length ? { id: s.created || s.at || (Date.now().toString(36) + auraRndId(4)),
               title: String(s.title || m[0].t).slice(0, 48), msgs: m, ts: s.at || Date.now() } : null;
           }).filter(Boolean);
           if(moved.length) chats = moved;

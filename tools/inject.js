@@ -23,7 +23,7 @@ while (h.indexOf(marker) >= 0 && guard++ < 5) {
 
 /* 2 — purge stray copies of the injected modules that are outside the tail */
 const OURS = /AURA VOICE \(wake word\)|AURA MULTIMODAL HUD|AURA SIRI MODE|AURA APP SHELL|AURA MOBILE FIX/;
-h = h.replace(/<script[^>]*>[\s\S]*?<\/script\s*>/gi, function (block) {
+h = h.replace(/<script[^>]*>[\s\S]*?<\/script[^>]*>/gi, function (block) {
   return OURS.test(block) ? '' : block;
 });
 

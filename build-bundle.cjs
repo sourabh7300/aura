@@ -10,7 +10,7 @@ let h = fs.readFileSync('aura.html', 'utf8');
 let jc = 0, sc = 0;
 
 // 1. FIRST extract inline <script> blocks (skipping regex literals inside JS)
-h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (m, attrs, code) => {
+h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi, (m, attrs, code) => {
   if (/\bsrc\s*=/i.test(attrs) || !code.trim()) return m;
   /* A <script type="application/ld+json"> block holds JSON, not JS. It used to be
      extracted to bundle/aura-j-N.js and then failed `new vm.Script(...)` with
@@ -32,7 +32,7 @@ h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (m, attrs, code) => 
 });
 
 // 2. SECOND extract real <style> blocks from remaining HTML (now JS strings are safe!)
-h = h.replace(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi, (m, attrs, css) => {
+h = h.replace(/<style\b([^>]*)>([\s\S]*?)<\/style[^>]*>/gi, (m, attrs, css) => {
   if (!css.trim()) return '';
   sc++;
   const fn = `aura-s-${sc}.css`;
