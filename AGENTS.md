@@ -623,6 +623,20 @@ practice, and explain every small step when the learner is stuck.
   the LF one. Do not hash raw bytes again; publish-all catches it as a false drift. `node aura-backend/check-live-build.js`
   compares that live stamp with this repo and exits 1 on drift; publish-all runs the same
   check after the Render restart. Do not bring back a typed build string.
+- **Runtime files are not source (31 Dec 2026).** `source-stamp.js` exports
+  `RUNTIME_ONLY` (`study-memory.json`) and `isSource()`. `fileList()` hashes only
+  `isSource()` files, and `publish-all.js` + `deploy.js` copy through the same rule, so
+  the learner's practice history is never hashed into the stamp and never mirrored.
+  An older mirror that had pushed `aura-backend/study-memory.json` into the portfolio
+  repo removes it on the next mirror. Without this the stamp drifted on every host
+  whenever a learner answered a poll, even with no code change.
+- **firebase-admin 14 is modular (31 Dec 2026).** v14 removed `credential`, `auth` and
+  `firestore` from the package root. `fbInit()` in `server.js` accepts both shapes:
+  `cert()` + `initializeApp()` from the root, then `auth()` / `firestore()` when they
+  exist (v12 and the test stubs) or `getAuth()` / `getFirestore()` / `FieldValue` from
+  `firebase-admin/auth` and `firebase-admin/firestore` (v14). `demo-route.test.js` boots
+  the real server with a generated service key and fails if `/health` says
+  `accounts: package-missing` instead of `online`.
 - `aura-backend/benchmark.js` prints one score for the product layer: 25 frozen cases
   from real failures, in five areas (identity, script, grounding, evidence gate, memory).
   No key, no network. It exits 1 below 90%, so it is a regression gate
