@@ -92,7 +92,7 @@ Notes before submitting:
 | File | Why |
 |---|---|
 | `.github/workflows/scorecard.yml` | OpenSSF Scorecard run + public badge |
-| `.github/dependabot.yml` | Weekly GitHub Actions and npm update PRs (raises the Scorecard dependency check) |
+| `.github/dependabot.yml` | Keeps the Scorecard dependency check; update PRs are paused (`open-pull-requests-limit: 0`) so Dependabot sends no mail — bumps are done by hand |
 | `CONTRIBUTING.md` | Contribution process, local build, test and PR rules |
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1, private reporting contact |
 | `docs/aura-certifications.md` | This page: what is earned, automatic, or pending |

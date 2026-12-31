@@ -1,13 +1,16 @@
 version: 2
-# Keep GitHub Actions pins and npm dependencies patched. Scorecard checks this.
-# Updates are grouped and capped so one weekly PR per ecosystem arrives instead of
-# a burst of single-package PR emails.
+# PAUSED (31 Dec 2026): Dependabot opened a burst of single-package and group
+# PRs (12-16 in one week) and every open/push/close sent an email. The owner
+# wants no Dependabot mail. The config stays so Scorecard's dependency-update
+# check still passes, but open-pull-requests-limit: 0 stops version-update PRs.
+# Dependencies are bumped by hand in tested commits (for example the glob
+# override to ^15.0.14). Raise the limit to 1 to turn weekly PRs back on.
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 0
     groups:
       actions:
         patterns: ["*"]
@@ -15,7 +18,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 0
     groups:
       root-npm:
         patterns: ["*"]
@@ -28,7 +31,7 @@ updates:
     directory: "/aura-backend"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 0
     groups:
       backend-npm:
         patterns: ["*"]
