@@ -636,7 +636,9 @@ practice, and explain every small step when the learner is stuck.
   exist (v12 and the test stubs) or `getAuth()` / `getFirestore()` / `FieldValue` from
   `firebase-admin/auth` and `firebase-admin/firestore` (v14). `demo-route.test.js` boots
   the real server with a generated service key and fails if `/health` says
-  `accounts: package-missing` instead of `online`.
+  `accounts: package-missing` instead of `online`. `/health` names the failure
+  honestly: `package-missing` only when the module cannot be loaded, `init-failed`
+  when it loads but `initializeApp` / credential setup throws, `online` when ready.
 - `aura-backend/benchmark.js` prints one score for the product layer: 25 frozen cases
   from real failures, in five areas (identity, script, grounding, evidence gate, memory).
   No key, no network. It exits 1 below 90%, so it is a regression gate
