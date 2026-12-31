@@ -47,6 +47,8 @@ jobs:
           work=$(mktemp -d)
           day=$(date -u +%Y-%m-%d)
           repo_build=$(grep -o 'aura-build" content="[a-f0-9]*' aura.html | head -1 | sed 's/.*content="//' || echo unknown)
+          # the backend's own source stamp (source-stamp.js): repo vs the live /health srcBuild
+          repo_src=$(node -e 'try{console.log(require("./aura-backend/source-stamp").stamp())}catch(e){console.log("unknown")}')
 
           live_code=$(curl -s -o "$work/live.html" -w '%{http_code}' -m 60 "https://sourabh7300.github.io/aura/aura.html?cb=$(date -u +%s)" || echo 000)
           live_build=$(grep -o 'aura-build" content="[a-f0-9]*' "$work/live.html" 2>/dev/null | head -1 | sed 's/.*content="//' || echo none)
@@ -72,7 +74,7 @@ jobs:
           # one node pass turns the raw health payload into the facts everything else uses
           node -e '
             const fs = require("fs");
-            const [healthPath, healthCode, file, firebaseCode, firebaseBuild] = process.argv.slice(1);
+            const [healthPath, healthCode, file, firebaseCode, firebaseBuild, repoStamp] = process.argv.slice(1);
             let h = {};
             try { h = JSON.parse(fs.readFileSync(healthPath, "utf8")); } catch (e) {}
             const probe = (h.liveMirror && h.liveMirror.probe) || {};
@@ -96,9 +98,11 @@ jobs:
               squad: clock.running ? "alive/" + clock.everyMinutes + "m" : "down",
               boot: h.bootStage || "?",
               firebase_code: firebaseCode,
-              firebase_build: firebaseBuild
+              firebase_build: firebaseBuild,
+              backend_src: h.srcBuild || "",
+              backend_repo: repoStamp || ""
             }));
-          ' "$work/health.json" "$health_code" "$work/facts.json" "$fb_code" "$fb_build"
+          ' "$work/health.json" "$health_code" "$work/facts.json" "$fb_code" "$fb_build" "$repo_src"
 
           node -e '
             const fs = require("fs");
@@ -116,7 +120,8 @@ jobs:
               " · accounts " + f.accounts +
               " · squad " + f.squad +
               " · mirror " + f.mirror +
-              " · firebase " + (f.firebase_build === repo ? "=build" : f.firebase_build + "(" + f.firebase_code + ")");
+              " · firebase " + (f.firebase_build === repo ? "=build" : f.firebase_build + "(" + f.firebase_code + ")") +
+              " · backend " + (f.backend_repo && f.backend_src === f.backend_repo ? "=build" : (f.backend_src || "none") + "(repo " + (f.backend_repo || "?") + ")");
             const log = "docs/aura-daily.md";
             if (!fs.existsSync(log)) {
               fs.writeFileSync(log, "# AURA — daily audit log\n\nOne true line per day: the build in this repo, the build GitHub Pages serves, the live backend health, the API key bank, the squad clock and the mirror state.\nWritten by `.github/workflows/daily-aura.yml` and committed as the owner, so the record and the contribution graph both stay alive.\n\n");
@@ -181,7 +186,8 @@ jobs:
             try { f = JSON.parse(fs.readFileSync("docs/aura-status.json", "utf8")); } catch (e) {}
             const drift = !!f.liveBuild && f.liveBuild !== f.repoBuild;
             const fbDrift = !!f.firebase_build && f.firebase_build !== f.repoBuild;
-            console.log("health", f.health_code, "ok", f.ok, "github", f.github, f.github_check, "claude", !!f.claude, "workspace", !!f.claude_workspace, "crashes", f.crashes, "keys", f.keys_live + "/" + f.keys_total, "mirror", f.mirror, "drift", drift, "firebaseDrift", fbDrift);
+            const beDrift = !!f.backend_repo && f.backend_repo !== "unknown" && f.backend_src !== f.backend_repo;
+            console.log("health", f.health_code, "ok", f.ok, "github", f.github, f.github_check, "claude", !!f.claude, "workspace", !!f.claude_workspace, "crashes", f.crashes, "keys", f.keys_live + "/" + f.keys_total, "mirror", f.mirror, "drift", drift, "firebaseDrift", fbDrift, "backendDrift", beDrift);
             const bad = [];
             const warn = [];
             if (!(f.health_code === "200" && f.ok)) bad.push("backend /health is not ok");
@@ -196,7 +202,7 @@ jobs:
             if (Number(f.keys_live) < 1) bad.push("API key bank is empty");
             if (warn.length) console.log("::warning title=Config gap::" + warn.join("; "));
             if (bad.length) { console.error("::error title=Audit red::" + bad.join("; ")); process.exit(1); }
-            console.log("drift=" + drift + " firebaseDrift=" + fbDrift);
+            console.log("drift=" + drift + " firebaseDrift=" + fbDrift + " backendDrift=" + beDrift);
           ' 2>&1) || gate_fail=1
           echo "$drift"
           if echo "$drift" | grep -q 'drift=true'; then
@@ -204,6 +210,9 @@ jobs:
           fi
           if echo "$drift" | grep -q 'firebaseDrift=true'; then
             echo "::warning title=Firebase copy is behind::aura-live-81185.web.app serves a different build — run node firebase-deploy.js (publish-all.js does it automatically)."
+          fi
+          if echo "$drift" | grep -q 'backendDrift=true'; then
+            echo "::warning title=Live backend is behind::Render reports a different srcBuild than this repo — run node publish-all.js (backend mirror) so the API runs the current code."
           fi
           if [ "$gate_fail" != "0" ]; then
             exit 1

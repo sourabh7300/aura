@@ -697,9 +697,10 @@ suite("Deploy — backend mirror + build marker (real functions)", () => {
   const healthLine = srv3.split("\n").find(l => l.indexOf("res.json({ ok: true, build: BUILD") >= 0) || "";
   ok("server reports BUILD + start time in /health", srv3.indexOf("const BUILD = process.env.AURA_BUILD") >= 0 && healthLine.indexOf("build: BUILD") >= 0 && healthLine.indexOf("started: new Date(") >= 0);
   ok("deploy mirrors from a FRESH clone, not a stale local copy", depSrc.indexOf("git clone --depth 1") >= 0);
-  /* srcBuild is the source-compiled marker (env-proof), so the deploy check accepts
-     it first and falls back to the dashboard build string */
-  ok("deploy verifies the backend build landed", (depSrc.indexOf("(j.srcBuild || j.build) === build") >= 0 || depSrc.indexOf("j.build === build") >= 0) && depSrc.indexOf("Manual Deploy") >= 0);
+  /* srcBuild is the source-stamp hash of the backend bytes (env-proof), so the deploy
+     check compares it with the local stamp; older forms are still accepted */
+  ok("deploy verifies the backend build landed", (depSrc.indexOf("j.srcBuild === wantStamp") >= 0 || depSrc.indexOf("(j.srcBuild || j.build) === build") >= 0 || depSrc.indexOf("j.build === build") >= 0) && depSrc.indexOf("Manual Deploy") >= 0);
+  ok("deploy compares the source stamp, not the old label", depSrc.indexOf("stampMod.stamp()") >= 0 && depSrc.indexOf("wantStamp") >= 0);
   ok("deploy offers a safe dry run", depSrc.indexOf("--dry-run") >= 0);
 });
 
