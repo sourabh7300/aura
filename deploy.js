@@ -33,10 +33,11 @@ const short = bytes => (bytes.length / 1024).toFixed(0) + " KB";
 const md5 = buf => crypto.createHash("md5").update(buf).digest("hex");
 
 const DRY = process.argv.includes("--dry-run"); /* node deploy.js --dry-run → show exactly what would be mirrored, push nothing */
-/* which files make up the backend that Render runs (never dotfiles like .env) */
+/* which files make up the backend that Render runs (never dotfiles like .env, never
+   runtime state like study-memory.json — source-stamp.js owns the one rule) */
+const stampMod = require("./aura-backend/source-stamp");
 function backendFiles() {
-  return fs.readdirSync(path.join(ROOT, "aura-backend"))
-    .filter(f => /\.(js|json)$/.test(f) && !/^\./.test(f) && !/\.log$/.test(f));
+  return fs.readdirSync(path.join(ROOT, "aura-backend")).filter(stampMod.isSource);
 }
 function localBuild() {
   try {
@@ -121,9 +122,14 @@ if (require.main !== module) {
       fs.copyFileSync(path.join(ROOT, "aura-backend", f), path.join(tmp, "aura-backend", f));
       copied.push(f);
     }
-    /* remove backend files that no longer exist here (keep the mirror exact) */
+    /* remove backend files that no longer exist here, and any runtime state an older
+       mirror pushed into the public repo (keep the mirror exact) */
     for (const f of fs.readdirSync(path.join(tmp, "aura-backend"))) {
       if (/\.js$/.test(f) && !backendFiles().includes(f)) { fs.unlinkSync(path.join(tmp, "aura-backend", f)); copied.push("-" + f); }
+    }
+    for (const f of stampMod.RUNTIME_ONLY) {
+      const stray = path.join(tmp, "aura-backend", f);
+      if (fs.existsSync(stray)) { fs.unlinkSync(stray); copied.push("-" + f); }
     }
     console.log("mirrored backend: " + copied.join(", "));
     run("git add aura.html aura aura-backend " + (fs.existsSync(path.join(tmp, "assets", "brand")) ? "assets/brand " : "") + seo.join(" "), tmp);
@@ -167,13 +173,14 @@ if (require.main !== module) {
   /* ---- 4. verify the BACKEND build actually landed (the silent failure mode) ---- */
   step("4/4 · verifying the backend build (Render)");
   let backendOk = false;
+  const wantStamp = stampMod.stamp();
   for (let i = 0; i < 20; i++) {
     await new Promise(r => setTimeout(r, 15000));
     try {
       const j = await (await fetch(BACKEND_URL + "/health?cb=" + Date.now(), { cache: "no-store" })).json();
-      /* srcBuild is compiled into server.js, so it proves the NEW code is live even
-         when the dashboard's AURA_BUILD still holds an older marker */
-      if (build && (j.srcBuild || j.build) === build) {
+      /* srcBuild is a hash of the backend source bytes (source-stamp.js), not the old
+         AURA_BUILD label: comparing the label to the hash never matched */
+      if (j.srcBuild && j.srcBuild === wantStamp) {
         backendOk = true;
         console.log("✅ backend → live build \"" + j.build + "\" (squad lane: " + (j.squad ? JSON.stringify(j.squad) : "missing") + ")");
         break;
@@ -182,7 +189,7 @@ if (require.main !== module) {
     } catch (e) { console.log("   backend: unreachable (" + (e.message || e) + ") (" + (i + 1) + "/20)"); }
   }
   if (!backendOk) {
-    console.log("⚠️  backend did NOT switch to \"" + build + "\" yet.");
+    console.log("⚠️  backend did NOT switch to source stamp \"" + wantStamp + "\" yet.");
     console.log("   → Render dashboard → the aura-secure-backend service → Manual Deploy → Deploy latest commit.");
     console.log("     (If the service is a Blueprint from render.yaml, turn Auto-Deploy on so pushes deploy by themselves.)");
   }

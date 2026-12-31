@@ -243,11 +243,21 @@ async function backend() {
     const src = path.join(ROOT, "aura-backend");
     const dst = path.join(tmp, "aura-backend");
     fs.mkdirSync(dst, { recursive: true });
+    const stampMod = require(path.join(src, "source-stamp.js"));
     let copied = 0;
     for (const f of fs.readdirSync(src)) {
-      if (!/\.(js|json)$/.test(f) || /^\./.test(f) || /\.log$/.test(f)) continue;
+      if (!stampMod.isSource(f)) continue;
       fs.copyFileSync(path.join(src, f), path.join(dst, f));
       copied++;
+    }
+    /* runtime state (study-memory.json) is never source: drop a copy an older mirror
+       pushed into the portfolio repo and stage the removal */
+    for (const f of stampMod.RUNTIME_ONLY) {
+      const stray = path.join(dst, f);
+      if (fs.existsSync(stray)) {
+        fs.unlinkSync(stray);
+        console.log("  · removed runtime file from the public mirror: " + f);
+      }
     }
     /* Render installs the ROOT package.json (its start command is `node server.js` at
        the repo root, which forwards into aura-backend/). A dependency added only in
