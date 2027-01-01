@@ -295,6 +295,23 @@ function checkWorkbench() {
   }];
 }
 
+/* ---------- 5d-bis. the built-in Skills library: one-tap prompts and slash menu (skips without Chrome) ---------- */
+function checkSkills() {
+  const t0 = Date.now();
+  const script = path.join(ROOT, 'tools', 'skills-check.js');
+  if (!fs.existsSync(script)) return [{ name: 'ui \u00b7 built-in skills', ok: false, ms: 0, detail: 'missing tools/skills-check.js' }];
+  const r = spawnSync(process.execPath, [script], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  const skipped = /^SKIPPED:/m.test(out);
+  return [{
+    name: 'ui \u00b7 built-in skills',
+    ok: skipped || r.status === 0,
+    ms: Date.now() - t0,
+    detail: skipped ? out.split(/\r?\n/)[0].toLowerCase() : (r.status === 0 ? 'skills tab, search, slash menu, one-tap prompt, offline' : 'the built-in skills library regressed'),
+    output: out
+  }];
+}
+
 /* ---------- 5e. the desktop agent: bridge PC actions, background jobs, voice parser ---------- */
 function checkDesktopAgent() {
   const t0 = Date.now();
@@ -408,7 +425,7 @@ function checkDiscovery() {
 
 /* ---------- 7. report ---------- */
 const t0 = Date.now();
-const checks = checkSyntax().concat(checkRootScripts()).concat(checkSuites()).concat(checkMobileBuild()).concat(checkStandalone()).concat(checkPhone()).concat(checkMobileApp()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkWorkbench()).concat(checkDesktopAgent()).concat(checkPwa()).concat(checkDiscovery());
+const checks = checkSyntax().concat(checkRootScripts()).concat(checkSuites()).concat(checkMobileBuild()).concat(checkStandalone()).concat(checkPhone()).concat(checkMobileApp()).concat(checkStudyCards()).concat(checkDataLaneUi()).concat(checkUiShell()).concat(checkWorkbench()).concat(checkSkills()).concat(checkDesktopAgent()).concat(checkPwa()).concat(checkDiscovery());
 const failed = checks.filter(c => !c.ok);
 
 for (const c of checks) {

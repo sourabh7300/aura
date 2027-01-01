@@ -48,6 +48,26 @@ build on `https://sourabh7300.github.io/aura/aura.html`, backend `/health`).
    `roster`, `notes-summary`)
    and `build · standalone copy`.
 
+### The built-in Skills library (hook.html `<script id="aura-skills">`)
+
+Inspired by the agent-skills repositories trending on GitHub (Jan 2027, e.g. `mattpocock/skills`),
+AURA ships 18 built-in one-tap prompt recipes for study, writing, code, work and language
+(`plan`, `explain`, `flashcards`, `quiz`, `summary`, `revise`, `doubt`, `email`, `letter`,
+`rewrite`, `caption`, `debug`, `explaincode`, `build`, `resume`, `todo`, `interview`,
+`translate`). The module adds a **Skills** tab to the Workbench (`#wbSkillsBtn` /
+`#wbSkillsSec`, so `AURA_WORKBENCH.open("skills")` and the voice aliases `"skills"`,
+`"skills kholo"` work), plus the Ctrl K palette entry `Open Skills library` (in
+`aura.html`'s `cmds()`). Each skill is a local prompt template with one `{x}`
+placeholder and a `hint` word. "Use in Chat" (or `/id` from the composer) fills `#inp`,
+selects the placeholder text and switches to Chat; typing `/` in `#inp` opens a fixed
+slash menu (`#skMenu`) above the composer, filtered as you type, with Arrow keys, Enter/Tab
+to complete; `/plan DBMS in 5 days` + Enter (or Send) expands the template and sends it.
+Nothing in the module calls `fetch` or any key: the prompt leaves the device only when the
+user presses Send, like a typed message. Recent skill ids live in `localStorage` under
+`aura_skills_recent_v1`. Public API: `window.AURA_SKILLS = { version, list, categories,
+expand, parseSlash, recent, use, open, count }`. The headless check is
+`node tools/skills-check.js` (registered in `verify.js` as `ui · built-in skills`).
+
 ### The control room's Bots tab
 
 `aura-backend/botdesk.js` is the read model behind `/admin` → Bots: the four-bot
