@@ -59,7 +59,10 @@ const LOCAL_ONLY = [
   "docs/aura-miic-demo-script.md",
   "docs/aura-miic-business-note.md",
   "docs/aura-demo-video-script.md",
-  "docs/aura-iitm-one-pager.pdf"
+  "docs/aura-iitm-one-pager.pdf",
+  "docs/aura-outreach-tracker.csv",
+  "docs/aura-outreach-email-template.txt",
+  "docs/aura-outreach-daily-routine.md"
 ];
 const isStub = f => /\.stub\.js$/i.test(f);
 const trackedRefs = f => spawnSync("git", ["grep", "-q", "-F", "--", path.basename(f)], { cwd: ROOT }).status === 0;

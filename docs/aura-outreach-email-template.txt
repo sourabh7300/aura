@@ -1,0 +1,44 @@
+# AURA outreach email template (2 Jan 2027) — {{org}} is replaced by the organisation name.
+# Rules: one recipient per email; no CC, no BCC; no phone number or secret;
+# never write JECRC or Jaipur; only contacts outside Jaipur; contacts only from the
+# organisation's own official page; one follow-up after 7 days, then stop.
+
+[SUBJECT]
+AURA: free Hinglish study assistant with 18 built-in Skills
+
+[BODY]
+Hi {{org}} team,
+
+I am Sourabh Singh, a B.Tech CSE student in India. I built AURA, a free open-source assistant for English and Hinglish students and teachers.
+
+AURA has an offline study workbench (notes, tasks, flashcards, focus timer, calculator, CSV/XLSX reader), polite voice input and reply, a Windows agent that controls the PC by voice, and an Android app. Chats stay on the device. No ads. No account needed.
+
+New this week: a built-in Skills library. It has 18 one-tap prompts for study and work, such as plan, flashcards, quiz, summary, revise, doubt, rewrite, debug, explain code, resume, todo, interview and translate. Open the Skills tab or type / in the chat box.
+
+Live demo: https://sourabh7300.github.io/aura/aura.html
+Code (MIT): https://github.com/sourabh7300/aura
+
+Honest status: early-stage project by one student, v1.0 released on 23 December 2026, more than 130 automated checks pass, and there are no paying users yet.
+
+If AURA looks useful for your students or users, I would like to know: what one change would make it more useful for them?
+
+Thank you,
+Sourabh Singh
+https://github.com/sourabh7300
+
+[FOLLOWUP_SUBJECT]
+Re: AURA: free Hinglish study assistant with 18 built-in Skills
+
+[FOLLOWUP_BODY]
+Hi {{org}} team,
+
+I am following up once on my note about AURA. If now is not the right time, no problem at all.
+
+If AURA is not useful for your students or users, one short reply with the main reason would help me improve it.
+
+Live demo: https://sourabh7300.github.io/aura/aura.html
+Code (MIT): https://github.com/sourabh7300/aura
+
+Thank you,
+Sourabh Singh
+https://github.com/sourabh7300
