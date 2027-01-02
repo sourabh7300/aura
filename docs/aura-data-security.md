@@ -147,6 +147,11 @@ verified account can read or delete them).
    (`chats.slice(0, 40)` in `saveChat`). Anonymous server usage counters are trimmed to
    the newest 90 UTC days. Other local records still stay until the user erases them.
 4. ~~A signed export.~~ Export my data now downloads one JSON (local records).
+5. **Owner lesson memory (2 Jan 2027).** When the owner account is signed in, lessons
+   from corrected answers are saved in `aura_users/{uid}` field `lessons` for up to
+   seven days, shown as a count (`holds.lessons`) in `/v1/privacy` and the privacy
+   rows, and deleted with the account by **Delete server copy**.
+   `node aura-backend/lessons-persist.test.js` checks the store round trip.
 
 ## 8. How to check the claims
 

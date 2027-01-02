@@ -65,21 +65,35 @@ with a scratch folder confirms the same rows move only after confirm.
 commits only on `refs/heads/main`, so a release tag push cannot trigger a failed
 audit run on a detached tag.
 
-## Phase 4 — Memory that survives a restart
+## Phase 4 — Memory that survives a restart (shipped 2 Jan 2027)
 
 **Real life:** Close the tab, AURA forgets the lesson it just learned. Seven days
-means nothing if the process restarts. This is the biggest visible gap in the
-identity card, and it is stated as a limit today.
+means nothing if the process restarts. This was the biggest visible gap in the
+identity card, and it is now closed for the owner account.
 
-**Where:** `lessons.js` persists to one owner-scoped store (Firebase, already
-configured) behind a feature flag; the prompt block stays identical; `/health`
-keeps counts only.
+**Where:** `lessons.js` keeps the default in-memory ring unchanged, and adds an
+owner ring per verified owner uid (`snapshot`, `hydrate`, `loadOwner`, `saveOwner`,
+`forget`). `server.js` hydrates the owner's ring from the owner's own account
+document (`aura_users/{uid}`, field `lessons`) at most once a minute, saves the
+ring there after each owner lesson in both chat lanes, and forgets the memory copy
+when `POST /v1/privacy/purge` deletes the account. Only a request with a verified
+owner token (role maker/ceo, and in `MAKER_UIDS` when that list is set) writes or
+reads the stored lessons; an anonymous visitor never does. `GET /v1/privacy` adds
+`holds.lessons` (a count, never text), the Settings privacy rows show it, and the
+identity card limit now says the owner's lessons are saved to the owner's account
+and deleted with it.
 
-**Check:** two-process test — write in one process, read in the next. Purge path
-must remove it, `POST /v1/privacy/purge` must still prove deletion.
+**Check:** `node aura-backend/lessons-persist.test.js` (20 checks, no keys, no
+network) writes an owner lesson to a fake account database, reloads a fresh module
+(a simulated restart), and checks the restored lesson, the owner-only scope, the
+reload throttle, bad-row cleaning, `forget()`, and that the default ring is
+unchanged. `lessons-route.test.js` and `stream-route.test.js` keep the anonymous
+route path honest, and `identity.test.js` keeps the card true.
 
-**Risk:** user text leaves the process. Do it only with the owner signed in, and
-say so on the privacy card before writing.
+**Risk:** user text leaves the process in memory only for anonymous visitors; for
+the owner it is stored in the owner's account document and removed by the same
+purge that deletes the account. `firestore.rules` already scopes `aura_users/{uid}`
+to its own signed-in uid.
 
 ## Phase 5 — Every live figure carries its source and date (shipped 24 Dec 2026)
 

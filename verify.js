@@ -89,6 +89,7 @@ const SUITES = [
   { name: "backend · demo-route", cwd: BACKEND, file: "demo-route.test.js" },
   { name: "backend · chat-deadline", cwd: BACKEND, file: "chat-deadline.test.js", env: { CHAT_DEADLINE_MS: "1500" } },
   { name: "backend · lessons-route", cwd: BACKEND, file: "lessons-route.test.js" },
+  { name: "backend · lessons-persist", cwd: BACKEND, file: "lessons-persist.test.js" },
   { name: "backend · stream-route", cwd: BACKEND, file: "stream-route.test.js" },
   { name: "mobile app", cwd: ROOT, file: "mobile.test.js" }
 ];

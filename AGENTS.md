@@ -605,9 +605,17 @@ practice, and explain every small step when the learner is stuck.
 - The rejected draft never goes back into a prompt, here or in a repair call. A vendor
   claim pasted into the prompt primes the model to copy it. Send the rule and the
   corrected answer only; the bad draft stays in the ring for the duplicate test.
-- Nothing is written to disk. User questions stay in the process and a restart forgets
-  them; that is deliberate, not a missing feature. `GET /health` shows `lessons` counts
-  only (entries, repeats), never text.
+- Nothing is written to disk. Anonymous lessons stay in the process and a restart
+  forgets them; that is deliberate. `GET /health` shows `lessons` counts only
+  (entries, repeats), never text.
+- Owner-scoped persistence (roadmap Phase 4, 2 Jan 2027): the signed-in owner gets a
+  separate ring per uid (`remember/find/block(..., scope)`). `saveOwner()` writes
+  `snapshot(uid)` to `aura_users/{uid}` field `lessons` (merge true, plus `lessonsAt`),
+  `loadOwner()` hydrates the ring at most once a minute, and `forget(uid)` clears the
+  memory copy when `POST /v1/privacy/purge` deletes the account. Only a verified owner
+  request (role maker/ceo; `MAKER_UIDS` when set) reads or writes that field. The
+  privacy rows show `holds.lessons` (count only). `node aura-backend/lessons-persist.test.js`
+  is the suite (`backend · lessons-persist` in `verify.js`).
 - Do not widen the match below two words: one shared word pulled the wrong correction
   into unrelated questions. Do not store raw text in the health payload or in git.
 - Test the path, not only the module: `node aura-backend/lessons-route.test.js` boots the

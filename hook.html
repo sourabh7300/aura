@@ -15212,7 +15212,7 @@ function makeQR(text) {
       if(!srv.isConnected) return;
       var h = j.holds || {};
       var kb = Math.round((h.userBlobBytes || 0) / 1024 * 10) / 10;
-      srv.textContent = "Server copy: " + kb + " KB of synced data \u00b7 " + (h.ragFiles || 0) + " document(s) \u00b7 " + (h.integrations || 0) + " connected app(s). Only your verified account can read or delete it.";
+      srv.textContent = "Server copy: " + kb + " KB of synced data \u00b7 " + (h.ragFiles || 0) + " document(s) \u00b7 " + (h.integrations || 0) + " connected app(s) \u00b7 " + (h.lessons || 0) + " saved lesson(s). Only your verified account can read or delete it.";
     }).catch(function(){ if(srv.isConnected) srv.textContent = "Server copy: could not be read right now."; });
   }
   function secOpen(){
@@ -15406,7 +15406,7 @@ function makeQR(text) {
     api("/v1/privacy").then(function(j){
       var h = j.holds || {};
       var kb = Math.round((h.userBlobBytes || 0) / 1024 * 10) / 10;
-      holds.textContent = local + " Server holds " + kb + " KB of synced data · " + (h.ragFiles || 0) + " document(s) · " + (h.integrations || 0) + " connected app(s).";
+      holds.textContent = local + " Server holds " + kb + " KB of synced data · " + (h.ragFiles || 0) + " document(s) · " + (h.integrations || 0) + " connected app(s) · " + (h.lessons || 0) + " saved lesson(s).";
     }).catch(function(){
       holds.textContent = local + " The server copy could not be read right now.";
     });
