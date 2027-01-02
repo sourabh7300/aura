@@ -7,6 +7,7 @@
      node tools/outreach-today.js mark <email> <status> [threadId] [--date YYYY-MM-DD]
      node tools/outreach-today.js followup <email> <threadId> [--date YYYY-MM-DD]
      node tools/outreach-today.js add "<email>,<name>,<org>,<city>,<source>"
+     node tools/outreach-today.js remove <email>   (drops an unverified or weak row)
 
    Tracker: docs/aura-outreach-tracker.csv
    Template: docs/aura-outreach-email-template.txt
@@ -242,6 +243,15 @@ if (cmd === "plan") {
   r.notes = (r.notes ? r.notes + "; " : "") + "follow-up sent " + day;
   save(rows);
   console.log("Updated " + r.email + ": status=followup_sent on " + day + " — closed after this, no more follow-ups.");
+} else if (cmd === "remove") {
+  const email = argv[1];
+  if (!email) { console.error("Usage: remove <email>"); process.exit(2); }
+  const rows = load();
+  const r = find(rows, email);
+  if (!r) { console.error("Not in tracker: " + email); process.exit(2); }
+  if (r.status && r.status !== "queued") { console.error("Refusing to remove " + r.email + ": already " + r.status + " (mark it closed instead)."); process.exit(1); }
+  save(rows.filter((x) => x !== r));
+  console.log("Removed " + r.email + " (" + r.org + ") from the tracker.");
 } else if (cmd === "add") {
   const line = argv.slice(1).join(" ");
   if (!line) { console.error("Usage: add \"email,name,org,city,source\""); process.exit(2); }
@@ -257,6 +267,6 @@ if (cmd === "plan") {
   save(rows);
   console.log("Added " + r.email + " (" + r.org + ") as queued.");
 } else {
-  console.error("Unknown command: " + cmd + "\nCommands: plan | stats | mark | followup | add");
+  console.error("Unknown command: " + cmd + "\nCommands: plan | stats | mark | followup | add | remove");
   process.exit(2);
 }

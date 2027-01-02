@@ -70,6 +70,13 @@ Files:
 
    The script rejects a bad email, a missing source link, and any Jaipur/JECRC row.
 
+   If a row turns out weak or its page no longer shows the email, drop it (only
+   queued rows can be removed; sent rows get `mark <email> closed`):
+
+   ```bash
+   node tools/outreach-today.js remove someone@example.com
+   ```
+
 6. **Close the day.**
 
    ```bash
